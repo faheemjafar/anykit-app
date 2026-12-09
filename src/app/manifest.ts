@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "EverydayTab — Free Online Tools",
-    short_name: "EverydayTab",
+    name: "AnyKit App — Free Online Tools",
+    short_name: "AnyKit App",
     description: "250+ free online tools for PDF, image, audio, video, text and developers. Runs entirely in your browser.",
     start_url: "/",
     display: "standalone",

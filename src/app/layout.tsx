@@ -12,13 +12,13 @@ import { StatCounter } from "@statcounter/nextjs";
 const WEBSITE_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "EverydayTab",
-  url: "https://everydaytab.com",
+  name: "AnyKit App",
+  url: "https://anykit.app",
   potentialAction: {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      urlTemplate: "https://everydaytab.com/#search={search_term_string}",
+      urlTemplate: "https://anykit.app/#search={search_term_string}",
     },
     "query-input": "required name=search_term_string",
   },
@@ -36,13 +36,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://everydaytab.com";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://anykit.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "EverydayTab - 250+ Best Free Online Developer & Utility Tools",
-    template: "%s | EverydayTab",
+    default: "AnyKit App - 250+ Best Free Online Developer & Utility Tools",
+    template: "%s | AnyKit App",
   },
   description:
     "Best free collection of 250+ all-in-one online tools for developers, designers, students, and everyday tasks. JSON formatter, PDF tools, Base64 encoder, color converter, regex tester, QR code generator, and more. All browser-based — no sign-up required.",
@@ -111,9 +111,9 @@ export const metadata: Metadata = {
     "video converter",
     "video compressor",
   ],
-  authors: [{ name: "EverydayTab" }],
-  creator: "EverydayTab",
-  publisher: "EverydayTab",
+  authors: [{ name: "AnyKit App" }],
+  creator: "AnyKit App",
+  publisher: "AnyKit App",
   alternates: {
     canonical: "/",
   },
@@ -121,14 +121,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    siteName: "EverydayTab",
-    title: "EverydayTab - 250+ Best Free Online Developer & Utility Tools",
+    siteName: "AnyKit App",
+    title: "AnyKit App - 250+ Best Free Online Developer & Utility Tools",
     description:
       "Best free collection of 250+ all-in-one online tools for developers, designers, students, and everyday tasks. All browser-based — no sign-up required.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "EverydayTab - 250+ Best Free Online Developer & Utility Tools",
+    title: "AnyKit App - 250+ Best Free Online Developer & Utility Tools",
     description:
       "Best free collection of 250+ all-in-one online tools for developers, designers, students, and everyday tasks. All browser-based — no sign-up required.",
   },
@@ -146,7 +146,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "EverydayTab",
+    title: "AnyKit App",
   },
   manifest: "/manifest.webmanifest",
 };

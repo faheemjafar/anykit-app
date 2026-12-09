@@ -9,7 +9,7 @@ import { ClearButton, CodeArea, CopyButton, DownloadButton, JsonTree, Segmented,
 
 const EXAMPLE = `{
   // JSON5 is accepted too: comments, trailing commas, single quotes
-  name: 'EverydayTab',
+  name: 'AnyKit App',
   version: "2.0.0",
   features: ["Private", "Fast", "Offline",],
   metadata: { author: "Faheem Jafar", tools: 212, "open source": true },

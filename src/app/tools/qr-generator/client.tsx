@@ -20,7 +20,7 @@ const PRESETS = [
 type Level = "L" | "M" | "Q" | "H";
 
 export default function QrGenerator() {
-  const [text, setText] = useState("https://everydaytab.com");
+  const [text, setText] = useState("https://anykit.app");
   const [size, setSize] = useState([512]);
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");

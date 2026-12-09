@@ -29,7 +29,7 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
     { name: "Task list", md: "- [x] Done\n- [ ] To do", gfm: true },
   ] },
   { title: "Links & images", items: [
-    { name: "Link", md: "[EverydayTab](https://everydaytab.com)" },
+    { name: "Link", md: "[AnyKit App](https://anykit.app)" },
     { name: "Link with title", md: '[Docs](https://example.com "Hover text")' },
     { name: "Reference link", md: "Read the [guide][1].\n\n[1]: https://example.com/guide" },
     { name: "Autolink", md: "<https://example.com>" },

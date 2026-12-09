@@ -3,7 +3,7 @@ import { getToolById, categories, tools } from "@/lib/tools";
 import { getToolContent } from "@/content/tools";
 import { getCategoryContent } from "@/content/categories";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://everydaytab.com";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://anykit.app";
 
 const CATEGORY_TITLE_SUFFIX: Record<string, string> = {
   pdf: "PDF Tool",
@@ -104,9 +104,9 @@ export function generateToolMetadata(toolId: string): Metadata {
       title,
       description,
       url: `${BASE_URL}${tool.path}`,
-      siteName: "EverydayTab",
+      siteName: "AnyKit App",
       type: "website",
-      images: [{ url: `/og?tool=${tool.id}`, width: 1200, height: 630, alt: `${tool.name} — free online tool on EverydayTab` }],
+      images: [{ url: `/og?tool=${tool.id}`, width: 1200, height: 630, alt: `${tool.name} — free online tool on AnyKit App` }],
     },
     twitter: {
       card: "summary_large_image",
@@ -137,8 +137,8 @@ export function generateToolJsonLd(toolId: string) {
       browserRequirements: "Requires JavaScript",
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      isPartOf: { "@type": "WebSite", name: "EverydayTab", url: BASE_URL },
-      publisher: { "@type": "Organization", name: "EverydayTab", url: BASE_URL },
+      isPartOf: { "@type": "WebSite", name: "AnyKit App", url: BASE_URL },
+      publisher: { "@type": "Organization", name: "AnyKit App", url: BASE_URL },
     },
     {
       "@type": "BreadcrumbList",
@@ -219,7 +219,7 @@ export function generateCategoryJsonLd(categoryId: string) {
       name: `${category.name} - Free Online Tools`,
       description: content?.tagline ?? category.description,
       url,
-      isPartOf: { "@type": "WebSite", name: "EverydayTab", url: BASE_URL },
+      isPartOf: { "@type": "WebSite", name: "AnyKit App", url: BASE_URL },
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: categoryTools.length,
@@ -262,8 +262,8 @@ export function generateCategoryMetadata(categoryId: string, toolCount: number):
 
   const content = getCategoryContent(categoryId);
   const description = content
-    ? `${content.tagline} Browse ${toolCount} free online ${category.name.toLowerCase()} on EverydayTab — private, browser-based, no sign-up.`
-    : `${category.description}. Browse ${toolCount} free online ${category.name.toLowerCase()} on EverydayTab. No sign-up required.`;
+    ? `${content.tagline} Browse ${toolCount} free online ${category.name.toLowerCase()} on AnyKit App — private, browser-based, no sign-up.`
+    : `${category.description}. Browse ${toolCount} free online ${category.name.toLowerCase()} on AnyKit App. No sign-up required.`;
 
   return {
     title: `${category.name} - ${toolCount} Free Online Tools`,
@@ -292,16 +292,16 @@ export function generateCategoryMetadata(categoryId: string, toolCount: number):
       },
     },
     openGraph: {
-      title: `${category.name} - ${toolCount} Free Online Tools | EverydayTab`,
+      title: `${category.name} - ${toolCount} Free Online Tools | AnyKit App`,
       description,
       url: `/category/${categoryId}`,
-      siteName: "EverydayTab",
+      siteName: "AnyKit App",
       type: "website",
-      images: [{ url: `/og?category=${categoryId}`, width: 1200, height: 630, alt: `${category.name} on EverydayTab` }],
+      images: [{ url: `/og?category=${categoryId}`, width: 1200, height: 630, alt: `${category.name} on AnyKit App` }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${category.name} - ${toolCount} Free Online Tools | EverydayTab`,
+      title: `${category.name} - ${toolCount} Free Online Tools | AnyKit App`,
       description,
       images: [`/og?category=${categoryId}`],
     },

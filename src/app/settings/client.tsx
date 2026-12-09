@@ -51,7 +51,7 @@ export function SettingsClient() {
 
   const exportData = () => {
     const payload = {
-      app: "everydaytab",
+      app: "anykit",
       version: 1,
       exportedAt: new Date().toISOString(),
       settings,
@@ -62,7 +62,7 @@ export function SettingsClient() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `everydaytab-settings-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `anykit-settings-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -70,7 +70,7 @@ export function SettingsClient() {
   const importData = async (file: File) => {
     try {
       const data = JSON.parse(await file.text());
-      if (data?.app !== "everydaytab") throw new Error("Not an EverydayTab export");
+      if (data?.app !== "anykit") throw new Error("Not an AnyKit App export");
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(sanitizeSettings(data.settings)));
       const ids = (arr: unknown) => (Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && tools.some((t) => t.id === x)) : []);
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids(data.favorites)));
@@ -180,7 +180,7 @@ export function SettingsClient() {
             <Row label="Open sidebar on hover" description="When unpinned, hovering a category icon opens its tool list. Off = click only.">
               <Switch checked={settings.sidebarHoverOpen} onCheckedChange={(v) => update("sidebarHoverOpen", v)} />
             </Row>
-            <Row label="Open last tool on start" description="When you open EverydayTab, jump straight to the tool you used last.">
+            <Row label="Open last tool on start" description="When you open AnyKit App, jump straight to the tool you used last.">
               <Switch checked={settings.openLastToolOnStart} onCheckedChange={(v) => update("openLastToolOnStart", v)} />
             </Row>
             <Row label="Recent tools to keep">
@@ -269,9 +269,9 @@ export function SettingsClient() {
 
           {/* About */}
           <Section id="about" title="About">
-            <Row label="EverydayTab" description={`${tools.length} free tools. Open source, ad-free, and everything runs in your browser — nothing you paste or upload leaves your device.`}>
+            <Row label="AnyKit App" description={`${tools.length} free tools. Open source, ad-free, and everything runs in your browser — nothing you paste or upload leaves your device.`}>
               <Button variant="outline" asChild>
-                <a href="https://github.com/faheemjafar/everydaytab" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/faheemjafar/anykit-app" target="_blank" rel="noopener noreferrer">
                   <Github /> GitHub
                 </a>
               </Button>
@@ -285,7 +285,7 @@ export function SettingsClient() {
             </Row>
             <Row label="Found a bug or want a tool?" description="Issues and pull requests are welcome.">
               <Button variant="ghost" asChild>
-                <a href="https://github.com/faheemjafar/everydaytab/issues" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/faheemjafar/anykit-app/issues" target="_blank" rel="noopener noreferrer">
                   Open an issue
                 </a>
               </Button>

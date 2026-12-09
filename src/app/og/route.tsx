@@ -68,26 +68,14 @@ export async function GET(req: Request) {
         {/* Footer brand */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <div
-              style={{
-                width: "44px",
-                height: "44px",
-                background: "#292524",
-                borderRadius: "10px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                gap: "5px",
-                padding: "0 10px",
-              }}
-            >
-              <div style={{ height: "6px", width: "24px", borderRadius: "3px", background: "#14b8a6", display: "flex" }} />
-              <div style={{ height: "6px", width: "18px", borderRadius: "3px", background: "#5eead4", display: "flex" }} />
-              <div style={{ height: "6px", width: "24px", borderRadius: "3px", background: "#14b8a6", display: "flex" }} />
-            </div>
-            <div style={{ fontSize: "28px", fontWeight: 600, letterSpacing: "-1px", display: "flex" }}>EverydayTab</div>
+            <svg width="44" height="44" viewBox="0 0 512 512">
+              <rect width="512" height="512" rx="112" fill="#292524" />
+              <path d="M152 384 L256 128 L360 384" fill="none" stroke="#14b8a6" strokeWidth="64" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M212 296 H300" fill="none" stroke="#5eead4" strokeWidth="56" strokeLinecap="round" />
+            </svg>
+            <div style={{ fontSize: "28px", fontWeight: 600, letterSpacing: "-1px", display: "flex" }}>AnyKit App</div>
           </div>
-          <div style={{ fontSize: "22px", color: "#78716c", display: "flex" }}>everydaytab.com · {tools.length}+ tools</div>
+          <div style={{ fontSize: "22px", color: "#78716c", display: "flex" }}>anykit.app · {tools.length}+ tools</div>
         </div>
       </div>
     ),

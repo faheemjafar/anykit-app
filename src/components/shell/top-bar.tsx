@@ -40,8 +40,8 @@ export function TopBar() {
       <div className="flex items-center gap-2 h-full px-3 md:px-4">
         {/* Mobile logo */}
         <Link href="/" className="md:hidden flex items-center gap-2 shrink-0 mr-1">
-          <img src="/logo.svg" alt="EverydayTab" className="w-6 h-6 rounded-sm" draggable={false} />
-          <span className="font-semibold text-sm tracking-tight">EverydayTab</span>
+          <img src="/logo.svg" alt="AnyKit App" className="w-6 h-6 rounded-sm" draggable={false} />
+          <span className="font-semibold text-sm tracking-tight">AnyKit App</span>
         </Link>
 
         {/* Breadcrumb */}
@@ -83,7 +83,7 @@ export function TopBar() {
         {/* Actions */}
         <div className="flex items-center gap-0.5 shrink-0">
           <a
-            href="https://github.com/faheemjafar/everydaytab"
+            href="https://github.com/faheemjafar/anykit-app"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"

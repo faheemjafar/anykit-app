@@ -72,8 +72,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // "Open last tool on start" — once per browser session.
   useEffect(() => {
     if (!mounted || pathname !== "/" || !settings.openLastToolOnStart) return;
-    if (sessionStorage.getItem("everydaytab:booted")) return;
-    sessionStorage.setItem("everydaytab:booted", "1");
+    if (sessionStorage.getItem("anykit:booted")) return;
+    sessionStorage.setItem("anykit:booted", "1");
     const last = recentsStore.get()[0];
     const tool = last && tools.find((t) => t.id === last);
     if (tool) router.replace(tool.path);

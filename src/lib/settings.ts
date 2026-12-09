@@ -46,9 +46,9 @@ export const DEFAULT_SETTINGS: Settings = {
   fullWidthTools: false,
 };
 
-export const SETTINGS_KEY = "everydaytab:settings";
-export const FAVORITES_KEY = "everydaytab_favorites";
-export const RECENTS_KEY = "everydaytab_recents";
+export const SETTINGS_KEY = "anykit:settings";
+export const FAVORITES_KEY = "anykit_favorites";
+export const RECENTS_KEY = "anykit_recents";
 
 /** Every localStorage key the app writes, for "wipe all data". */
 export const ALL_STORAGE_KEYS = [

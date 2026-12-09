@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { tools } from "@/lib/tools";
 
-export const alt = "EverydayTab - 250+ Free Online Developer & Utility Tools";
+export const alt = "AnyKit App - 250+ Free Online Developer & Utility Tools";
 export const size = {
   width: 1200,
   height: 630,
@@ -29,24 +29,12 @@ export default async function Image() {
       >
         {/* Logo area */}
         <div style={{ display: "flex", alignItems: "center", gap: "20px", marginBottom: "36px" }}>
-          <div
-            style={{
-              width: "80px",
-              height: "80px",
-              background: "#292524",
-              borderRadius: "18px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              gap: "8px",
-              padding: "0 19px",
-            }}
-          >
-            <div style={{ height: "10px", width: "42px", borderRadius: "5px", background: "#14b8a6", display: "flex" }} />
-            <div style={{ height: "10px", width: "32px", borderRadius: "5px", background: "#5eead4", display: "flex" }} />
-            <div style={{ height: "10px", width: "42px", borderRadius: "5px", background: "#14b8a6", display: "flex" }} />
-          </div>
-          <span style={{ fontSize: "56px", fontWeight: 700, color: "#fafaf9", letterSpacing: "-2px" }}>EverydayTab</span>
+          <svg width="80" height="80" viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="112" fill="#292524" />
+            <path d="M152 384 L256 128 L360 384" fill="none" stroke="#14b8a6" strokeWidth="64" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M212 296 H300" fill="none" stroke="#5eead4" strokeWidth="56" strokeLinecap="round" />
+          </svg>
+          <span style={{ fontSize: "56px", fontWeight: 700, color: "#fafaf9", letterSpacing: "-2px" }}>AnyKit App</span>
         </div>
 
         <div style={{ fontSize: "26px", color: "#a8a29e", textAlign: "center", maxWidth: "760px", lineHeight: 1.4, display: "flex" }}>
@@ -74,7 +62,7 @@ export default async function Image() {
         </div>
 
         <div style={{ position: "absolute", bottom: "30px", fontSize: "17px", color: "#78716c", display: "flex" }}>
-          everydaytab.com — no sign-up, no uploads, no watermarks
+          anykit.app — no sign-up, no uploads, no watermarks
         </div>
       </div>
     ),

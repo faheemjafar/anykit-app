@@ -8,8 +8,8 @@ import { ClearButton, CodeArea, CopyButton, Segmented, SplitLayout, StatusBadge,
 import { diffLines, type DiffRow } from "@/lib/diff";
 import { cn } from "@/lib/utils";
 
-const A = `{\n  "name": "EverydayTab",\n  "version": "1.0.0",\n  "private": true,\n  "tags": ["tools", "web"],\n  "author": { "name": "Faheem", "url": null },\n  "scripts": { "dev": "next dev", "build": "next build" }\n}`;
-const B = `{\n  "name": "EverydayTab",\n  "version": "2.0.0",\n  "tags": ["web", "tools", "privacy"],\n  "author": { "name": "Faheem Jafar", "url": "https://everydaytab.com" },\n  "scripts": { "dev": "next dev --turbo", "build": "next build", "lint": "eslint ." },\n  "license": "MIT"\n}`;
+const A = `{\n  "name": "AnyKit App",\n  "version": "1.0.0",\n  "private": true,\n  "tags": ["tools", "web"],\n  "author": { "name": "Faheem", "url": null },\n  "scripts": { "dev": "next dev", "build": "next build" }\n}`;
+const B = `{\n  "name": "AnyKit App",\n  "version": "2.0.0",\n  "tags": ["web", "tools", "privacy"],\n  "author": { "name": "Faheem Jafar", "url": "https://anykit.app" },\n  "scripts": { "dev": "next dev --turbo", "build": "next build", "lint": "eslint ." },\n  "license": "MIT"\n}`;
 
 type Change = { kind: "added" | "removed" | "changed"; path: string; from?: unknown; to?: unknown };
 

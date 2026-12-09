@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="flex items-center gap-2">
           <img src="/logo.svg" alt="" className="w-4 h-4 rounded-xs" />
           <span>
-            EverydayTab · {tools.length} free tools · runs entirely in your browser
+            AnyKit App · {tools.length} free tools · runs entirely in your browser
           </span>
         </div>
         <nav className="flex items-center gap-1">
@@ -18,7 +18,7 @@ export function SiteFooter() {
             Settings
           </Link>
           <a
-            href="https://github.com/faheemjafar/everydaytab"
+            href="https://github.com/faheemjafar/anykit-app"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-2 py-1 rounded-sm hover:text-foreground hover:bg-muted transition-colors"

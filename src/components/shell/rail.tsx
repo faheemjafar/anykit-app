@@ -39,11 +39,11 @@ export function Rail({ labels, onToggleLabels, openPanel, activeCategory, onEnte
     >
       <Link
         href="/"
-        aria-label="EverydayTab home"
+        aria-label="AnyKit App home"
         className={cn("flex items-center gap-2 h-12 shrink-0 border-b border-sidebar-border", labels ? "px-3" : "justify-center")}
       >
         <img src="/logo.svg" alt="" className="w-6 h-6 rounded-sm shrink-0" draggable={false} />
-        {labels && <span className="font-semibold text-sm tracking-tight truncate">EverydayTab</span>}
+        {labels && <span className="font-semibold text-sm tracking-tight truncate">AnyKit App</span>}
       </Link>
 
       <div className={cn("flex flex-col gap-0.5 py-2", labels ? "px-2" : "px-1.5")}>

@@ -13,7 +13,7 @@ interface CategoryBrowserProps {
 }
 
 type View = "grid" | "list";
-const viewStore = createLocalStore<View>("everydaytab:category-view", "grid", (raw) => (raw === "list" ? "list" : "grid"));
+const viewStore = createLocalStore<View>("anykit:category-view", "grid", (raw) => (raw === "list" ? "list" : "grid"));
 
 export function CategoryBrowser({ categoryId, tools }: CategoryBrowserProps) {
   const [query, setQuery] = useState("");

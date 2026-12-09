@@ -11,7 +11,7 @@ import { CodeArea, ColorField, Field, OptionsLayout, Segmented, SliderField, Sta
 type Fmt = "CODE128" | "CODE39" | "EAN13" | "EAN8" | "UPC" | "UPCE" | "ITF14" | "ITF" | "codabar" | "MSI" | "pharmacode";
 
 const FORMATS: Record<Fmt, { label: string; hint: string; example: string; test: RegExp }> = {
-  CODE128: { label: "Code 128", hint: "Any ASCII text — shipping labels, inventory, general use.", example: "EVERYDAYTAB-2026", test: /^[\x00-\x7F]+$/ },
+  CODE128: { label: "Code 128", hint: "Any ASCII text — shipping labels, inventory, general use.", example: "ANYKIT-2026", test: /^[\x00-\x7F]+$/ },
   CODE39: { label: "Code 39", hint: "A–Z, 0–9 and - . $ / + % space — automotive, defence, badges.", example: "CODE 39", test: /^[0-9A-Z\-. $/+%]+$/ },
   EAN13: { label: "EAN-13", hint: "12 digits (check digit added) — retail products outside North America.", example: "590123412345", test: /^\d{12,13}$/ },
   EAN8: { label: "EAN-8", hint: "7 digits (check digit added) — small retail packages.", example: "9638507", test: /^\d{7,8}$/ },

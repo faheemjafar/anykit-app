@@ -73,7 +73,7 @@ export function CommandPalette() {
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Search EverydayTab"
+      title="Search AnyKit App"
       description="Type a tool name, tag or category."
       className="sm:max-w-xl rounded-lg shadow-float overflow-hidden"
     >

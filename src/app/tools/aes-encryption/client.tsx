@@ -45,7 +45,7 @@ async function decryptGcm(data: string, pass: string) {
 async function run(mode: Mode, scheme: Scheme, text: string, pass: string): Promise<{ out: string; detected?: string }> {
   if (mode === "encrypt") return { out: scheme === "gcm" ? await encryptGcm(text, pass) : CryptoJS.AES.encrypt(text, pass).toString() };
   const t = text.trim();
-  if (t.startsWith(PREFIX)) return { out: await decryptGcm(t, pass), detected: "AES-256-GCM (EverydayTab)" };
+  if (t.startsWith(PREFIX)) return { out: await decryptGcm(t, pass), detected: "AES-256-GCM (AnyKit App)" };
   // "U2FsdGVkX1" = base64("Salted__"): OpenSSL / CryptoJS passphrase format.
   if (t.startsWith("U2FsdGVkX1")) {
     const out = CryptoJS.AES.decrypt(t, pass).toString(CryptoJS.enc.Utf8);

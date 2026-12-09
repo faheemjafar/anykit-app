@@ -18,7 +18,7 @@ const newSecret = () => new OTPAuth.Secret({ size: 20 }).base32;
 export default function OTPGenerator() {
   const mounted = useMounted();
   const [secret, setSecret] = useState("JBSWY3DPEHPK3PXP");
-  const [issuer, setIssuer] = useState("EverydayTab");
+  const [issuer, setIssuer] = useState("AnyKit App");
   const [label, setLabel] = useState("user@example.com");
   const [kind, setKind] = useState<Kind>("totp");
   const [algo, setAlgo] = useState<Algo>("SHA1");

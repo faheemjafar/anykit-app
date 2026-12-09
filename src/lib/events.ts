@@ -1,7 +1,7 @@
 // Global window events used to coordinate shell components without prop drilling.
 
-export const CMD_PALETTE_EVENT = "everydaytab_toggle_cmd_palette";
-export const MOBILE_BROWSE_EVENT = "everydaytab_toggle_mobile_browse";
+export const CMD_PALETTE_EVENT = "anykit_toggle_cmd_palette";
+export const MOBILE_BROWSE_EVENT = "anykit_toggle_mobile_browse";
 
 export function openCommandPalette() {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(CMD_PALETTE_EVENT));
