@@ -8,6 +8,7 @@ import { ToastProvider } from "@/hooks/use-toast";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SETTINGS_BOOT_SCRIPT } from "@/lib/settings";
 import { StatCounter } from "@statcounter/nextjs";
+import { MicrosoftClarity } from "@/components/clarity";
 
 const WEBSITE_JSON_LD = {
   "@context": "https://schema.org",
@@ -192,6 +193,7 @@ export default function RootLayout({
           </ToastProvider>
         </ThemeProvider>
         <StatCounter project_id={13248196} security_code="282a098d" />
+        <MicrosoftClarity projectId="zu0ww4l6d1" />
       </body>
     </html>
   );
