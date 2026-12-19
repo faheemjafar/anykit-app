@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://anykit.app";
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,8 +9,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        // /og?… must stay crawlable so social/search bots can fetch og:image.
-        allow: ["/", "/og?*"],
+        allow: ["/"],
         disallow: ["/api/", "/settings", "/favorites", "/*?category=", "/*?search=", "/*?*"],
       },
     ],

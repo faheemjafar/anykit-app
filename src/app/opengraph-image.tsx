@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { tools } from "@/lib/tools";
 
+export const dynamic = "force-static";
+
 export const alt = "AnyKit App - 250+ Free Online Developer & Utility Tools";
 export const size = {
   width: 1200,

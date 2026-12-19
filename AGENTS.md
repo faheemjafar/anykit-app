@@ -25,3 +25,4 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Exactly one primary action per tool uses `<Button size="lg">`; everything else is default/`sm`. Avoid `rounded-[2rem]`, `backdrop-blur`, `shadow-*` and per-tool colour palettes.
 - Lint uses the React Compiler rules: no `setState` synchronously inside effects (derive from a key/pathname instead), no `Date.now()`/`Math.random()` during render.
 - Verify with `npx tsc --noEmit -p .`, `npx eslint <paths>`, `npx next build`.
+- Deployment is a static export (`output: "export"`) served by NGINX (`Dockerfile` + `nginx.conf`, Dokploy build type "Dockerfile"). No server runtime: no Server Actions, `cookies()`/`headers()`, request-dependent route handlers, rewrites/redirects, or dynamic routes without `generateStaticParams`. Metadata/route handlers need `export const dynamic = "force-static"`. OG images are prerendered at `/og/{tool|category}/<id>.png`.

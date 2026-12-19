@@ -106,13 +106,13 @@ export function generateToolMetadata(toolId: string): Metadata {
       url: `${BASE_URL}${tool.path}`,
       siteName: "AnyKit App",
       type: "website",
-      images: [{ url: `/og?tool=${tool.id}`, width: 1200, height: 630, alt: `${tool.name} — free online tool on AnyKit App` }],
+      images: [{ url: `/og/tool/${tool.id}.png`, width: 1200, height: 630, alt: `${tool.name} — free online tool on AnyKit App` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`/og?tool=${tool.id}`],
+      images: [`/og/tool/${tool.id}.png`],
     },
   };
 }
@@ -297,13 +297,13 @@ export function generateCategoryMetadata(categoryId: string, toolCount: number):
       url: `/category/${categoryId}`,
       siteName: "AnyKit App",
       type: "website",
-      images: [{ url: `/og?category=${categoryId}`, width: 1200, height: 630, alt: `${category.name} on AnyKit App` }],
+      images: [{ url: `/og/category/${categoryId}.png`, width: 1200, height: 630, alt: `${category.name} on AnyKit App` }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${category.name} - ${toolCount} Free Online Tools | AnyKit App`,
       description,
-      images: [`/og?category=${categoryId}`],
+      images: [`/og/category/${categoryId}.png`],
     },
   };
 }

@@ -1,24 +1,33 @@
 import { ImageResponse } from "next/og";
 import { formatHex } from "culori";
-import { getCategory, getToolById, getToolsByCategory, tools } from "@/lib/tools";
+import { categories, getCategory, getToolById, getToolsByCategory, tools } from "@/lib/tools";
 
 export const runtime = "nodejs";
+export const dynamic = "force-static";
+export const dynamicParams = false;
 
 const HUE_FALLBACK = 190;
 
 // Satori can't parse oklch(); convert the category hue to hex up front.
 const oklchHex = (l: number, c: number, h: number) => formatHex({ mode: "oklch", l, c, h }) ?? "#14b8a6";
 
+export function generateStaticParams() {
+  return [
+    ...tools.map((t) => ({ kind: "tool", file: `${t.id}.png` })),
+    ...categories.map((c) => ({ kind: "category", file: `${c.id}.png` })),
+  ];
+}
+
 /**
- * Dynamic Open Graph image for tool and category pages.
- *   /og?tool=<id>        → tool card
- *   /og?category=<id>    → category card
- * Cached at the edge/CDN via Cache-Control; content only changes on deploy.
+ * Open Graph image for tool and category pages, prerendered at build time.
+ *   /og/tool/<id>.png        → tool card
+ *   /og/category/<id>.png    → category card
  */
-export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const toolId = searchParams.get("tool");
-  const categoryId = searchParams.get("category");
+export async function GET(_req: Request, { params }: { params: Promise<{ kind: string; file: string }> }) {
+  const { kind, file } = await params;
+  const id = file.replace(/\.png$/, "");
+  const toolId = kind === "tool" ? id : null;
+  const categoryId = kind === "category" ? id : null;
 
   const tool = toolId ? getToolById(toolId) : undefined;
   const category = tool ? getCategory(tool.category) : categoryId ? getCategory(categoryId) : undefined;

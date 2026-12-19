@@ -4,6 +4,8 @@ import { CANONICAL_TOOL } from "@/lib/seo";
 import { execFileSync } from "child_process";
 import path from "path";
 
+export const dynamic = "force-static";
+
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://anykit.app";
 
 // Stable fallback so lastmod never silently becomes "now" on every deploy.
