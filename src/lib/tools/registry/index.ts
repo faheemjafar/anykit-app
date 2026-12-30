@@ -1,5 +1,6 @@
 import { audio } from "./audio";
 import { color } from "./color";
+import { construction } from "./construction";
 import { converter } from "./converter";
 import { developer } from "./developer";
 import { file } from "./file";
@@ -29,6 +30,7 @@ export const registry = [
   generator,
   color,
   math,
+  construction,
   security,
   seo,
   markdown,

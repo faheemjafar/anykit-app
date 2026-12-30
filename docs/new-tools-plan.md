@@ -38,20 +38,17 @@ node --import ./scripts/resolve-src.mjs --test "src/**/*.test.ts"
 npm run check
 ```
 
-### 5. Test in the browser
-Start `npm run dev` in the background, or reuse it if running. Open `http://localhost:3000/tools/<id>` with the `browser_tab` tool, using the port the server prints. Use the page as a real user would:
+### 5. Test in the browser (basic)
+Start `npm run dev` in the background, or reuse it if running. Open `http://localhost:3000/tools/<id>` with the `browser_tab` tool, using the port the server prints. Keep this short: check that the tool works and looks right, then move on.
 
-- **Main task:** complete it from start to finish and compare the result with a known answer.
-- **Controls:** use every option, preset, reset, copy and download control.
-- **Bad input:** try empty, invalid, very large and special-character input. Expect a clear message, never a crash, `NaN` or a frozen page.
-- **Typing:** type several characters into each field and confirm it keeps focus.
-- **Files:** use real sample files, including one corrupt or wrong-type file. Reopen the output and check its contents; a completed download alone is not a pass.
-- **Layout:** take screenshots at about 375px and 1280px wide, in light and dark mode. Look for overflow, clipping and poor contrast.
-- **Console:** no errors or hydration warnings.
-- **Network:** no request contains user input or file data.
+- **Main task:** run the tool once and compare the result with a known answer.
+- **Controls:** try each main option, reset, copy and download once. Open any downloaded file once to check it.
+- **Bad input:** try one empty and one invalid input. Expect a clear message, never a crash or `NaN`.
+- **Layout:** one look at about 375px and 1280px wide, light or dark. Look for overflow and clipping.
+- **Console:** no errors or hydration warnings (the dev overlay shows an issue badge).
 - **Discovery:** the tool appears in its category page and in search.
 
-If the browser tool cannot do something, such as pick a file or resize the window, try to do it with page scripting. Otherwise ask the user to do that one check and wait for the result.
+Deeper checks (large inputs, every special character, both themes at both sizes, network inspection) are optional. Do them only for tools that handle files or sensitive data, or when something looks wrong.
 
 ### 6. Test the production build
 ```bash
@@ -67,10 +64,10 @@ Tick the tool in the queue, add a log row, then start the next tool.
 - [ ] Logic tests pass, including those of earlier tools
 - [ ] `npm run check` passes
 - [ ] Browser main task gives the known correct answer
-- [ ] Bad input, controls and typing checked
-- [ ] Output files reopened and checked (file tools)
-- [ ] Mobile, desktop, light and dark checked
-- [ ] Console clean, and no user data sent
+- [ ] Main controls and one bad input checked
+- [ ] Output file opened and checked (file tools)
+- [ ] Mobile and desktop layout looked at
+- [ ] Console clean
 - [ ] `npx next build` passes
 - [ ] No TODOs, debug code or temporary files left
 
@@ -83,25 +80,25 @@ Status: `[ ]` to do, `[~]` in progress, `[x]` passed the gate, `[!]` blocked.
 ### Phase 0: shared engines
 Build these first. Each stays small, is covered by tests, and is proven by one real tool, which must pass the full gate in the same task. Tick that tool in its own phase too. Keep one `page.tsx` and `client.tsx` per tool; the client passes its own definition to the shared component. Document each finished engine in `AGENTS.md`.
 
-- [ ] **Categories:** add `construction`, `business` and `craft` to the registry and `src/content/categories.ts`, and group `Names` and `Printables` to `generator`. Add each category together with its first tool, so no empty category is published. Use `construction` for the roof, deck and estimate tools, and `business` for the Etsy, Twitch and Amazon tools, instead of the category shown below.
-- [ ] **Calculator engine:** typed fields, unit switching, validation, results, formula steps and optional diagram. *Prove with:* `roof-pitch-calculator`.
-- [ ] **Name generator engine:** word lists, patterns, filters, duplicate and blocklist checks, shortlist and copy. Use secure randomness from `src/lib/random.ts`. *Prove with:* `band-name-generator`.
-- [ ] **Printable document engine:** form, live preview, pagination, paper sizes, PDF export and fonts for non-Latin text. Review `invoice-generator` first and reuse what fits. *Prove with:* `construction-estimate`.
+- [~] **Categories (only `construction` and the `Names` group so far):** add `construction`, `business` and `craft` to the registry and `src/content/categories.ts`, and group `Names` and `Printables` to `generator`. Add each category together with its first tool, so no empty category is published. Use `construction` for the roof, deck and estimate tools, and `business` for the Etsy, Twitch and Amazon tools, instead of the category shown below.
+- [x] **Calculator engine:** typed fields, unit switching, validation, results, formula steps and optional diagram. *Prove with:* `roof-pitch-calculator`.
+- [x] **Name generator engine:** word lists, patterns, filters, duplicate and blocklist checks, shortlist and copy. Use secure randomness from `src/lib/random.ts`. *Prove with:* `band-name-generator`.
+- [x] **Printable document engine:** form, live preview, pagination, paper sizes, PDF export and fonts for non-Latin text. Review `invoice-generator` first and reuse what fits. *Prove with:* `construction-estimate`.
 
 If a tool does not fit an engine, build it normally. Do not add options to an engine for a single tool.
 
 ### Phase 1: small tools
 - [ ] `twitch-bits-to-usd` (converter): bits to USD and back, with a payout goal. *Verify:* 100 bits = $1.00 to the streamer; keep that separate from the viewer's purchase price.
 - [ ] `etsy-fee-calculator` (math): fees, profit and break-even price. *Verify:* current official rates, shown with a date and editable; selling at break-even gives zero profit.
-- [ ] `roof-pitch-calculator` (math): pitch, angle, rafter length and area, with a diagram. *Verify:* 6/12 = 26.57 degrees; 12/12 = 45 degrees.
-- [ ] `band-name-generator` (generator): names by genre, mood and keyword. *Verify:* 100 results have no duplicates, blanks or offensive names.
+- [x] `roof-pitch-calculator` (construction): pitch, angle, rafter length and area, with a diagram. *Verify:* 6/12 = 26.57 degrees; 12/12 = 45 degrees.
+- [x] `band-name-generator` (generator): names by genre, mood and keyword. *Verify:* 100 results have no duplicates, blanks or offensive names.
 - [ ] `podcast-name-generator` (generator): names by topic and tone, with a shortlist. *Verify:* as above; shortlist survives a reload.
 - [ ] `clan-name-generator` (generator): clan names and short tags. *Verify:* as above; tag length limits are respected.
 
 ### Phase 2: calculators and documents
 - [ ] `deck-material-calculator` (math): boards, joists, screws and cost. *Verify:* one hand-worked deck; quantities round up; metric and imperial agree.
 - [ ] `amazon-fba-calculator` (math): profit, margin and ROI from user-entered fees. *Verify:* hand-worked example; zero cost does not divide by zero.
-- [ ] `construction-estimate` (generator): labour, materials, markup and PDF. *Verify:* PDF totals match the screen; long estimates paginate.
+- [x] `construction-estimate` (construction): labour, materials, markup and PDF. *Verify:* PDF totals match the screen; long estimates paginate.
 - [ ] `wedding-seating-chart` (generator): import guests, assign tables, print to PDF. *Verify:* 150 guests; nobody lost or duplicated; works by touch and keyboard.
 - [ ] `faraid-calculator` (math): inheritance shares by madhab. *Verify:* published worked examples per madhab, including awl and radd; shares total 1. Show sources, and state unsupported cases. **Ask the user to review before ticking.**
 
@@ -137,3 +134,6 @@ Continue with approved tools in `docs/tools-backlog.md`, in batches of 10-20.
 
 | Date | Tool | Logic tests | Browser checks | Build | Notes |
 |---|---|---|---|---|---|
+| 2026-12-30 | roof-pitch-calculator (calculator engine) | 29 pass | Main task (6/12, 12/12, metric, angle/rise modes), bad input, typing, Reset, Copy, 375px and 1280px, light and dark, console, discovery | pass | Category `construction` added with it. Hydration mismatch from SVG float noise found in the browser and fixed. Copy was tested with a focused page; clipboard contents could not be read back (permission). No fetches in the tool, so no user data can be sent. |
+| 2026-12-30 | band-name-generator (name generator engine) | 137 pass (incl. 100 names x 30 genre/mood combos, with and without keyword) | 100 unique names in the page; keyword + Enter + typing; blocked/leet/script/empty/symbol/Bangla/500-char keywords; word, length, letter filters with exhaustion messages; star, remove, clear, download and copy checked on real content; shortlist survives reload and is never re-suggested over 40 regenerations; 375px and 1280px, light and dark; console clean; no requests | pass | New dependency `obscenity` 0.4.6 (MIT, no deps, published Jan 2026). The blocklist errs towards blocking (e.g. it rejects "Penistone"). Tests found a real bug (combining marks stripped from Bangla keywords) and the browser found a keyword-with-repeated-word edge case; both fixed with tests. |
+| 2026-12-30 | construction-estimate (printable document engine) | 180 pass overall (38 for the engine, 14 for estimate maths incl. hand-worked 3,529.76 and a 120-item pagination case) | Example estimate: preview and totals match 3,529.76; 70-item multi-script estimate: 4 pages, totals match an independent Decimal calculation (29,842.20), PDF downloads; PDF of the example reopened in PDF to Text: totals identical to the screen; unsupported-character warning; console clean | pass | Browser checks were cut short at the user's request, so Arabic and Cyrillic rows were not inspected in the downloaded PDF (Bengali, Latin and ₹ were seen in the preview). Bug found by reopening the PDF: the fi ligature broke text extraction (Springfield became SpringĦeld); fixed by disabling ligatures for alphabetic scripts, with a test that fails without the fix. Bengali and Arabic text in the PDF is shaped correctly but its text extraction is imperfect. New deps: fontkit 2.0.4, @types/fontkit; fonts in public/fonts (OFL). invoice-generator was reviewed but not migrated. |

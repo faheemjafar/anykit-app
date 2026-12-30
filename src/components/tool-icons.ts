@@ -59,6 +59,8 @@ export {
   Globe,
   GraduationCap,
   GripVertical,
+  Guitar,
+  HardHat,
   Hash,
   Heading,
   HelpCircle,

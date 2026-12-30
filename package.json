@@ -62,6 +62,7 @@
     "email-normalizer": "^1.0.0",
     "fast-xml-parser": "^5.8.0",
     "figlet": "^1.11.0",
+    "fontkit": "^2.0.4",
     "generate-json-schema": "^1.0.0",
     "graphql": "^16.14.0",
     "heic2any": "^0.0.4",
@@ -83,6 +84,7 @@
     "next": "16.2.6",
     "next-themes": "^0.4.6",
     "node-forge": "^1.4.0",
+    "obscenity": "^0.4.6",
     "otpauth": "^9.5.1",
     "oui-data": "^1.1.571",
     "pako": "^2.1.0",
@@ -111,6 +113,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/fontkit": "^2.0.9",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

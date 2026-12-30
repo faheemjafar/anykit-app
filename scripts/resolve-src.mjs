@@ -7,6 +7,7 @@ export const root = fileURLToPath(new URL("..", import.meta.url));
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (context.parentURL?.includes("/node_modules/")) return nextResolve(specifier, context);
     const isAlias = specifier.startsWith("@/");
     if (!isAlias && !specifier.startsWith(".")) return nextResolve(specifier, context);
     const base = isAlias ? `${root}src/${specifier.slice(2)}` : fileURLToPath(new URL(specifier, context.parentURL));

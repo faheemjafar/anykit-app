@@ -7,7 +7,7 @@ export const generator = defineCategory({
   description: "Free online generator tools — UUID generator, QR code generator, password generator, Lorem Ipsum generator, barcode generator, ULID, WiFi QR, and more. Instant generation, no sign-up.",
   icon: "Sparkles",
   hue: 140,
-  groups: ["QR & Barcode", "IDs & Tokens", "Text", "Documents"],
+  groups: ["QR & Barcode", "IDs & Tokens", "Text", "Documents", "Names"],
   tools: [
     {
       id: "emoji-picker",
@@ -88,6 +88,14 @@ export const generator = defineCategory({
       group: "QR & Barcode",
       icon: "Barcode",
       tags: ["barcode", "barcode generator", "ean-13", "upc", "code128", "qr barcode", "online barcode maker", "retail barcode"],
+    },
+    {
+      id: "band-name-generator",
+      name: "Band Name Generator",
+      description: "Generate band names by genre, mood and keyword, then shortlist your favourites",
+      group: "Names",
+      icon: "Guitar",
+      tags: ["band name generator", "band names", "random band name", "music group name", "rock band name", "metal band name", "punk band name", "indie band name", "name ideas"],
     },
   ],
 });

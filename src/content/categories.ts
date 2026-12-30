@@ -166,10 +166,24 @@ export const categoryContent: Record<CategoryId, CategoryContent> = {
       { question: "Which Markdown flavour is supported?", answer: "GitHub Flavored Markdown — tables, fenced code blocks, task lists and strikethrough render exactly as they do on GitHub." },
     ],
   },
+  construction: {
+    titleSuffix: "Construction Calculator",
+    keywords: ["free construction calculators", "roof pitch calculator", "building calculators online", "rafter length calculator", "carpentry calculators"],
+    tagline: "Roof, deck and building calculators with every formula shown.",
+    intro: [
+      "Construction calculators for builders, carpenters and DIY projects: convert roof pitch to degrees, find rafter length and roof area, and check the result with the working shown step by step. Switch between imperial and metric at any time and your numbers convert with you.",
+      "Everything is calculated in your browser, and the figures you enter are never sent anywhere. Treat results as planning estimates and confirm measurements and local building codes before cutting or ordering material.",
+    ],
+    featured: ["roof-pitch-calculator"],
+    faqs: [
+      { question: "Are the results accurate enough to order materials?", answer: "They are exact for the shape described, but real roofs have waste, hips and valleys. Add an allowance for waste and check with your supplier before ordering." },
+      { question: "Can I use metric and imperial units?", answer: "Yes. Switch units at any time; the values you have typed are converted so the physical size stays the same." },
+    ],
+  },
   generator: {
     titleSuffix: "Generator",
     keywords: ["free generator tools online", "online password generator free", "qr code generator online free", "uuid generator online"],
-    tagline: "Passwords, UUIDs, QR codes, barcodes, invoices, placeholder text and more.",
+    tagline: "Passwords, UUIDs, QR codes, barcodes, invoices, band names, placeholder text and more.",
     intro: [
       "Generators for the things you need to create quickly and correctly: strong passwords, UUIDs and ULIDs, QR codes and Wi-Fi QR codes, retail and logistics barcodes, random numbers, formal emails, invoices, hashes and Lorem Ipsum. Everything is generated locally using your browser's cryptographically secure random source where randomness matters.",
     ],

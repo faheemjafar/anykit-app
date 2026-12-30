@@ -79,3 +79,6 @@ export { TextTransform, Toggle } from "./text-transform";
 export { JsonTree } from "./json-tree";
 export { JsonCodegen, parseJsonInput } from "./json-codegen";
 export { BodyFields, useBody, type Body } from "./body";
+export { Calculator } from "./calculator";
+export { NameGenerator, type NameControl } from "./name-generator";
+export { PrintableTool } from "./printable";
