@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpDown, Check, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ColorField, OptionsLayout, StatusBadge, ToolPanel, hexToRgbTuple } from "@/components/tool";
+import { ColorField, hexToRgbTuple, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 function luminance(hex: string) {
@@ -77,52 +76,50 @@ export default function ColorContrastChecker() {
   );
 
   return (
-    <ToolLayout toolId="contrast-checker">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Result" bodyClassName="p-0">
-          <div className="grid sm:grid-cols-[200px_1fr] divide-y sm:divide-y-0 sm:divide-x divide-border">
-            <div className="flex flex-col items-center justify-center p-6 gap-1">
-              <span className="text-5xl font-semibold tabular-nums tracking-tight">{ratio.toFixed(2)}</span>
-              <span className="text-xs text-muted-foreground">contrast ratio : 1</span>
-              <StatusBadge tone={ratio >= 7 ? "success" : ratio >= 4.5 ? "success" : ratio >= 3 ? "warning" : "error"} className="mt-2">
-                {ratio >= 7 ? "Excellent" : ratio >= 4.5 ? "Good" : ratio >= 3 ? "Large text only" : "Fails"}
-              </StatusBadge>
-            </div>
-            <ul className="divide-y divide-border">
-              {CHECKS.map((c) => {
-                const pass = ratio >= c.min;
-                return (
-                  <li key={c.id} className="flex items-center gap-3 px-4 h-11 text-sm">
-                    <span className={cn("w-5 h-5 rounded-full flex items-center justify-center", pass ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive")}>
-                      {pass ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
-                    </span>
-                    <span className="flex-1">{c.label}</span>
-                    <span className="text-xs text-muted-foreground tabular-nums">≥ {c.min}:1</span>
-                  </li>
-                );
-              })}
-            </ul>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Result" bodyClassName="p-0">
+        <div className="grid sm:grid-cols-[200px_1fr] divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="flex flex-col items-center justify-center p-6 gap-1">
+            <span className="text-5xl font-semibold tabular-nums tracking-tight">{ratio.toFixed(2)}</span>
+            <span className="text-xs text-muted-foreground">contrast ratio : 1</span>
+            <StatusBadge tone={ratio >= 7 ? "success" : ratio >= 4.5 ? "success" : ratio >= 3 ? "warning" : "error"} className="mt-2">
+              {ratio >= 7 ? "Excellent" : ratio >= 4.5 ? "Good" : ratio >= 3 ? "Large text only" : "Fails"}
+            </StatusBadge>
           </div>
-        </ToolPanel>
+          <ul className="divide-y divide-border">
+            {CHECKS.map((c) => {
+              const pass = ratio >= c.min;
+              return (
+                <li key={c.id} className="flex items-center gap-3 px-4 h-11 text-sm">
+                  <span className={cn("w-5 h-5 rounded-full flex items-center justify-center", pass ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive")}>
+                    {pass ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
+                  </span>
+                  <span className="flex-1">{c.label}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">≥ {c.min}:1</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </ToolPanel>
 
-        <ToolPanel title="Preview">
-          <div className="p-6 space-y-4" style={{ background, color: foreground }}>
-            <p className="text-2xl font-semibold tracking-tight">Large heading text (24px)</p>
-            <p className="text-base leading-relaxed">
-              Body text at 16px. The quick brown fox jumps over the lazy dog. WCAG requires 4.5:1 for text like this to pass AA.
-            </p>
-            <p className="text-xs">Small print at 12px — hardest to read at low contrast.</p>
-            <div className="flex gap-2">
-              <span className="inline-flex items-center h-8 px-3 rounded-md border text-sm font-medium" style={{ borderColor: foreground }}>
-                Outline button
-              </span>
-              <span className="inline-flex items-center h-8 px-3 rounded-md text-sm font-medium" style={{ background: foreground, color: background }}>
-                Filled button
-              </span>
-            </div>
+      <ToolPanel title="Preview">
+        <div className="p-6 space-y-4" style={{ background, color: foreground }}>
+          <p className="text-2xl font-semibold tracking-tight">Large heading text (24px)</p>
+          <p className="text-base leading-relaxed">
+            Body text at 16px. The quick brown fox jumps over the lazy dog. WCAG requires 4.5:1 for text like this to pass AA.
+          </p>
+          <p className="text-xs">Small print at 12px — hardest to read at low contrast.</p>
+          <div className="flex gap-2">
+            <span className="inline-flex items-center h-8 px-3 rounded-md border text-sm font-medium" style={{ borderColor: foreground }}>
+              Outline button
+            </span>
+            <span className="inline-flex items-center h-8 px-3 rounded-md text-sm font-medium" style={{ background: foreground, color: background }}>
+              Filled button
+            </span>
           </div>
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+        </div>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

@@ -2,8 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { UAParser } from "ua-parser-js";
-import { ToolLayout } from "@/components/tool-layout";
-import { CopyButton, ToolPanel, ListRow } from "@/components/tool";
+import { CopyButton, ListRow, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 type Nav = Navigator & { deviceMemory?: number; connection?: { effectiveType?: string; downlink?: number; rtt?: number; saveData?: boolean }; userAgentData?: { platform?: string; mobile?: boolean } };
@@ -51,28 +50,26 @@ export default function DeviceInformation() {
   const text = groups.map(([g, rows]) => `${g}\n${rows.map(([k, v]) => `  ${k}: ${v}`).join("\n")}`).join("\n\n");
 
   return (
-    <ToolLayout toolId="device-info">
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">Read from your browser locally — nothing is sent anywhere. Updates live as you resize.</p>
-          <CopyButton text={text} label="Copy report" disabled={!mounted} />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {groups.map(([title, rows]) => (
-            <ToolPanel key={title} title={title}>
-              <dl className="divide-y divide-border">
-                {rows.map(([k, v]) => (
-                  <ListRow as="div" key={k} size="sm">
-                    <dt className="w-32 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                    <dd className="flex-1 font-mono truncate" title={v}>{v}</dd>
-                  </ListRow>
-                ))}
-              </dl>
-            </ToolPanel>
-          ))}
-          {!mounted && <div className="h-64 rounded-md border border-border bg-card sm:col-span-2 xl:col-span-3" />}
-        </div>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">Read from your browser locally — nothing is sent anywhere. Updates live as you resize.</p>
+        <CopyButton text={text} label="Copy report" disabled={!mounted} />
       </div>
-    </ToolLayout>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {groups.map(([title, rows]) => (
+          <ToolPanel key={title} title={title}>
+            <dl className="divide-y divide-border">
+              {rows.map(([k, v]) => (
+                <ListRow as="div" key={k} size="sm">
+                  <dt className="w-32 shrink-0 text-xs text-muted-foreground">{k}</dt>
+                  <dd className="flex-1 font-mono truncate" title={v}>{v}</dd>
+                </ListRow>
+              ))}
+            </dl>
+          </ToolPanel>
+        ))}
+        {!mounted && <div className="h-64 rounded-md border border-border bg-card sm:col-span-2 xl:col-span-3" />}
+      </div>
+    </div>
   );
 }

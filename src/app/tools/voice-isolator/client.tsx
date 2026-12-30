@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Mic } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, ChoiceGrid, Field, MediaTool, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, ChoiceGrid, Field, MediaTool, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const MODES = {
   enhance: { label: "Clean up voice", hint: "Denoise, rumble & hiss filter, level" },
@@ -33,25 +32,23 @@ export default function VoiceIsolator() {
   };
 
   return (
-    <ToolLayout toolId="voice-isolator">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Mode">
-              <ChoiceGrid cols={2} value={mode} onChange={setMode} options={(Object.keys(MODES) as Mode[]).map((k) => ({ value: k, label: MODES[k].label, hint: MODES[k].hint }))} />
-            </Field>
-            {mode === "enhance" && <SliderField label="Noise reduction" value={denoise} onChange={setDenoise} min={3} max={40} format={(v) => `${v} dB`} />}
-            <AudioFormatField value={format} onChange={setFormat} />
-            <p className="text-[11px] text-muted-foreground">
-              {mode === "enhance"
-                ? "Best for recordings with steady background noise (fans, hum, hiss)."
-                : "Signal-processing, not AI stem separation: works on stereo songs where the vocal is panned centre; reverb and backing vocals may remain."}
-            </p>
-          </>
-        }
-        action={{ label: MODES[mode].label, busyLabel: "Processing", icon: <Mic />, onClick: apply }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Mode">
+            <ChoiceGrid cols={2} value={mode} onChange={setMode} options={(Object.keys(MODES) as Mode[]).map((k) => ({ value: k, label: MODES[k].label, hint: MODES[k].hint }))} />
+          </Field>
+          {mode === "enhance" && <SliderField label="Noise reduction" value={denoise} onChange={setDenoise} min={3} max={40} format={(v) => `${v} dB`} />}
+          <AudioFormatField value={format} onChange={setFormat} />
+          <p className="text-[11px] text-muted-foreground">
+            {mode === "enhance"
+              ? "Best for recordings with steady background noise (fans, hum, hiss)."
+              : "Signal-processing, not AI stem separation: works on stereo songs where the vocal is panned centre; reverb and backing vocals may remain."}
+          </p>
+        </>
+      }
+      action={{ label: MODES[mode].label, busyLabel: "Processing", icon: <Mic />, onClick: apply }}
+    />
   );
 }

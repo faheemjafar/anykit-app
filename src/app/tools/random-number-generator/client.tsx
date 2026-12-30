@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Dices } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, OptionsLayout, Segmented, Stat, StatGrid, ToolAlert, ToolPanel, Toggle, Chip } from "@/components/tool";
+import { Chip, CopyButton, Field, OptionsLayout, Segmented, Stat, StatGrid, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { randomInt, shuffle } from "@/lib/random";
 
 const PRESETS: [string, number, number, number, boolean][] = [["Coin (0–1)", 0, 1, 1, true], ["Die (1–6)", 1, 6, 1, true], ["2 dice", 1, 6, 2, true], ["1–10", 1, 10, 1, true], ["1–100", 1, 100, 1, true], ["Lottery 6/49", 1, 49, 6, false], ["PIN (0000–9999)", 0, 9999, 1, true]];
@@ -61,32 +60,30 @@ export default function RandomNumberGenerator() {
   );
 
   return (
-    <ToolLayout toolId="random-number-generator">
-      <OptionsLayout options={options}>
-        {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        {nums.length === 1 ? (
-          <ToolPanel bodyClassName="py-12 flex flex-col items-center gap-3">
-            <span className="text-7xl font-semibold tabular-nums">{nums[0].toFixed(d)}</span>
-            <CopyButton text={nums[0].toFixed(d)} />
+    <OptionsLayout options={options}>
+      {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      {nums.length === 1 ? (
+        <ToolPanel bodyClassName="py-12 flex flex-col items-center gap-3">
+          <span className="text-7xl font-semibold tabular-nums">{nums[0].toFixed(d)}</span>
+          <CopyButton text={nums[0].toFixed(d)} />
+        </ToolPanel>
+      ) : nums.length > 1 ? (
+        <>
+          <ToolPanel title={`${nums.length} numbers`} actions={<CopyButton text={nums.map((x) => x.toFixed(d)).join(", ")} label="Copy all" />}>
+            <div className="p-3 flex flex-wrap gap-1.5 max-h-[420px] overflow-y-auto custom-scrollbar">
+              {nums.map((x, i) => <span key={i} className="inline-flex items-center justify-center min-w-10 h-9 px-2 rounded-md border border-border font-mono text-sm tabular-nums">{x.toFixed(d)}</span>)}
+            </div>
           </ToolPanel>
-        ) : nums.length > 1 ? (
-          <>
-            <ToolPanel title={`${nums.length} numbers`} actions={<CopyButton text={nums.map((x) => x.toFixed(d)).join(", ")} label="Copy all" />}>
-              <div className="p-3 flex flex-wrap gap-1.5 max-h-[420px] overflow-y-auto custom-scrollbar">
-                {nums.map((x, i) => <span key={i} className="inline-flex items-center justify-center min-w-10 h-9 px-2 rounded-md border border-border font-mono text-sm tabular-nums">{x.toFixed(d)}</span>)}
-              </div>
-            </ToolPanel>
-            <StatGrid>
-              <Stat label="Sum" value={Number(sum.toFixed(d)).toLocaleString()} />
-              <Stat label="Average" value={(sum / nums.length).toFixed(2)} />
-              <Stat label="Lowest" value={Math.min(...nums).toFixed(d)} />
-              <Stat label="Highest" value={Math.max(...nums).toFixed(d)} />
-            </StatGrid>
-          </>
-        ) : (
-          <ToolPanel bodyClassName="py-16 text-center text-sm text-muted-foreground">Set a range and press Generate.</ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          <StatGrid>
+            <Stat label="Sum" value={Number(sum.toFixed(d)).toLocaleString()} />
+            <Stat label="Average" value={(sum / nums.length).toFixed(2)} />
+            <Stat label="Lowest" value={Math.min(...nums).toFixed(d)} />
+            <Stat label="Highest" value={Math.max(...nums).toFixed(d)} />
+          </StatGrid>
+        </>
+      ) : (
+        <ToolPanel bodyClassName="py-16 text-center text-sm text-muted-foreground">Set a range and press Generate.</ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

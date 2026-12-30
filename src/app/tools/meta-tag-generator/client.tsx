@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CodeOutput, ColorField, Field, OptionsLayout, Segmented, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { CodeOutput, ColorField, Field, OptionsLayout, Segmented, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 import { attr } from "@/lib/html-escape";
 import { cn } from "@/lib/utils";
 
@@ -106,24 +105,22 @@ export default function MetaTagGenerator() {
   );
 
   return (
-    <ToolLayout toolId="meta-tag-generator">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Google search preview" actions={robots.startsWith("noindex") ? <StatusBadge tone="warning">Won&apos;t appear in search</StatusBadge> : null}>
-          <div className="p-4 bg-white dark:bg-stone-900 max-w-[600px]">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="size-7 rounded-full bg-stone-200 dark:bg-stone-700 flex items-center justify-center text-[11px] font-semibold text-stone-600 dark:text-stone-300">{(siteName || host)[0]?.toUpperCase()}</span>
-              <div className="leading-tight">
-                <p className="text-[13px] text-stone-800 dark:text-stone-200">{siteName || host}</p>
-                <p className="text-[12px] text-stone-500">{host}{crumbs && ` › ${crumbs}`}</p>
-              </div>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Google search preview" actions={robots.startsWith("noindex") ? <StatusBadge tone="warning">Won&apos;t appear in search</StatusBadge> : null}>
+        <div className="p-4 bg-white dark:bg-stone-900 max-w-[600px]">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="size-7 rounded-full bg-stone-200 dark:bg-stone-700 flex items-center justify-center text-[11px] font-semibold text-stone-600 dark:text-stone-300">{(siteName || host)[0]?.toUpperCase()}</span>
+            <div className="leading-tight">
+              <p className="text-[13px] text-stone-800 dark:text-stone-200">{siteName || host}</p>
+              <p className="text-[12px] text-stone-500">{host}{crumbs && ` › ${crumbs}`}</p>
             </div>
-            <p className="text-[19px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8] truncate">{t ? (t.length > 60 ? `${t.slice(0, 58)}…` : t) : "Your page title appears here"}</p>
-            <p className="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400 line-clamp-2">{d ? (d.length > 160 ? `${d.slice(0, 157)}…` : d) : "Your meta description appears here. Google may rewrite it if it doesn't match the search."}</p>
           </div>
-        </ToolPanel>
-        <CodeOutput title="Code" tabs={[{ id: "html", label: "HTML <head>", code: html }, { id: "next", label: "Next.js metadata", code: nextMetadata }]} />
-        <p className="text-[11px] text-muted-foreground px-0.5">Titles over ~60 characters and descriptions over ~160 are usually truncated in results. Values are HTML-escaped automatically.</p>
-      </OptionsLayout>
-    </ToolLayout>
+          <p className="text-[19px] leading-snug text-[#1a0dab] dark:text-[#8ab4f8] truncate">{t ? (t.length > 60 ? `${t.slice(0, 58)}…` : t) : "Your page title appears here"}</p>
+          <p className="text-[13px] leading-relaxed text-stone-600 dark:text-stone-400 line-clamp-2">{d ? (d.length > 160 ? `${d.slice(0, 157)}…` : d) : "Your meta description appears here. Google may rewrite it if it doesn't match the search."}</p>
+        </div>
+      </ToolPanel>
+      <CodeOutput title="Code" tabs={[{ id: "html", label: "HTML <head>", code: html }, { id: "next", label: "Next.js metadata", code: nextMetadata }]} />
+      <p className="text-[11px] text-muted-foreground px-0.5">Titles over ~60 characters and descriptions over ~160 are usually truncated in results. Values are HTML-escaped automatically.</p>
+    </OptionsLayout>
   );
 }

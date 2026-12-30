@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FileDropzone, OptionsLayout, PrivacyNote, Segmented, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { Field, FileDropzone, OptionsLayout, PrivacyNote, Segmented, StatusBadge, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 import { downloadBlob } from "@/lib/download";
 
@@ -91,24 +90,22 @@ export default function BatchRenamer() {
   );
 
   return (
-    <ToolLayout toolId="renamer">
-      <OptionsLayout options={options}>
-        <FileDropzone onFiles={(f) => setFiles((cur) => [...cur, ...f].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })))} multiple size={files.length ? "sm" : "lg"} title={files.length ? "Add more files" : "Drop files to rename"} />
-        {(dupes > 0 || invalid > 0) && <ToolAlert tone="error">{dupes > 0 && `${dupes} files would end up with the same name. `}{invalid > 0 && `${invalid} names contain characters not allowed in filenames (< > : " / \\ | ? *).`}</ToolAlert>}
-        {files.length > 0 && (
-          <ToolPanel title="Preview" actions={<><StatusBadge>{changed} of {files.length} renamed</StatusBadge><Button variant="ghost" size="sm" onClick={() => setFiles([])} className="text-muted-foreground">Clear</Button></>}>
-            <ul className="divide-y divide-border max-h-[520px] overflow-y-auto custom-scrollbar text-[13px]">
-              {files.map((f, i) => (
-                <li key={`${f.name}-${i}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 py-1.5">
-                  <span className="truncate text-muted-foreground" title={f.name}>{f.name}</span>
-                  <span className="text-muted-foreground">→</span>
-                  <span className={cn("truncate font-medium", counts[names[i].toLowerCase()] > 1 && "text-destructive", names[i] === f.name && "font-normal text-muted-foreground")} title={names[i]}>{names[i]}</span>
-                </li>
-              ))}
-            </ul>
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <FileDropzone onFiles={(f) => setFiles((cur) => [...cur, ...f].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })))} multiple size={files.length ? "sm" : "lg"} title={files.length ? "Add more files" : "Drop files to rename"} />
+      {(dupes > 0 || invalid > 0) && <ToolAlert tone="error">{dupes > 0 && `${dupes} files would end up with the same name. `}{invalid > 0 && `${invalid} names contain characters not allowed in filenames (< > : " / \\ | ? *).`}</ToolAlert>}
+      {files.length > 0 && (
+        <ToolPanel title="Preview" actions={<><StatusBadge>{changed} of {files.length} renamed</StatusBadge><Button variant="ghost" size="sm" onClick={() => setFiles([])} className="text-muted-foreground">Clear</Button></>}>
+          <ul className="divide-y divide-border max-h-[520px] overflow-y-auto custom-scrollbar text-[13px]">
+            {files.map((f, i) => (
+              <li key={`${f.name}-${i}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 py-1.5">
+                <span className="truncate text-muted-foreground" title={f.name}>{f.name}</span>
+                <span className="text-muted-foreground">→</span>
+                <span className={cn("truncate font-medium", counts[names[i].toLowerCase()] > 1 && "text-destructive", names[i] === f.name && "font-normal text-muted-foreground")} title={names[i]}>{names[i]}</span>
+              </li>
+            ))}
+          </ul>
+        </ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

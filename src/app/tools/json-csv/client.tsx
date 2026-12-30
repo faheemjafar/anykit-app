@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Papa from "papaparse";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
@@ -61,32 +60,30 @@ export default function JSONCSVConverter() {
   }, [input, dir, delim, flat, typed]);
 
   return (
-    <ToolLayout toolId="json-csv">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={dir === "json-csv" && excelBom && output ? `\uFEFF${output}` : output}
-        error={error}
-        sample={dir === "json-csv" ? SAMPLE_JSON : SAMPLE_CSV}
-        inputLabel={dir === "json-csv" ? "JSON" : "CSV"}
-        outputLabel={`${dir === "json-csv" ? "CSV" : "JSON"}${rows ? ` · ${rows} rows` : ""}`}
-        filename={dir === "json-csv" ? "data.csv" : "data.json"}
-        options={
-          <>
-            <Segmented value={dir} onChange={(d) => { setDir(d); setInput(output); }} options={[{ value: "json-csv", label: "JSON → CSV" }, { value: "csv-json", label: "CSV → JSON" }]} />
-            <Button variant="ghost" size="icon" onClick={() => { setDir(dir === "json-csv" ? "csv-json" : "json-csv"); setInput(output); }} aria-label="Swap" title="Swap">
-              <ArrowLeftRight />
-            </Button>
-            {dir === "json-csv" && (
-              <Field label="Delimiter">
-                <Segmented size="sm" value={delim} onChange={setDelim} options={[{ value: ",", label: "," }, { value: ";", label: ";" }, { value: "\t", label: "Tab" }, { value: "|", label: "|" }]} />
-              </Field>
-            )}
-            <Toggle label={dir === "json-csv" ? "Flatten nested (a.b)" : "Nest dotted headers (a.b)"} checked={flat} onChange={setFlat} />
-            {dir === "csv-json" ? <Toggle label="Detect numbers & booleans" checked={typed} onChange={setTyped} /> : <Toggle label="Excel-friendly (UTF-8 BOM)" checked={excelBom} onChange={setExcelBom} />}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={dir === "json-csv" && excelBom && output ? `\uFEFF${output}` : output}
+      error={error}
+      sample={dir === "json-csv" ? SAMPLE_JSON : SAMPLE_CSV}
+      inputLabel={dir === "json-csv" ? "JSON" : "CSV"}
+      outputLabel={`${dir === "json-csv" ? "CSV" : "JSON"}${rows ? ` · ${rows} rows` : ""}`}
+      filename={dir === "json-csv" ? "data.csv" : "data.json"}
+      options={
+        <>
+          <Segmented value={dir} onChange={(d) => { setDir(d); setInput(output); }} options={[{ value: "json-csv", label: "JSON → CSV" }, { value: "csv-json", label: "CSV → JSON" }]} />
+          <Button variant="ghost" size="icon" onClick={() => { setDir(dir === "json-csv" ? "csv-json" : "json-csv"); setInput(output); }} aria-label="Swap" title="Swap">
+            <ArrowLeftRight />
+          </Button>
+          {dir === "json-csv" && (
+            <Field label="Delimiter">
+              <Segmented size="sm" value={delim} onChange={setDelim} options={[{ value: ",", label: "," }, { value: ";", label: ";" }, { value: "\t", label: "Tab" }, { value: "|", label: "|" }]} />
+            </Field>
+          )}
+          <Toggle label={dir === "json-csv" ? "Flatten nested (a.b)" : "Nest dotted headers (a.b)"} checked={flat} onChange={setFlat} />
+          {dir === "csv-json" ? <Toggle label="Detect numbers & booleans" checked={typed} onChange={setTyped} /> : <Toggle label="Excel-friendly (UTF-8 BOM)" checked={excelBom} onChange={setExcelBom} />}
+        </>
+      }
+    />
   );
 }

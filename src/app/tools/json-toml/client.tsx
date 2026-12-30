@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import yaml from "js-yaml";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Field, Segmented, TextTransform } from "@/components/tool";
 
@@ -62,36 +61,34 @@ export default function JSONTOMLConverter() {
   const fmtOpts = (Object.keys(LABEL) as Fmt[]).map((f) => ({ value: f, label: LABEL[f] }));
 
   return (
-    <ToolLayout toolId="json-toml">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLES[from]}
-        inputLabel={LABEL[from]}
-        outputLabel={LABEL[to]}
-        filename={`converted.${to}`}
-        placeholder={`Paste ${LABEL[from]}…`}
-        options={
-          <>
-            <Field label="From">
-              <Segmented size="sm" value={from} onChange={(f) => { setFrom(f); if (f === to) setTo(from); }} options={fmtOpts} />
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLES[from]}
+      inputLabel={LABEL[from]}
+      outputLabel={LABEL[to]}
+      filename={`converted.${to}`}
+      placeholder={`Paste ${LABEL[from]}…`}
+      options={
+        <>
+          <Field label="From">
+            <Segmented size="sm" value={from} onChange={(f) => { setFrom(f); if (f === to) setTo(from); }} options={fmtOpts} />
+          </Field>
+          <Button variant="ghost" size="icon" onClick={() => { setFrom(to); setTo(from); setInput(output); }} aria-label="Swap" title="Swap direction">
+            <ArrowLeftRight />
+          </Button>
+          <Field label="To">
+            <Segmented size="sm" value={to} onChange={(t) => { setTo(t); if (t === from) setFrom(to); }} options={fmtOpts} />
+          </Field>
+          {to !== "toml" && (
+            <Field label="Indent">
+              <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
             </Field>
-            <Button variant="ghost" size="icon" onClick={() => { setFrom(to); setTo(from); setInput(output); }} aria-label="Swap" title="Swap direction">
-              <ArrowLeftRight />
-            </Button>
-            <Field label="To">
-              <Segmented size="sm" value={to} onChange={(t) => { setTo(t); if (t === from) setFrom(to); }} options={fmtOpts} />
-            </Field>
-            {to !== "toml" && (
-              <Field label="Indent">
-                <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
-              </Field>
-            )}
-          </>
-        }
-      />
-    </ToolLayout>
+          )}
+        </>
+      }
+    />
   );
 }

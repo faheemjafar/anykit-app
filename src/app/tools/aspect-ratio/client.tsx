@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChoiceGrid, CopyButton, Field, OptionsLayout, ToolPanel, ListRow, RowAction } from "@/components/tool";
+import { ChoiceGrid, CopyButton, Field, ListRow, OptionsLayout, RowAction, ToolPanel } from "@/components/tool";
 
 const PRESETS = [
   { label: "Widescreen", ratio: "16:9" },
@@ -100,55 +99,53 @@ export default function AspectRatioCalculator() {
   );
 
   return (
-    <ToolLayout toolId="aspect-ratio">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Presets" bodyClassName="p-3">
-          <ChoiceGrid
-            cols={4}
-            value={`${ratioW}:${ratioH}`}
-            onChange={(r) => { const [a, b] = r.split(":"); setRatio(a, b); }}
-            options={PRESETS.map((p) => ({ value: p.ratio, label: p.ratio, hint: p.label }))}
-          />
+    <OptionsLayout options={options}>
+      <ToolPanel title="Presets" bodyClassName="p-3">
+        <ChoiceGrid
+          cols={4}
+          value={`${ratioW}:${ratioH}`}
+          onChange={(r) => { const [a, b] = r.split(":"); setRatio(a, b); }}
+          options={PRESETS.map((p) => ({ value: p.ratio, label: p.ratio, hint: p.label }))}
+        />
+      </ToolPanel>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <ToolPanel title="Preview" bodyClassName="p-6 flex items-center justify-center min-h-64 bg-dots">
+          {validRatio && (
+            <div
+              className="w-full rounded-md border border-primary/40 bg-accent text-accent-foreground flex flex-col items-center justify-center gap-0.5"
+              style={{ aspectRatio: `${rw} / ${rh}`, maxWidth: rw >= rh ? 320 : 320 * (rw / rh), maxHeight: 260 }}
+            >
+              <span className="text-xl font-semibold font-mono">{ratioW}:{ratioH}</span>
+              <span className="text-[11px] text-muted-foreground tabular-nums">{width} × {height}</span>
+            </div>
+          )}
         </ToolPanel>
 
-        <div className="grid gap-3 md:grid-cols-2">
-          <ToolPanel title="Preview" bodyClassName="p-6 flex items-center justify-center min-h-64 bg-dots">
-            {validRatio && (
-              <div
-                className="w-full rounded-md border border-primary/40 bg-accent text-accent-foreground flex flex-col items-center justify-center gap-0.5"
-                style={{ aspectRatio: `${rw} / ${rh}`, maxWidth: rw >= rh ? 320 : 320 * (rw / rh), maxHeight: 260 }}
-              >
-                <span className="text-xl font-semibold font-mono">{ratioW}:{ratioH}</span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">{width} × {height}</span>
-              </div>
-            )}
-          </ToolPanel>
-
-          <ToolPanel title={`Common sizes at ${ratioW}:${ratioH}`}>
-            <ul className="divide-y divide-border max-h-72 overflow-y-auto custom-scrollbar">
-              {validRatio &&
-                WIDTHS.map((w) => {
-                  const long = rw >= rh ? w : Math.round((w * rw) / rh);
-                  const W = rw >= rh ? long : Math.round((w * rw) / rh);
-                  const H = rw >= rh ? Math.round((w * rh) / rw) : w;
-                  const label = `${W} × ${H}`;
-                  return (
-                    <ListRow key={w} size="sm">
-                      <RowAction onClick={() => { setWidth(String(W)); setHeight(String(H)); }} className="font-mono tabular-nums">
-                        {label}
-                      </RowAction>
-                      <CopyButton text={label} reveal />
-                    </ListRow>
-                  );
-                })}
-            </ul>
-          </ToolPanel>
-        </div>
-
-        <ToolPanel title="CSS" actions={<CopyButton text={`aspect-ratio: ${ratioW} / ${ratioH};`} />}>
-          <pre className="px-3.5 py-3 font-mono text-[12.5px]">aspect-ratio: {ratioW} / {ratioH};</pre>
+        <ToolPanel title={`Common sizes at ${ratioW}:${ratioH}`}>
+          <ul className="divide-y divide-border max-h-72 overflow-y-auto custom-scrollbar">
+            {validRatio &&
+              WIDTHS.map((w) => {
+                const long = rw >= rh ? w : Math.round((w * rw) / rh);
+                const W = rw >= rh ? long : Math.round((w * rw) / rh);
+                const H = rw >= rh ? Math.round((w * rh) / rw) : w;
+                const label = `${W} × ${H}`;
+                return (
+                  <ListRow key={w} size="sm">
+                    <RowAction onClick={() => { setWidth(String(W)); setHeight(String(H)); }} className="font-mono tabular-nums">
+                      {label}
+                    </RowAction>
+                    <CopyButton text={label} reveal />
+                  </ListRow>
+                );
+              })}
+          </ul>
         </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+      </div>
+
+      <ToolPanel title="CSS" actions={<CopyButton text={`aspect-ratio: ${ratioW} / ${ratioH};`} />}>
+        <pre className="px-3.5 py-3 font-mono text-[12.5px]">aspect-ratio: {ratioW} / {ratioH};</pre>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

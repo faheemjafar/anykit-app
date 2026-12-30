@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { CronExpressionParser } from "cron-parser";
 import cronstrue from "cronstrue";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel, Toggle, ListRow, MenuButton } from "@/components/tool";
+import { CopyButton, ListRow, MenuButton, OptionsLayout, Segmented, StatusBadge, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const PRESETS: [string, string][] = [
@@ -87,56 +86,54 @@ export default function CrontabGenerator() {
   );
 
   return (
-    <ToolLayout toolId="crontab-generator">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5 space-y-3">
-          <div className="flex gap-2">
-            <Input value={expr} onChange={(e) => setExpr(e.target.value)} spellCheck={false} className="h-12 text-xl font-mono tracking-wide" aria-label="Cron expression" aria-invalid={"error" in result ? true : undefined} />
-            <CopyButton text={normalized} className="h-12" />
-          </div>
-          {"text" in result ? (
-            <p className="text-base font-medium">“{result.text}”</p>
-          ) : (
-            <p className="text-sm text-destructive">{result.error}</p>
-          )}
-          {/* Individual field editors — hoisted JSX, not nested components, so inputs keep focus. */}
-          <div className="grid grid-cols-5 gap-2">
-            {FIELDS.map((f, i) => (
-              <label key={f.key} className="space-y-1 min-w-0">
-                <span className="block text-[11px] font-medium truncate">{f.label}</span>
-                <Input value={fields[i] ?? ""} onChange={(e) => setField(i, e.target.value)} spellCheck={false} className="font-mono text-center" />
-                <span className="block text-[10px] text-muted-foreground truncate" title={f.hint}>{f.range}</span>
-              </label>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Segmented size="sm" value={h24 ? "24" : "12"} onChange={(v) => setH24(v === "24")} options={[{ value: "24", label: "24 h" }, { value: "12", label: "12 h" }]} />
-            <Toggle label="Evaluate in UTC" checked={utc} onChange={setUtc} hint="Servers usually run cron in UTC" />
-            {withSeconds && <StatusBadge tone="info">6-field (with seconds)</StatusBadge>}
-          </div>
-        </ToolPanel>
-
-        {"next" in result && result.next.length > 0 && (
-          <ToolPanel title={`Next ${result.next.length} runs`} actions={<StatusBadge>{zone}</StatusBadge>}>
-            <ol className="divide-y divide-border">
-              {result.next.map((d, i) => (
-                <ListRow key={i} size="sm">
-                  <span className="w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
-                  <span className="font-mono tabular-nums">{fmt(d)}</span>
-                </ListRow>
-              ))}
-            </ol>
-          </ToolPanel>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5 space-y-3">
+        <div className="flex gap-2">
+          <Input value={expr} onChange={(e) => setExpr(e.target.value)} spellCheck={false} className="h-12 text-xl font-mono tracking-wide" aria-label="Cron expression" aria-invalid={"error" in result ? true : undefined} />
+          <CopyButton text={normalized} className="h-12" />
+        </div>
+        {"text" in result ? (
+          <p className="text-base font-medium">“{result.text}”</p>
+        ) : (
+          <p className="text-sm text-destructive">{result.error}</p>
         )}
+        {/* Individual field editors — hoisted JSX, not nested components, so inputs keep focus. */}
+        <div className="grid grid-cols-5 gap-2">
+          {FIELDS.map((f, i) => (
+            <label key={f.key} className="space-y-1 min-w-0">
+              <span className="block text-[11px] font-medium truncate">{f.label}</span>
+              <Input value={fields[i] ?? ""} onChange={(e) => setField(i, e.target.value)} spellCheck={false} className="font-mono text-center" />
+              <span className="block text-[10px] text-muted-foreground truncate" title={f.hint}>{f.range}</span>
+            </label>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Segmented size="sm" value={h24 ? "24" : "12"} onChange={(v) => setH24(v === "24")} options={[{ value: "24", label: "24 h" }, { value: "12", label: "12 h" }]} />
+          <Toggle label="Evaluate in UTC" checked={utc} onChange={setUtc} hint="Servers usually run cron in UTC" />
+          {withSeconds && <StatusBadge tone="info">6-field (with seconds)</StatusBadge>}
+        </div>
+      </ToolPanel>
 
-        <ToolPanel title="Crontab line" actions={<CopyButton text={line} />} bodyClassName="p-3.5 space-y-2">
-          <Input value={command} onChange={(e) => setCommand(e.target.value)} placeholder="Command to run" className="font-mono" aria-label="Command" />
-          <pre className="font-mono text-[13px] bg-muted/50 rounded-md px-3 py-2 overflow-x-auto">{line}</pre>
-          <p className="text-[11px] text-muted-foreground">Add with <code className="font-mono">crontab -e</code>. Use absolute paths — cron runs with a minimal PATH.</p>
+      {"next" in result && result.next.length > 0 && (
+        <ToolPanel title={`Next ${result.next.length} runs`} actions={<StatusBadge>{zone}</StatusBadge>}>
+          <ol className="divide-y divide-border">
+            {result.next.map((d, i) => (
+              <ListRow key={i} size="sm">
+                <span className="w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
+                <span className="font-mono tabular-nums">{fmt(d)}</span>
+              </ListRow>
+            ))}
+          </ol>
         </ToolPanel>
+      )}
 
-        {"error" in result && normalized && <ToolAlert tone="error" title="Invalid expression">{result.error}</ToolAlert>}
-      </OptionsLayout>
-    </ToolLayout>
+      <ToolPanel title="Crontab line" actions={<CopyButton text={line} />} bodyClassName="p-3.5 space-y-2">
+        <Input value={command} onChange={(e) => setCommand(e.target.value)} placeholder="Command to run" className="font-mono" aria-label="Command" />
+        <pre className="font-mono text-[13px] bg-muted/50 rounded-md px-3 py-2 overflow-x-auto">{line}</pre>
+        <p className="text-[11px] text-muted-foreground">Add with <code className="font-mono">crontab -e</code>. Use absolute paths — cron runs with a minimal PATH.</p>
+      </ToolPanel>
+
+      {"error" in result && normalized && <ToolAlert tone="error" title="Invalid expression">{result.error}</ToolAlert>}
+    </OptionsLayout>
   );
 }

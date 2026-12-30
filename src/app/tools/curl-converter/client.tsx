@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { ClearButton, CodeArea, CodeOutput, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { parseCurl, toAxios, toFetch, toGo, toPhp, toPython, type CurlRequest } from "@/lib/curl";
 import { Button } from "@/components/ui/button";
@@ -34,41 +33,39 @@ export default function CurlConverter() {
   }, [input]);
 
   return (
-    <ToolLayout toolId="curl-converter">
-      <div className="space-y-3">
-        <ToolPanel
-          title="curl command"
-          actions={
-            <>
-              {SAMPLES.map(([label, cmd]) => (
-                <Button key={label} variant="ghost" size="sm" onClick={() => setInput(cmd)} className="text-muted-foreground">
-                  {label}
-                </Button>
-              ))}
-              <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
-            </>
-          }
-          footer={<span className="text-[11px] text-muted-foreground">Tip: in Chrome/Firefox DevTools → Network, right-click a request → Copy → Copy as cURL (bash).</span>}
-        >
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={150} placeholder="curl https://…" />
-        </ToolPanel>
-
-        {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
-        {result && "r" in result && (
+    <div className="space-y-3">
+      <ToolPanel
+        title="curl command"
+        actions={
           <>
-            <div className="flex flex-wrap gap-1.5">
-              <StatusBadge tone="info">{result.r.method}</StatusBadge>
-              <StatusBadge>{result.r.url.length > 60 ? `${result.r.url.slice(0, 60)}…` : result.r.url}</StatusBadge>
-              {result.r.headers.length > 0 && <StatusBadge>{result.r.headers.length} headers</StatusBadge>}
-              {result.r.body && <StatusBadge>{result.r.bodyKind} body</StatusBadge>}
-              {result.r.form && <StatusBadge>multipart form</StatusBadge>}
-              {result.r.auth && <StatusBadge>basic auth</StatusBadge>}
-            </div>
-            <CodeOutput title="Code" tabs={result.tabs} />
-            {result.r.warnings.length > 0 && <ToolAlert tone="warning">{result.r.warnings.join(" · ")}</ToolAlert>}
+            {SAMPLES.map(([label, cmd]) => (
+              <Button key={label} variant="ghost" size="sm" onClick={() => setInput(cmd)} className="text-muted-foreground">
+                {label}
+              </Button>
+            ))}
+            <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
           </>
-        )}
-      </div>
-    </ToolLayout>
+        }
+        footer={<span className="text-[11px] text-muted-foreground">Tip: in Chrome/Firefox DevTools → Network, right-click a request → Copy → Copy as cURL (bash).</span>}
+      >
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={150} placeholder="curl https://…" />
+      </ToolPanel>
+
+      {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
+      {result && "r" in result && (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            <StatusBadge tone="info">{result.r.method}</StatusBadge>
+            <StatusBadge>{result.r.url.length > 60 ? `${result.r.url.slice(0, 60)}…` : result.r.url}</StatusBadge>
+            {result.r.headers.length > 0 && <StatusBadge>{result.r.headers.length} headers</StatusBadge>}
+            {result.r.body && <StatusBadge>{result.r.bodyKind} body</StatusBadge>}
+            {result.r.form && <StatusBadge>multipart form</StatusBadge>}
+            {result.r.auth && <StatusBadge>basic auth</StatusBadge>}
+          </div>
+          <CodeOutput title="Code" tabs={result.tabs} />
+          {result.r.warnings.length > 0 && <ToolAlert tone="warning">{result.r.warnings.join(" · ")}</ToolAlert>}
+        </>
+      )}
+    </div>
   );
 }

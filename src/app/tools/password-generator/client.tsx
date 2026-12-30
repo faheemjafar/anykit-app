@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, ToolPanel, Chip } from "@/components/tool";
+import { Chip, CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 const SETS = {
@@ -110,55 +109,53 @@ export default function PasswordGenerator() {
   );
 
   return (
-    <ToolLayout toolId="password-generator">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title="Password"
-          actions={
-            <>
-              <Button variant="ghost" size="sm" onClick={regenerate}>
-                <RefreshCw /> Regenerate
-              </Button>
-              <CopyButton text={passwords.join("\n")} label={passwords.length > 1 ? "Copy all" : "Copy"} />
-            </>
-          }
-          footer={
-            <div className="flex items-center gap-3 w-full">
-              <div className="flex items-center gap-1.5 text-xs font-medium">
-                {bits < 60 ? <ShieldAlert className="w-3.5 h-3.5 text-destructive" /> : <ShieldCheck className="w-3.5 h-3.5 text-success" />}
-                {s.label}
-              </div>
-              <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden max-w-48">
-                <div className={cn("h-full rounded-full transition-all", s.tone)} style={{ width: `${s.pct}%` }} />
-              </div>
-              <span className="text-[11px] text-muted-foreground tabular-nums">{bits} bits</span>
-              <span className="flex-1" />
-              <PrivacyNote>Generated with crypto.getRandomValues — never leaves this tab.</PrivacyNote>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title="Password"
+        actions={
+          <>
+            <Button variant="ghost" size="sm" onClick={regenerate}>
+              <RefreshCw /> Regenerate
+            </Button>
+            <CopyButton text={passwords.join("\n")} label={passwords.length > 1 ? "Copy all" : "Copy"} />
+          </>
+        }
+        footer={
+          <div className="flex items-center gap-3 w-full">
+            <div className="flex items-center gap-1.5 text-xs font-medium">
+              {bits < 60 ? <ShieldAlert className="w-3.5 h-3.5 text-destructive" /> : <ShieldCheck className="w-3.5 h-3.5 text-success" />}
+              {s.label}
             </div>
-          }
-        >
-          <ul className="divide-y divide-border">
-            {passwords.map((p, i) => (
-              <li key={i} className="group flex items-center gap-3 px-3.5 min-h-12 py-2">
-                <code className={cn("flex-1 font-mono break-all leading-relaxed", passwords.length === 1 ? "text-lg" : "text-sm")}>
-                  {Array.from(p).map((ch, j) => (
-                    <span
-                      key={j}
-                      className={cn(
-                        /\d/.test(ch) && "text-sky-600 dark:text-sky-400",
-                        /[^A-Za-z0-9]/.test(ch) && "text-rose-600 dark:text-rose-400"
-                      )}
-                    >
-                      {ch}
-                    </span>
-                  ))}
-                </code>
-                <CopyButton text={p} iconOnly className={cn(passwords.length > 1 && "reveal-on-hover")} />
-              </li>
-            ))}
-          </ul>
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+            <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden max-w-48">
+              <div className={cn("h-full rounded-full transition-all", s.tone)} style={{ width: `${s.pct}%` }} />
+            </div>
+            <span className="text-[11px] text-muted-foreground tabular-nums">{bits} bits</span>
+            <span className="flex-1" />
+            <PrivacyNote>Generated with crypto.getRandomValues — never leaves this tab.</PrivacyNote>
+          </div>
+        }
+      >
+        <ul className="divide-y divide-border">
+          {passwords.map((p, i) => (
+            <li key={i} className="group flex items-center gap-3 px-3.5 min-h-12 py-2">
+              <code className={cn("flex-1 font-mono break-all leading-relaxed", passwords.length === 1 ? "text-lg" : "text-sm")}>
+                {Array.from(p).map((ch, j) => (
+                  <span
+                    key={j}
+                    className={cn(
+                      /\d/.test(ch) && "text-sky-600 dark:text-sky-400",
+                      /[^A-Za-z0-9]/.test(ch) && "text-rose-600 dark:text-rose-400"
+                    )}
+                  >
+                    {ch}
+                  </span>
+                ))}
+              </code>
+              <CopyButton text={p} iconOnly className={cn(passwords.length > 1 && "reveal-on-hover")} />
+            </li>
+          ))}
+        </ul>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

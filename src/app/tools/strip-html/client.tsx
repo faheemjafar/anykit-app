@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
 const SAMPLE = `<article>
@@ -57,28 +56,26 @@ export default function StripHTML() {
   const output = useMemo(() => (typeof DOMParser !== "undefined" && input ? toText(input, { breaks, links, bullets, collapse }) : ""), [input, breaks, links, bullets, collapse]);
 
   return (
-    <ToolLayout toolId="strip-html">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        sample={SAMPLE}
-        inputLabel="HTML"
-        outputLabel="Plain text"
-        filename="text.txt"
-        placeholder="Paste HTML, an email source or a web page's markup…"
-        options={
-          <>
-            <Toggle label="Keep paragraphs & line breaks" checked={breaks} onChange={setBreaks} />
-            <Toggle label="List bullets" checked={bullets} onChange={setBullets} />
-            <Toggle label="Collapse whitespace" checked={collapse} onChange={setCollapse} />
-            <Field label="Links">
-              <Segmented size="sm" value={links} onChange={setLinks} options={[{ value: "text", label: "Text only" }, { value: "text-url", label: "Text (URL)" }, { value: "markdown", label: "[Markdown](url)" }]} />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">Scripts, styles and hidden templates are dropped; entities like &amp;amp; and &amp;eacute; are decoded.</p>
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      sample={SAMPLE}
+      inputLabel="HTML"
+      outputLabel="Plain text"
+      filename="text.txt"
+      placeholder="Paste HTML, an email source or a web page's markup…"
+      options={
+        <>
+          <Toggle label="Keep paragraphs & line breaks" checked={breaks} onChange={setBreaks} />
+          <Toggle label="List bullets" checked={bullets} onChange={setBullets} />
+          <Toggle label="Collapse whitespace" checked={collapse} onChange={setCollapse} />
+          <Field label="Links">
+            <Segmented size="sm" value={links} onChange={setLinks} options={[{ value: "text", label: "Text only" }, { value: "text-url", label: "Text (URL)" }, { value: "markdown", label: "[Markdown](url)" }]} />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">Scripts, styles and hidden templates are dropped; entities like &amp;amp; and &amp;eacute; are decoded.</p>
+        </>
+      }
+    />
   );
 }

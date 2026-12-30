@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { TextTransform, Toggle } from "@/components/tool";
 
 const SAMPLE = `  This   text   has    too    many    spaces.
@@ -40,18 +39,16 @@ export default function TextCleaner() {
   const toggle = (id: RuleId, v: boolean) => setOn((s) => { const n = new Set(s); if (v) n.add(id); else n.delete(id); return n; });
 
   return (
-    <ToolLayout toolId="text-cleaner">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        sample={SAMPLE}
-        filename="cleaned.txt"
-        outputLabel={input ? `Cleaned · ${Array.from(input).length - Array.from(output).length} chars removed` : "Cleaned"}
-        options={RULES.map((r) => (
-          <Toggle key={r.id} label={r.label} checked={on.has(r.id)} onChange={(v) => toggle(r.id, v)} />
-        ))}
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      sample={SAMPLE}
+      filename="cleaned.txt"
+      outputLabel={input ? `Cleaned · ${Array.from(input).length - Array.from(output).length} chars removed` : "Cleaned"}
+      options={RULES.map((r) => (
+        <Toggle key={r.id} label={r.label} checked={on.has(r.id)} onChange={(v) => toggle(r.id, v)} />
+      ))}
+    />
   );
 }

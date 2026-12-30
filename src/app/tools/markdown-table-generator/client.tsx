@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Minus, Plus, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CodeArea, CodeOutput, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, CodeOutput, Toggle, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type Align = "left" | "center" | "right" | "none";
@@ -96,80 +95,78 @@ export default function MarkdownTableGenerator() {
   const AlignIcon = (a: Align) => (a === "center" ? AlignCenter : a === "right" ? AlignRight : a === "none" ? Minus : AlignLeft);
 
   return (
-    <ToolLayout toolId="markdown-table-generator">
-      <div className="space-y-3">
-        <ToolPanel
-          title={`Table · ${data.length} × ${cols}`}
-          actions={
-            <>
-              <Toggle label="Align columns in source" checked={pretty} onChange={setPretty} />
-              <Button variant="ghost" size="sm" onClick={addRow}><Plus /> Row</Button>
-              <Button variant="ghost" size="sm" onClick={addCol}><Plus /> Column</Button>
-            </>
-          }
-        >
-          <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full border-collapse text-[13px]">
-              <thead>
-                <tr>
-                  {Array.from({ length: cols }, (_, j) => {
-                    const Icon = AlignIcon(align[j] ?? "left");
-                    return (
-                      <th key={j} className="border-b border-border px-1 py-1 font-normal">
-                        <div className="flex items-center justify-center gap-0.5">
-                          <Button variant="ghost" size="icon-sm" onClick={() => cycle(j)} title={`Alignment: ${align[j] ?? "left"}`} aria-label="Change alignment"><Icon /></Button>
-                          <Button variant="ghost" size="icon-sm" onClick={() => delCol(j)} disabled={cols <= 1} aria-label="Delete column" className="text-muted-foreground hover:text-destructive"><X /></Button>
-                        </div>
-                      </th>
-                    );
-                  })}
-                  <th className="w-8 border-b border-border" />
-                </tr>
-              </thead>
-              <tbody>
-                {data.map((row, r) => (
-                  <tr key={r} className={cn(r === 0 && "bg-muted/50 font-medium")}>
-                    {Array.from({ length: cols }, (_, c) => (
-                      <td key={c} className="border-b border-r border-border p-0 min-w-28">
-                        <input
-                          value={row[c] ?? ""}
-                          onChange={(e) => setCell(r, c, e.target.value)}
-                          className={cn("w-full h-9 px-2.5 bg-transparent outline-none focus:bg-accent/40", align[c] === "center" && "text-center", align[c] === "right" && "text-right")}
-                          aria-label={`Row ${r + 1}, column ${c + 1}`}
-                        />
-                      </td>
-                    ))}
-                    <td className="border-b border-border text-center">
-                      <Button variant="ghost" size="icon-sm" onClick={() => delRow(r)} disabled={data.length <= 1} aria-label="Delete row" className="text-muted-foreground hover:text-destructive"><X /></Button>
+    <div className="space-y-3">
+      <ToolPanel
+        title={`Table · ${data.length} × ${cols}`}
+        actions={
+          <>
+            <Toggle label="Align columns in source" checked={pretty} onChange={setPretty} />
+            <Button variant="ghost" size="sm" onClick={addRow}><Plus /> Row</Button>
+            <Button variant="ghost" size="sm" onClick={addCol}><Plus /> Column</Button>
+          </>
+        }
+      >
+        <div className="overflow-x-auto custom-scrollbar">
+          <table className="w-full border-collapse text-[13px]">
+            <thead>
+              <tr>
+                {Array.from({ length: cols }, (_, j) => {
+                  const Icon = AlignIcon(align[j] ?? "left");
+                  return (
+                    <th key={j} className="border-b border-border px-1 py-1 font-normal">
+                      <div className="flex items-center justify-center gap-0.5">
+                        <Button variant="ghost" size="icon-sm" onClick={() => cycle(j)} title={`Alignment: ${align[j] ?? "left"}`} aria-label="Change alignment"><Icon /></Button>
+                        <Button variant="ghost" size="icon-sm" onClick={() => delCol(j)} disabled={cols <= 1} aria-label="Delete column" className="text-muted-foreground hover:text-destructive"><X /></Button>
+                      </div>
+                    </th>
+                  );
+                })}
+                <th className="w-8 border-b border-border" />
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((row, r) => (
+                <tr key={r} className={cn(r === 0 && "bg-muted/50 font-medium")}>
+                  {Array.from({ length: cols }, (_, c) => (
+                    <td key={c} className="border-b border-r border-border p-0 min-w-28">
+                      <input
+                        value={row[c] ?? ""}
+                        onChange={(e) => setCell(r, c, e.target.value)}
+                        className={cn("w-full h-9 px-2.5 bg-transparent outline-none focus:bg-accent/40", align[c] === "center" && "text-center", align[c] === "right" && "text-right")}
+                        aria-label={`Row ${r + 1}, column ${c + 1}`}
+                      />
                     </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ToolPanel>
+                  ))}
+                  <td className="border-b border-border text-center">
+                    <Button variant="ghost" size="icon-sm" onClick={() => delRow(r)} disabled={data.length <= 1} aria-label="Delete row" className="text-muted-foreground hover:text-destructive"><X /></Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </ToolPanel>
 
-        <ToolPanel title="Import from spreadsheet" actions={<Button size="sm" onClick={importPaste} disabled={!paste.trim()}>Import</Button>}>
-          <CodeArea value={paste} onChange={(e) => setPaste(e.target.value)} minHeight={80} placeholder="Paste cells from Excel / Google Sheets, CSV, or an existing Markdown table — the first row becomes the header." />
-        </ToolPanel>
+      <ToolPanel title="Import from spreadsheet" actions={<Button size="sm" onClick={importPaste} disabled={!paste.trim()}>Import</Button>}>
+        <CodeArea value={paste} onChange={(e) => setPaste(e.target.value)} minHeight={80} placeholder="Paste cells from Excel / Google Sheets, CSV, or an existing Markdown table — the first row becomes the header." />
+      </ToolPanel>
 
-        <CodeOutput
-          title="Output"
-          tabs={[
-            { id: "md", label: "Markdown", code: md },
-            { id: "html", label: "HTML", code: html },
-            { id: "csv", label: "CSV", code: csv },
-          ]}
-        />
-        <ToolPanel title="Preview">
-          <div className="md-preview px-4 py-3">
-            <table>
-              <thead><tr>{data[0].map((c, j) => <th key={j} style={{ textAlign: align[j] === "none" ? undefined : align[j] }}>{c}</th>)}</tr></thead>
-              <tbody>{data.slice(1).map((r, i) => <tr key={i}>{Array.from({ length: cols }, (_, j) => <td key={j} style={{ textAlign: align[j] === "none" ? undefined : align[j] }}>{r[j]}</td>)}</tr>)}</tbody>
-            </table>
-          </div>
-        </ToolPanel>
-      </div>
-    </ToolLayout>
+      <CodeOutput
+        title="Output"
+        tabs={[
+          { id: "md", label: "Markdown", code: md },
+          { id: "html", label: "HTML", code: html },
+          { id: "csv", label: "CSV", code: csv },
+        ]}
+      />
+      <ToolPanel title="Preview">
+        <div className="md-preview px-4 py-3">
+          <table>
+            <thead><tr>{data[0].map((c, j) => <th key={j} style={{ textAlign: align[j] === "none" ? undefined : align[j] }}>{c}</th>)}</tr></thead>
+            <tbody>{data.slice(1).map((r, i) => <tr key={i}>{Array.from({ length: cols }, (_, j) => <td key={j} style={{ textAlign: align[j] === "none" ? undefined : align[j] }}>{r[j]}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      </ToolPanel>
+    </div>
   );
 }

@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Eraser } from "lucide-react";
 import { PDFDocument, PDFName } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
-import { PdfTool, StatusBadge, ToolAlert, downloadFile, suffixName, usePdfFile } from "@/components/tool";
+import { downloadFile, PdfTool, StatusBadge, suffixName, ToolAlert, usePdfFile } from "@/components/tool";
 
 async function countAnnotations(file: File) {
   const doc = await PDFDocument.load(await file.arrayBuffer());
@@ -37,26 +36,24 @@ export default function RemoveAnnotations() {
     }, "Failed to remove annotations.");
 
   return (
-    <ToolLayout toolId="remove-annotations">
-      <PdfTool
-        pdf={pdf}
-        footerInfo={
-          annotCount === null ? (
-            <StatusBadge>Scanning…</StatusBadge>
-          ) : (
-            <StatusBadge tone={annotCount ? "info" : "success"}>
-              {annotCount ? `${annotCount} annotation${annotCount === 1 ? "" : "s"} found` : "No annotations found"}
-            </StatusBadge>
-          )
-        }
-        action={{ label: "Remove annotations", busyLabel: "Removing…", icon: <Eraser />, onClick: removeAnnotations, disabled: !annotCount }}
-      >
-        {removed !== null && (
-          <ToolAlert tone="success" title="Done">
-            Removed {removed} annotation{removed === 1 ? "" : "s"} — comments, highlights, links and form widgets. Page content is untouched.
-          </ToolAlert>
-        )}
-      </PdfTool>
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      footerInfo={
+        annotCount === null ? (
+          <StatusBadge>Scanning…</StatusBadge>
+        ) : (
+          <StatusBadge tone={annotCount ? "info" : "success"}>
+            {annotCount ? `${annotCount} annotation${annotCount === 1 ? "" : "s"} found` : "No annotations found"}
+          </StatusBadge>
+        )
+      }
+      action={{ label: "Remove annotations", busyLabel: "Removing…", icon: <Eraser />, onClick: removeAnnotations, disabled: !annotCount }}
+    >
+      {removed !== null && (
+        <ToolAlert tone="success" title="Done">
+          Removed {removed} annotation{removed === 1 ? "" : "s"} — comments, highlights, links and form widgets. Page content is untouched.
+        </ToolAlert>
+      )}
+    </PdfTool>
   );
 }

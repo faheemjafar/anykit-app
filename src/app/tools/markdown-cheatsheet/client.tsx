@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
@@ -58,35 +57,33 @@ export default function MarkdownCheatsheet() {
   const render = (md: string) => (mounted ? DOMPurify.sanitize(marked.parse(md, { gfm: true, async: false }) as string) : "");
 
   return (
-    <ToolLayout toolId="markdown-cheatsheet">
-      <div className="space-y-3">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search syntax — e.g. table, link, checkbox" className="h-10 max-w-md" autoFocus />
-        {sections.map((s) => (
-          <ToolPanel key={s.title} title={s.title}>
-            <div className="divide-y divide-border">
-              {s.items.map((i) => (
-                <div key={i.name} className="grid gap-3 p-3 md:grid-cols-[160px_1fr_1fr] items-start">
-                  <div className="space-y-1">
-                    <p className="text-[13px] font-medium">{i.name}</p>
-                    {i.gfm && <StatusBadge>GFM</StatusBadge>}
-                  </div>
-                  <div className="group relative">
-                    <pre className="rounded-md bg-muted/60 px-3 py-2 font-mono text-[12.5px] whitespace-pre-wrap">{i.md}</pre>
-                    <CopyButton text={i.md} iconOnly className="absolute top-1 right-1 reveal-on-hover" />
-                    {i.note && <p className="mt-1 text-[11px] text-muted-foreground">{i.note}</p>}
-                  </div>
-                  {i.preview === false ? (
-                    <p className="text-[11px] text-muted-foreground italic">No live preview</p>
-                  ) : (
-                    <div className="md-preview text-[13px] rounded-md border border-border px-3 py-2 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: render(i.md) }} />
-                  )}
+    <div className="space-y-3">
+      <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search syntax — e.g. table, link, checkbox" className="h-10 max-w-md" autoFocus />
+      {sections.map((s) => (
+        <ToolPanel key={s.title} title={s.title}>
+          <div className="divide-y divide-border">
+            {s.items.map((i) => (
+              <div key={i.name} className="grid gap-3 p-3 md:grid-cols-[160px_1fr_1fr] items-start">
+                <div className="space-y-1">
+                  <p className="text-[13px] font-medium">{i.name}</p>
+                  {i.gfm && <StatusBadge>GFM</StatusBadge>}
                 </div>
-              ))}
-            </div>
-          </ToolPanel>
-        ))}
-        {!sections.length && <p className="py-8 text-center text-xs text-muted-foreground">Nothing matches “{q}”.</p>}
-      </div>
-    </ToolLayout>
+                <div className="group relative">
+                  <pre className="rounded-md bg-muted/60 px-3 py-2 font-mono text-[12.5px] whitespace-pre-wrap">{i.md}</pre>
+                  <CopyButton text={i.md} iconOnly className="absolute top-1 right-1 reveal-on-hover" />
+                  {i.note && <p className="mt-1 text-[11px] text-muted-foreground">{i.note}</p>}
+                </div>
+                {i.preview === false ? (
+                  <p className="text-[11px] text-muted-foreground italic">No live preview</p>
+                ) : (
+                  <div className="md-preview text-[13px] rounded-md border border-border px-3 py-2 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: render(i.md) }} />
+                )}
+              </div>
+            ))}
+          </div>
+        </ToolPanel>
+      ))}
+      {!sections.length && <p className="py-8 text-center text-xs text-muted-foreground">Nothing matches “{q}”.</p>}
+    </div>
   );
 }

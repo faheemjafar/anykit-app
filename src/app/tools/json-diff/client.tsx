@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ClearButton, CodeArea, CopyButton, Segmented, SplitLayout, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, Segmented, SplitLayout, StatusBadge, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { diffLines, type DiffRow } from "@/lib/diff";
 import { cn } from "@/lib/utils";
 
@@ -76,76 +75,74 @@ export default function JSONDiff() {
   );
 
   return (
-    <ToolLayout toolId="json-diff">
-      <div className="space-y-3">
-        <SplitLayout>
-          {editor("Original", left, setLeft)}
-          {editor("Modified", right, setRight)}
-        </SplitLayout>
-        <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Segmented size="sm" value={view} onChange={setView} options={[{ value: "changes", label: "Changes by path" }, { value: "side", label: "Side by side" }]} />
-          <Toggle label="Ignore array order" checked={unordered} onChange={setUnordered} />
-          <span className="text-[11px] text-muted-foreground">Key order is always ignored.</span>
-          <span className="flex-1" />
-          <Button variant="ghost" size="sm" onClick={() => { setLeft(right); setRight(left); }}><ArrowLeftRight /> Swap</Button>
-          {!left && !right && <Button variant="outline" size="sm" onClick={() => { setLeft(A); setRight(B); }}>Load example</Button>}
-        </ToolPanel>
+    <div className="space-y-3">
+      <SplitLayout>
+        {editor("Original", left, setLeft)}
+        {editor("Modified", right, setRight)}
+      </SplitLayout>
+      <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Segmented size="sm" value={view} onChange={setView} options={[{ value: "changes", label: "Changes by path" }, { value: "side", label: "Side by side" }]} />
+        <Toggle label="Ignore array order" checked={unordered} onChange={setUnordered} />
+        <span className="text-[11px] text-muted-foreground">Key order is always ignored.</span>
+        <span className="flex-1" />
+        <Button variant="ghost" size="sm" onClick={() => { setLeft(right); setRight(left); }}><ArrowLeftRight /> Swap</Button>
+        {!left && !right && <Button variant="outline" size="sm" onClick={() => { setLeft(A); setRight(B); }}>Load example</Button>}
+      </ToolPanel>
 
-        {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
-        {result && "changes" in result && counts && (
-          <ToolPanel
-            title={result.changes.length ? `${result.changes.length} difference${result.changes.length === 1 ? "" : "s"}` : "Identical"}
-            actions={
-              result.changes.length ? (
-                <>
-                  <StatusBadge tone="success">+{counts.added}</StatusBadge>
-                  <StatusBadge tone="error">−{counts.removed}</StatusBadge>
-                  <StatusBadge tone="warning">~{counts.changed}</StatusBadge>
-                  <CopyButton text={report} iconOnly />
-                </>
-              ) : (
-                <StatusBadge tone="success">Semantically equal</StatusBadge>
-              )
-            }
-          >
-            {view === "changes" ? (
-              <ul className="divide-y divide-border font-mono text-[12.5px] max-h-[560px] overflow-auto custom-scrollbar">
-                {result.changes.map((c, i) => (
-                  <li key={i} className={cn("flex items-start gap-3 px-3.5 py-2", c.kind === "added" && "bg-success/[0.07]", c.kind === "removed" && "bg-destructive/[0.07]", c.kind === "changed" && "bg-warning/[0.07]")}>
-                    <span className={cn("w-4 shrink-0 font-semibold", c.kind === "added" ? "text-success" : c.kind === "removed" ? "text-destructive" : "text-warning")}>{c.kind === "added" ? "+" : c.kind === "removed" ? "−" : "~"}</span>
-                    <span className="shrink-0 text-foreground">{c.path}</span>
-                    <span className="flex-1 min-w-0 break-all text-muted-foreground">
-                      {c.kind === "changed" ? (
-                        <>
-                          <span className="line-through decoration-destructive/60">{show(c.from)}</span> → <span className="text-foreground">{show(c.to)}</span>
-                        </>
-                      ) : (
-                        show(c.kind === "added" ? c.to : c.from)
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+      {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
+      {result && "changes" in result && counts && (
+        <ToolPanel
+          title={result.changes.length ? `${result.changes.length} difference${result.changes.length === 1 ? "" : "s"}` : "Identical"}
+          actions={
+            result.changes.length ? (
+              <>
+                <StatusBadge tone="success">+{counts.added}</StatusBadge>
+                <StatusBadge tone="error">−{counts.removed}</StatusBadge>
+                <StatusBadge tone="warning">~{counts.changed}</StatusBadge>
+                <CopyButton text={report} iconOnly />
+              </>
             ) : (
-              <div className="grid grid-cols-2 divide-x divide-border font-mono text-[12.5px] max-h-[560px] overflow-auto custom-scrollbar">
-                {(["left", "right"] as const).map((side) => (
-                  <div key={side}>
-                    {result.rows.map((r, i) => {
-                      const text = side === "left" ? r.left : r.right;
-                      const hit = (side === "left" && (r.type === "remove" || r.type === "change")) || (side === "right" && (r.type === "add" || r.type === "change"));
-                      return (
-                        <div key={i} className={cn("px-3 min-h-6 leading-6 whitespace-pre-wrap break-all", hit && (side === "left" ? "bg-destructive/10" : "bg-success/10"), text === undefined && "bg-muted/40")}>
-                          {text ?? ""}
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            )}
-          </ToolPanel>
-        )}
-      </div>
-    </ToolLayout>
+              <StatusBadge tone="success">Semantically equal</StatusBadge>
+            )
+          }
+        >
+          {view === "changes" ? (
+            <ul className="divide-y divide-border font-mono text-[12.5px] max-h-[560px] overflow-auto custom-scrollbar">
+              {result.changes.map((c, i) => (
+                <li key={i} className={cn("flex items-start gap-3 px-3.5 py-2", c.kind === "added" && "bg-success/[0.07]", c.kind === "removed" && "bg-destructive/[0.07]", c.kind === "changed" && "bg-warning/[0.07]")}>
+                  <span className={cn("w-4 shrink-0 font-semibold", c.kind === "added" ? "text-success" : c.kind === "removed" ? "text-destructive" : "text-warning")}>{c.kind === "added" ? "+" : c.kind === "removed" ? "−" : "~"}</span>
+                  <span className="shrink-0 text-foreground">{c.path}</span>
+                  <span className="flex-1 min-w-0 break-all text-muted-foreground">
+                    {c.kind === "changed" ? (
+                      <>
+                        <span className="line-through decoration-destructive/60">{show(c.from)}</span> → <span className="text-foreground">{show(c.to)}</span>
+                      </>
+                    ) : (
+                      show(c.kind === "added" ? c.to : c.from)
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="grid grid-cols-2 divide-x divide-border font-mono text-[12.5px] max-h-[560px] overflow-auto custom-scrollbar">
+              {(["left", "right"] as const).map((side) => (
+                <div key={side}>
+                  {result.rows.map((r, i) => {
+                    const text = side === "left" ? r.left : r.right;
+                    const hit = (side === "left" && (r.type === "remove" || r.type === "change")) || (side === "right" && (r.type === "add" || r.type === "change"));
+                    return (
+                      <div key={i} className={cn("px-3 min-h-6 leading-6 whitespace-pre-wrap break-all", hit && (side === "left" ? "bg-destructive/10" : "bg-success/10"), text === undefined && "bg-muted/40")}>
+                        {text ?? ""}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
+        </ToolPanel>
+      )}
+    </div>
   );
 }

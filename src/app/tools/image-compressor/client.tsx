@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Download, Image as ImageIcon, Minimize2, RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import {
   ClearButton,
   Field,
   FileDropzone,
+  formatBytes,
   OptionsLayout,
   PrivacyNote,
   Segmented,
@@ -16,7 +16,6 @@ import {
   StatusBadge,
   ToolAlert,
   ToolPanel,
-  formatBytes,
 } from "@/components/tool";
 import { downloadUrl } from "@/lib/download";
 
@@ -136,63 +135,61 @@ export default function ImageCompressor() {
   );
 
   return (
-    <ToolLayout toolId="image-compressor">
-      <OptionsLayout options={options}>
-        {!file ? (
-          <FileDropzone onFiles={load} accept="image/*" icon={<ImageIcon className="w-5 h-5" />} title="Drop an image here or click to browse" hint="JPEG, PNG, WebP, GIF, AVIF…" className="min-h-[360px]" />
-        ) : (
-          <>
-            <ToolPanel
-              title={file.name}
-              actions={
-                <>
-                  {result && (
-                    <Segmented
-                      size="sm"
-                      value={view}
-                      onChange={setView}
-                      options={[
-                        { value: "before", label: "Before" },
-                        { value: "after", label: "After" },
-                      ]}
-                    />
-                  )}
-                  <ClearButton onClick={clear} iconOnly label="Remove image" />
-                </>
-              }
-              footer={
-                <>
-                  {result ? (
-                    <StatusBadge tone={saved > 0 ? "success" : "warning"}>{saved > 0 ? `${saved}% smaller` : "No savings — try a lower quality"}</StatusBadge>
-                  ) : (
-                    <span className="text-xs text-muted-foreground">Adjust options, then press Compress.</span>
-                  )}
-                  <span className="flex-1" />
-                  <Button variant="outline" onClick={download} disabled={!result}>
-                    <Download /> Download
-                  </Button>
-                  <FileDropzoneInline onFiles={load} />
-                </>
-              }
-            >
-              <div className="flex items-center justify-center bg-dots p-4 min-h-[360px]">
-                <img
-                  src={view === "after" && result ? result.url : originalUrl!}
-                  alt={view === "after" && result ? "Compressed" : "Original"}
-                  className="max-w-full max-h-[60vh] rounded-sm border border-border object-contain"
-                />
-              </div>
-            </ToolPanel>
-            <div className="grid grid-cols-3 gap-2">
-              <Stat label="Original" value={formatBytes(file.size)} />
-              <Stat label="Compressed" value={result ? formatBytes(result.size) : "—"} />
-              <Stat label="Saved" value={result ? `${saved}%` : "—"} />
+    <OptionsLayout options={options}>
+      {!file ? (
+        <FileDropzone onFiles={load} accept="image/*" icon={<ImageIcon className="w-5 h-5" />} title="Drop an image here or click to browse" hint="JPEG, PNG, WebP, GIF, AVIF…" className="min-h-[360px]" />
+      ) : (
+        <>
+          <ToolPanel
+            title={file.name}
+            actions={
+              <>
+                {result && (
+                  <Segmented
+                    size="sm"
+                    value={view}
+                    onChange={setView}
+                    options={[
+                      { value: "before", label: "Before" },
+                      { value: "after", label: "After" },
+                    ]}
+                  />
+                )}
+                <ClearButton onClick={clear} iconOnly label="Remove image" />
+              </>
+            }
+            footer={
+              <>
+                {result ? (
+                  <StatusBadge tone={saved > 0 ? "success" : "warning"}>{saved > 0 ? `${saved}% smaller` : "No savings — try a lower quality"}</StatusBadge>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Adjust options, then press Compress.</span>
+                )}
+                <span className="flex-1" />
+                <Button variant="outline" onClick={download} disabled={!result}>
+                  <Download /> Download
+                </Button>
+                <FileDropzoneInline onFiles={load} />
+              </>
+            }
+          >
+            <div className="flex items-center justify-center bg-dots p-4 min-h-[360px]">
+              <img
+                src={view === "after" && result ? result.url : originalUrl!}
+                alt={view === "after" && result ? "Compressed" : "Original"}
+                className="max-w-full max-h-[60vh] rounded-sm border border-border object-contain"
+              />
             </div>
-          </>
-        )}
-        {error && <ToolAlert tone="error">{error}</ToolAlert>}
-      </OptionsLayout>
-    </ToolLayout>
+          </ToolPanel>
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Original" value={formatBytes(file.size)} />
+            <Stat label="Compressed" value={result ? formatBytes(result.size) : "—"} />
+            <Stat label="Saved" value={result ? `${saved}%` : "—"} />
+          </div>
+        </>
+      )}
+      {error && <ToolAlert tone="error">{error}</ToolAlert>}
+    </OptionsLayout>
   );
 }
 

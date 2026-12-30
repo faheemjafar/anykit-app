@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Link2, Link2Off, Maximize2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FormatQuality, ImageTool, Segmented, baseName, canvasToBlob, drawToCanvas, extFor, useImageFile, type ImageMime, Chip } from "@/components/tool";
+import { baseName, canvasToBlob, Chip, drawToCanvas, extFor, Field, FormatQuality, ImageTool, Segmented, useImageFile, type ImageMime } from "@/components/tool";
 
 type Mode = "pixels" | "percent";
 
@@ -53,61 +52,59 @@ export default function ImageResize() {
     });
 
   return (
-    <ToolLayout toolId="image-resize">
-      <ImageTool
-        image={image}
-        options={
-          <>
-            <Segmented
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: "pixels", label: "Pixels" },
-                { value: "percent", label: "Percentage" },
-              ]}
-            />
-            {mode === "pixels" ? (
-              <>
-                <div className="flex items-end gap-1.5">
-                  <Field label="Width" htmlFor="w" className="flex-1">
-                    <Input id="w" type="number" min={1} value={width} onChange={(e) => onWidth(e.target.value)} />
-                  </Field>
-                  <Button variant={lock ? "soft" : "ghost"} size="icon" onClick={() => setLock(!lock)} aria-pressed={lock} aria-label={lock ? "Unlock aspect ratio" : "Lock aspect ratio"} title="Lock aspect ratio">
-                    {lock ? <Link2 /> : <Link2Off />}
-                  </Button>
-                  <Field label="Height" htmlFor="h" className="flex-1">
-                    <Input id="h" type="number" min={1} value={height} onChange={(e) => onHeight(e.target.value)} />
-                  </Field>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {[3840, 1920, 1280, 800, 400].filter((w) => w < ow).map((w) => (
-                    <Chip key={w} onClick={() => onWidth(String(w))} size="sm">
-                      {w}w
-                    </Chip>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <Field label="Scale">
-                <div className="flex items-center gap-1.5">
-                  <Input type="number" min={1} max={400} value={percent} onChange={(e) => setPercent(e.target.value)} className="w-20" />
-                  <span className="text-xs text-muted-foreground">%</span>
-                  {[25, 50, 75, 200].map((p) => (
-                    <Chip key={p} onClick={() => setPercent(String(p))} size="sm">
-                      {p}%
-                    </Chip>
-                  ))}
-                </div>
-              </Field>
-            )}
-            <p className="text-[11px] text-muted-foreground tabular-nums">
-              {ow} × {oh} → <span className="text-foreground font-medium">{target.w} × {target.h}</span>
-            </p>
-            <FormatQuality format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} />
-          </>
-        }
-        action={{ label: "Resize", busyLabel: "Resizing…", icon: <Maximize2 />, onClick: resize, disabled: !valid }}
-      />
-    </ToolLayout>
+    <ImageTool
+      image={image}
+      options={
+        <>
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "pixels", label: "Pixels" },
+              { value: "percent", label: "Percentage" },
+            ]}
+          />
+          {mode === "pixels" ? (
+            <>
+              <div className="flex items-end gap-1.5">
+                <Field label="Width" htmlFor="w" className="flex-1">
+                  <Input id="w" type="number" min={1} value={width} onChange={(e) => onWidth(e.target.value)} />
+                </Field>
+                <Button variant={lock ? "soft" : "ghost"} size="icon" onClick={() => setLock(!lock)} aria-pressed={lock} aria-label={lock ? "Unlock aspect ratio" : "Lock aspect ratio"} title="Lock aspect ratio">
+                  {lock ? <Link2 /> : <Link2Off />}
+                </Button>
+                <Field label="Height" htmlFor="h" className="flex-1">
+                  <Input id="h" type="number" min={1} value={height} onChange={(e) => onHeight(e.target.value)} />
+                </Field>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {[3840, 1920, 1280, 800, 400].filter((w) => w < ow).map((w) => (
+                  <Chip key={w} onClick={() => onWidth(String(w))} size="sm">
+                    {w}w
+                  </Chip>
+                ))}
+              </div>
+            </>
+          ) : (
+            <Field label="Scale">
+              <div className="flex items-center gap-1.5">
+                <Input type="number" min={1} max={400} value={percent} onChange={(e) => setPercent(e.target.value)} className="w-20" />
+                <span className="text-xs text-muted-foreground">%</span>
+                {[25, 50, 75, 200].map((p) => (
+                  <Chip key={p} onClick={() => setPercent(String(p))} size="sm">
+                    {p}%
+                  </Chip>
+                ))}
+              </div>
+            </Field>
+          )}
+          <p className="text-[11px] text-muted-foreground tabular-nums">
+            {ow} × {oh} → <span className="text-foreground font-medium">{target.w} × {target.h}</span>
+          </p>
+          <FormatQuality format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} />
+        </>
+      }
+      action={{ label: "Resize", busyLabel: "Resizing…", icon: <Maximize2 />, onClick: resize, disabled: !valid }}
+    />
   );
 }

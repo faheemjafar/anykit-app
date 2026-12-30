@@ -52,15 +52,10 @@ writeFileSync(
   `${dir}/client.tsx`,
   `"use client";
 
-import { ToolLayout } from "@/components/tool-layout";
 import { ToolPanel } from "@/components/tool";
 
 export default function ${component}() {
-  return (
-    <ToolLayout toolId="${id}">
-      <ToolPanel bodyClassName="p-4">TODO</ToolPanel>
-    </ToolLayout>
-  );
+  return <ToolPanel bodyClassName="p-4">TODO</ToolPanel>;
 }
 `
 );

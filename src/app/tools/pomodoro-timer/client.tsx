@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Monitor, Pause, Play, RotateCcw, SkipForward } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -135,53 +134,51 @@ export default function Pomodoro() {
   const C = 339.3;
 
   return (
-    <ToolLayout toolId="pomodoro-timer">
-      <div className="space-y-3 max-w-2xl mx-auto">
-        <ToolPanel bodyClassName="py-8 flex flex-col items-center gap-5">
-          <Segmented value={s.phase} onChange={setPhase} options={(["focus", "short", "long"] as Phase[]).map((p) => ({ value: p, label: PHASE[p].label }))} />
-          <div className="relative">
-            <svg viewBox="0 0 120 120" className="w-64 h-64 -rotate-90">
-              <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" className="stroke-muted" />
-              <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" strokeLinecap="round" className={cn("transition-[stroke-dashoffset] duration-300", PHASE[s.phase].ring)} strokeDasharray={C} strokeDashoffset={C * (1 - left / (duration || 1))} />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p className="font-mono text-5xl font-semibold tabular-nums">{fmt(left)}</p>
-              <p className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground mt-1">Round {s.round % cfg.every + 1} of {cfg.every}</p>
-            </div>
+    <div className="space-y-3 max-w-2xl mx-auto">
+      <ToolPanel bodyClassName="py-8 flex flex-col items-center gap-5">
+        <Segmented value={s.phase} onChange={setPhase} options={(["focus", "short", "long"] as Phase[]).map((p) => ({ value: p, label: PHASE[p].label }))} />
+        <div className="relative">
+          <svg viewBox="0 0 120 120" className="w-64 h-64 -rotate-90">
+            <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" className="stroke-muted" />
+            <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" strokeLinecap="round" className={cn("transition-[stroke-dashoffset] duration-300", PHASE[s.phase].ring)} strokeDasharray={C} strokeDashoffset={C * (1 - left / (duration || 1))} />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <p className="font-mono text-5xl font-semibold tabular-nums">{fmt(left)}</p>
+            <p className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground mt-1">Round {s.round % cfg.every + 1} of {cfg.every}</p>
           </div>
-          <Input value={s.task} onChange={(e) => setS((x) => ({ ...x, task: e.target.value }))} placeholder="What are you working on?" className="max-w-xs text-center h-8" aria-label="Current task" />
-          <div className="flex gap-2">
-            <Button variant="outline" size="lg" onClick={reset} aria-label="Reset"><RotateCcw /></Button>
-            <Button size="lg" onClick={toggle} className="w-36">{running ? <><Pause /> Pause</> : <><Play /> {left !== duration ? "Resume" : "Start"}</>}</Button>
-            <Button variant="outline" size="lg" onClick={skip} aria-label="Skip phase"><SkipForward /></Button>
-          </div>
-          <p className="text-[11px] text-muted-foreground">Space start/pause · S skip · R reset {running && cfg.wakeLock && lock === "active" && "· screen kept awake"}</p>
-        </ToolPanel>
+        </div>
+        <Input value={s.task} onChange={(e) => setS((x) => ({ ...x, task: e.target.value }))} placeholder="What are you working on?" className="max-w-xs text-center h-8" aria-label="Current task" />
+        <div className="flex gap-2">
+          <Button variant="outline" size="lg" onClick={reset} aria-label="Reset"><RotateCcw /></Button>
+          <Button size="lg" onClick={toggle} className="w-36">{running ? <><Pause /> Pause</> : <><Play /> {left !== duration ? "Resume" : "Start"}</>}</Button>
+          <Button variant="outline" size="lg" onClick={skip} aria-label="Skip phase"><SkipForward /></Button>
+        </div>
+        <p className="text-[11px] text-muted-foreground">Space start/pause · S skip · R reset {running && cfg.wakeLock && lock === "active" && "· screen kept awake"}</p>
+      </ToolPanel>
 
-        <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
-          <Stat label="Sessions today" value={today.doneToday} />
-          <Stat label="Focus time today" value={`${Math.round(today.focusMsToday / 60000)} min`} />
-          <Stat label="Next" value={PHASE[nextPhase(s)].label} hint={`${cfg[nextPhase(s)]} min`} />
-        </StatGrid>
+      <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
+        <Stat label="Sessions today" value={today.doneToday} />
+        <Stat label="Focus time today" value={`${Math.round(today.focusMsToday / 60000)} min`} />
+        <Stat label="Next" value={PHASE[nextPhase(s)].label} hint={`${cfg[nextPhase(s)]} min`} />
+      </StatGrid>
 
-        <ToolPanel title="Settings" bodyClassName="p-3.5 space-y-4">
-          <FieldGrid cols={4}>
-            {(["focus", "short", "long"] as Phase[]).map((p) => (
-              <Field key={p} label={`${PHASE[p].label} (min)`} htmlFor={`d-${p}`}>
-                <Input id={`d-${p}`} type="number" min={1} max={180} value={cfg[p]} onChange={(e) => { const v = Number(e.target.value); if (v >= 1 && v <= 180) updateCfg({ [p]: v } as Pick<Settings, Phase>); }} />
-              </Field>
-            ))}
-            <Field label="Long break every" htmlFor="every" hint="focus sessions">
-              <Input id="every" type="number" min={1} max={12} value={cfg.every} onChange={(e) => { const v = Number(e.target.value); if (v >= 1 && v <= 12) updateCfg({ every: v }); }} />
+      <ToolPanel title="Settings" bodyClassName="p-3.5 space-y-4">
+        <FieldGrid cols={4}>
+          {(["focus", "short", "long"] as Phase[]).map((p) => (
+            <Field key={p} label={`${PHASE[p].label} (min)`} htmlFor={`d-${p}`}>
+              <Input id={`d-${p}`} type="number" min={1} max={180} value={cfg[p]} onChange={(e) => { const v = Number(e.target.value); if (v >= 1 && v <= 180) updateCfg({ [p]: v } as Pick<Settings, Phase>); }} />
             </Field>
-          </FieldGrid>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Field label="Auto-start next phase" inline><Switch checked={cfg.autoStart} onCheckedChange={(v) => updateCfg({ autoStart: v })} /></Field>
-            <Field label="Sound" inline><Switch checked={cfg.sound} onCheckedChange={(v) => updateCfg({ sound: v })} /></Field>
-            <Field label={<span className="inline-flex items-center gap-1.5"><Monitor className="w-3.5 h-3.5" /> Keep screen awake</span>} inline><Switch checked={cfg.wakeLock} onCheckedChange={(v) => updateCfg({ wakeLock: v })} /></Field>
-          </div>
-        </ToolPanel>
-      </div>
-    </ToolLayout>
+          ))}
+          <Field label="Long break every" htmlFor="every" hint="focus sessions">
+            <Input id="every" type="number" min={1} max={12} value={cfg.every} onChange={(e) => { const v = Number(e.target.value); if (v >= 1 && v <= 12) updateCfg({ every: v }); }} />
+          </Field>
+        </FieldGrid>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Field label="Auto-start next phase" inline><Switch checked={cfg.autoStart} onCheckedChange={(v) => updateCfg({ autoStart: v })} /></Field>
+          <Field label="Sound" inline><Switch checked={cfg.sound} onCheckedChange={(v) => updateCfg({ sound: v })} /></Field>
+          <Field label={<span className="inline-flex items-center gap-1.5"><Monitor className="w-3.5 h-3.5" /> Keep screen awake</span>} inline><Switch checked={cfg.wakeLock} onCheckedChange={(v) => updateCfg({ wakeLock: v })} /></Field>
+        </div>
+      </ToolPanel>
+    </div>
   );
 }

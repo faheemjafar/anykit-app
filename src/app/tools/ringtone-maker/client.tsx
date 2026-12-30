@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Bell } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { Field, MediaTool, Segmented, SliderField, TimeRange, stem, useMediaFile } from "@/components/tool";
+import { Field, MediaTool, Segmented, SliderField, stem, TimeRange, useMediaFile } from "@/components/tool";
 
 type Target = "iphone" | "android";
 
@@ -36,44 +35,42 @@ export default function RingtoneMaker() {
   };
 
   return (
-    <ToolLayout toolId="ringtone-maker">
-      <MediaTool
-        media={media}
-        audioRef={audioRef}
-        range={{ start, end }}
-        options={
-          <>
-            <Field label="Phone">
-              <Segmented
-                value={target}
-                onChange={(t) => {
-                  setTarget(t);
-                  if (t === "iphone" && len > 40) setEnd(start + 40);
-                }}
-                options={[
-                  { value: "iphone", label: "iPhone (.m4r)" },
-                  { value: "android", label: "Android (.mp3)" },
-                ]}
-              />
-            </Field>
-            <TimeRange
-              duration={media.info?.duration ?? NaN}
-              start={start}
-              end={end}
-              onChange={(s, e) => {
-                setStart(s);
-                setEnd(Math.min(e, s + maxLen));
+    <MediaTool
+      media={media}
+      audioRef={audioRef}
+      range={{ start, end }}
+      options={
+        <>
+          <Field label="Phone">
+            <Segmented
+              value={target}
+              onChange={(t) => {
+                setTarget(t);
+                if (t === "iphone" && len > 40) setEnd(start + 40);
               }}
-              getCurrentTime={() => audioRef.current?.currentTime}
+              options={[
+                { value: "iphone", label: "iPhone (.m4r)" },
+                { value: "android", label: "Android (.mp3)" },
+              ]}
             />
-            <SliderField label="Fade in / out" value={fade} onChange={setFade} min={0} max={5} step={0.5} format={(v) => (v ? `${v}s` : "off")} />
-            <p className="text-[11px] text-muted-foreground">
-              {target === "iphone" ? "Max 40 s. Add it via Finder / iTunes, or the GarageBand app → Share → Ringtone." : "Copy the MP3 to your phone's Ringtones folder, or pick it in Settings → Sound."}
-            </p>
-          </>
-        }
-        action={{ label: "Make ringtone", busyLabel: "Creating", icon: <Bell />, onClick: make, disabled: len < 1 || len > maxLen }}
-      />
-    </ToolLayout>
+          </Field>
+          <TimeRange
+            duration={media.info?.duration ?? NaN}
+            start={start}
+            end={end}
+            onChange={(s, e) => {
+              setStart(s);
+              setEnd(Math.min(e, s + maxLen));
+            }}
+            getCurrentTime={() => audioRef.current?.currentTime}
+          />
+          <SliderField label="Fade in / out" value={fade} onChange={setFade} min={0} max={5} step={0.5} format={(v) => (v ? `${v}s` : "off")} />
+          <p className="text-[11px] text-muted-foreground">
+            {target === "iphone" ? "Max 40 s. Add it via Finder / iTunes, or the GarageBand app → Share → Ringtone." : "Copy the MP3 to your phone's Ringtones folder, or pick it in Settings → Sound."}
+          </p>
+        </>
+      }
+      action={{ label: "Make ringtone", busyLabel: "Creating", icon: <Bell />, onClick: make, disabled: len < 1 || len > maxLen }}
+    />
   );
 }

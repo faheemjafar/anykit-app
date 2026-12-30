@@ -2,7 +2,6 @@
 import { colorsNamed, converter, differenceCiede2000, displayable, formatHex, formatHex8, formatHsl, formatRgb, nearest, parse, toGamut, wcagContrast, type Color } from "culori";
 
 export const toRgb = converter("rgb");
-export const toHsl = converter("hsl");
 export const toHsv = converter("hsv");
 export const toLab = converter("lab");
 export const toLch = converter("lch");
@@ -28,7 +27,6 @@ const r = (n: number | undefined, d = 0) => Number((n ?? 0).toFixed(d));
 export function formats(c: Color): { id: string; label: string; value: string }[] {
   const g = inGamut(c);
   const rgb = toRgb(g);
-  const hsl = toHsl(g);
   const hsv = toHsv(g);
   const lab = toLab(c);
   const lch = toLch(c);

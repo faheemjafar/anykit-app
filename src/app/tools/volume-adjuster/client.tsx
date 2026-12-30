@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Volume2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Switch } from "@/components/ui/switch";
-import { AudioFormatField, Field, MediaTool, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat, Chip } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, Chip, Field, MediaTool, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const PRESETS = [-12, -6, -3, 3, 6, 12];
 
@@ -23,29 +22,27 @@ export default function VolumeAdjuster() {
   };
 
   return (
-    <ToolLayout toolId="volume-adjuster">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <SliderField label="Change" value={db} onChange={setDb} min={-30} max={20} step={0.5} format={(v) => `${v > 0 ? "+" : ""}${v} dB (×${Math.pow(10, v / 20).toFixed(2)})`} />
-            <div className="flex flex-wrap gap-1">
-              {PRESETS.map((p) => (
-                <Chip key={p} onClick={() => setDb(p)} active={db === p} size="sm" className="tabular-nums">
-                  {p > 0 ? "+" : ""}
-                  {p} dB
-                </Chip>
-              ))}
-            </div>
-            <Field label="Prevent clipping" hint="Adds a limiter when boosting." inline>
-              <Switch checked={limit} onCheckedChange={setLimit} />
-            </Field>
-            <AudioFormatField value={format} onChange={setFormat} />
-            <p className="text-[11px] text-muted-foreground">+6 dB ≈ twice as loud to the ear; −6 dB ≈ half. For consistent loudness across files, use the Loudness Normalizer.</p>
-          </>
-        }
-        action={{ label: "Apply volume", busyLabel: "Processing", icon: <Volume2 />, onClick: apply, disabled: db === 0 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <SliderField label="Change" value={db} onChange={setDb} min={-30} max={20} step={0.5} format={(v) => `${v > 0 ? "+" : ""}${v} dB (×${Math.pow(10, v / 20).toFixed(2)})`} />
+          <div className="flex flex-wrap gap-1">
+            {PRESETS.map((p) => (
+              <Chip key={p} onClick={() => setDb(p)} active={db === p} size="sm" className="tabular-nums">
+                {p > 0 ? "+" : ""}
+                {p} dB
+              </Chip>
+            ))}
+          </div>
+          <Field label="Prevent clipping" hint="Adds a limiter when boosting." inline>
+            <Switch checked={limit} onCheckedChange={setLimit} />
+          </Field>
+          <AudioFormatField value={format} onChange={setFormat} />
+          <p className="text-[11px] text-muted-foreground">+6 dB ≈ twice as loud to the ear; −6 dB ≈ half. For consistent loudness across files, use the Loudness Normalizer.</p>
+        </>
+      }
+      action={{ label: "Apply volume", busyLabel: "Processing", icon: <Volume2 />, onClick: apply, disabled: db === 0 }}
+    />
   );
 }

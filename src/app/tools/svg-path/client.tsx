@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -81,36 +80,34 @@ export default function SVGPathEditor() {
   );
 
   return (
-    <ToolLayout toolId="svg-path">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Path data" actions={valid ? <StatusBadge>{pts.length} points</StatusBadge> : <StatusBadge tone="error">Must start with M</StatusBadge>}>
-          <CodeArea value={path} onChange={(e) => setPath(e.target.value)} minHeight={90} placeholder="M 10 10 L 100 100…" />
-        </ToolPanel>
-        <ToolPanel title="Preview" actions={<DownloadButton content={svg} filename="path.svg" mime="image/svg+xml" />}>
-          <div className="p-4 flex items-center justify-center bg-muted/30">
-            <svg viewBox={viewBox} className="w-full max-w-lg aspect-square bg-card rounded-sm border border-border" preserveAspectRatio="xMidYMid meet">
-              {showGrid && vw > 0 && vh > 0 && (
-                <g stroke="currentColor" className="text-border" strokeWidth={0.5}>
-                  {Array.from({ length: Math.floor(vw / 10) + 1 }, (_, i) => (
-                    <line key={`v${i}`} x1={i * 10} y1={0} x2={i * 10} y2={vh} />
-                  ))}
-                  {Array.from({ length: Math.floor(vh / 10) + 1 }, (_, i) => (
-                    <line key={`h${i}`} x1={0} y1={i * 10} x2={vw} y2={i * 10} />
-                  ))}
-                </g>
-              )}
-              <path d={path} fill={fillOn ? fill : "none"} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
-              {showPoints && pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={Math.max(1.5, (vw || 200) / 110)} className="fill-card stroke-primary" strokeWidth={1} />)}
-            </svg>
-          </div>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "svg", label: "SVG", code: svg },
-            { id: "jsx", label: "JSX", code: jsx },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Path data" actions={valid ? <StatusBadge>{pts.length} points</StatusBadge> : <StatusBadge tone="error">Must start with M</StatusBadge>}>
+        <CodeArea value={path} onChange={(e) => setPath(e.target.value)} minHeight={90} placeholder="M 10 10 L 100 100…" />
+      </ToolPanel>
+      <ToolPanel title="Preview" actions={<DownloadButton content={svg} filename="path.svg" mime="image/svg+xml" />}>
+        <div className="p-4 flex items-center justify-center bg-muted/30">
+          <svg viewBox={viewBox} className="w-full max-w-lg aspect-square bg-card rounded-sm border border-border" preserveAspectRatio="xMidYMid meet">
+            {showGrid && vw > 0 && vh > 0 && (
+              <g stroke="currentColor" className="text-border" strokeWidth={0.5}>
+                {Array.from({ length: Math.floor(vw / 10) + 1 }, (_, i) => (
+                  <line key={`v${i}`} x1={i * 10} y1={0} x2={i * 10} y2={vh} />
+                ))}
+                {Array.from({ length: Math.floor(vh / 10) + 1 }, (_, i) => (
+                  <line key={`h${i}`} x1={0} y1={i * 10} x2={vw} y2={i * 10} />
+                ))}
+              </g>
+            )}
+            <path d={path} fill={fillOn ? fill : "none"} stroke={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
+            {showPoints && pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={Math.max(1.5, (vw || 200) / 110)} className="fill-card stroke-primary" strokeWidth={1} />)}
+          </svg>
+        </div>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "svg", label: "SVG", code: svg },
+          { id: "jsx", label: "JSX", code: jsx },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

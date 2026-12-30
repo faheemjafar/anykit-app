@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import * as OTPAuth from "otpauth";
 import { QRCodeSVG } from "qrcode.react";
 import { Check, Dices, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CopyButton, Field, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
@@ -98,40 +97,38 @@ export default function OTPGenerator() {
   );
 
   return (
-    <ToolLayout toolId="otp-generator">
-      <OptionsLayout options={options}>
-        {!otp.ok ? (
-          <ToolAlert tone="error">Invalid Base32 secret — use letters A–Z and digits 2–7.</ToolAlert>
-        ) : (
-          <>
-            <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-              <ToolPanel title="Current code" actions={<CopyButton text={code} iconOnly />} bodyClassName="p-5 space-y-3">
-                <p className="font-mono text-5xl font-semibold tracking-wider tabular-nums">{code ? fmt(code) : "••• •••"}</p>
-                {kind === "totp" ? (
-                  <>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className={left <= 5 ? "h-full bg-destructive transition-[width] duration-1000 ease-linear" : "h-full bg-primary transition-[width] duration-1000 ease-linear"} style={{ width: `${(left / p) * 100}%` }} /></div>
-                    <p className="text-xs text-muted-foreground tabular-nums">Refreshes in {mounted ? left : p}s · next {next ? fmt(next) : ""}</p>
-                  </>
-                ) : (
-                  <Button variant="outline" size="sm" onClick={() => setCounter((c) => c + 1)}>Next counter ({counter + 1})</Button>
-                )}
-              </ToolPanel>
-              <ToolPanel title="Scan with an authenticator" bodyClassName="p-3 flex justify-center bg-white">
-                <QRCodeSVG value={uriStr} size={168} marginSize={1} />
-              </ToolPanel>
-            </div>
-            <ToolPanel title="otpauth:// URI" actions={<CopyButton text={uriStr} iconOnly />}>
-              <p className="px-3.5 py-2.5 font-mono text-[12px] break-all">{uriStr}</p>
+    <OptionsLayout options={options}>
+      {!otp.ok ? (
+        <ToolAlert tone="error">Invalid Base32 secret — use letters A–Z and digits 2–7.</ToolAlert>
+      ) : (
+        <>
+          <div className="grid gap-3 md:grid-cols-[1fr_auto]">
+            <ToolPanel title="Current code" actions={<CopyButton text={code} iconOnly />} bodyClassName="p-5 space-y-3">
+              <p className="font-mono text-5xl font-semibold tracking-wider tabular-nums">{code ? fmt(code) : "••• •••"}</p>
+              {kind === "totp" ? (
+                <>
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className={left <= 5 ? "h-full bg-destructive transition-[width] duration-1000 ease-linear" : "h-full bg-primary transition-[width] duration-1000 ease-linear"} style={{ width: `${(left / p) * 100}%` }} /></div>
+                  <p className="text-xs text-muted-foreground tabular-nums">Refreshes in {mounted ? left : p}s · next {next ? fmt(next) : ""}</p>
+                </>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => setCounter((c) => c + 1)}>Next counter ({counter + 1})</Button>
+              )}
             </ToolPanel>
-            <ToolPanel title="Verify a code" bodyClassName="p-3 flex items-center gap-3">
-              <Input value={check} onChange={(e) => setCheck(e.target.value.replace(/\D/g, "").slice(0, 8))} placeholder="123456" inputMode="numeric" className="w-36 font-mono text-lg tracking-widest" />
-              {verified !== undefined && (verified !== null ? <StatusBadge tone="success"><Check className="w-3 h-3" /> Valid{verified !== 0 ? ` (${verified > 0 ? "+" : ""}${verified} step)` : ""}</StatusBadge> : <StatusBadge tone="error"><X className="w-3 h-3" /> Invalid</StatusBadge>)}
-              <span className="text-[11px] text-muted-foreground">Accepts ±1 time step to allow for clock drift.</span>
+            <ToolPanel title="Scan with an authenticator" bodyClassName="p-3 flex justify-center bg-white">
+              <QRCodeSVG value={uriStr} size={168} marginSize={1} />
             </ToolPanel>
-            <p className="text-[11px] text-muted-foreground">For testing your own 2FA implementation. Don&apos;t paste secrets for real accounts into any website — keep those in your authenticator app.</p>
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          </div>
+          <ToolPanel title="otpauth:// URI" actions={<CopyButton text={uriStr} iconOnly />}>
+            <p className="px-3.5 py-2.5 font-mono text-[12px] break-all">{uriStr}</p>
+          </ToolPanel>
+          <ToolPanel title="Verify a code" bodyClassName="p-3 flex items-center gap-3">
+            <Input value={check} onChange={(e) => setCheck(e.target.value.replace(/\D/g, "").slice(0, 8))} placeholder="123456" inputMode="numeric" className="w-36 font-mono text-lg tracking-widest" />
+            {verified !== undefined && (verified !== null ? <StatusBadge tone="success"><Check className="w-3 h-3" /> Valid{verified !== 0 ? ` (${verified > 0 ? "+" : ""}${verified} step)` : ""}</StatusBadge> : <StatusBadge tone="error"><X className="w-3 h-3" /> Invalid</StatusBadge>)}
+            <span className="text-[11px] text-muted-foreground">Accepts ±1 time step to allow for clock drift.</span>
+          </ToolPanel>
+          <p className="text-[11px] text-muted-foreground">For testing your own 2FA implementation. Don&apos;t paste secrets for real accounts into any website — keep those in your authenticator app.</p>
+        </>
+      )}
+    </OptionsLayout>
   );
 }

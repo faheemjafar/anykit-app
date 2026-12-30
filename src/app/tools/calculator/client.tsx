@@ -3,9 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import { all, create, type MathJsInstance } from "mathjs";
 import { Delete, History, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CopyButton, Segmented, ToolPanel, ListRow, RowAction } from "@/components/tool";
+import { CopyButton, ListRow, RowAction, Segmented, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type Angle = "rad" | "deg";
@@ -108,60 +107,58 @@ export default function Calculator() {
   };
 
   return (
-    <ToolLayout toolId="calculator">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,420px)_1fr] items-start">
-        <ToolPanel
-          title={<Segmented size="sm" value={sci ? "sci" : "basic"} onChange={(v) => setSci(v === "sci")} options={[{ value: "basic", label: "Basic" }, { value: "sci", label: "Scientific" }]} />}
-          actions={<Segmented size="sm" value={angle} onChange={setAngle} options={[{ value: "deg", label: "DEG" }, { value: "rad", label: "RAD" }]} />}
-          bodyClassName="p-3 space-y-3"
-        >
-          <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
-            <input
-              ref={input}
-              value={expr}
-              onChange={(e) => { setExpr(e.target.value); setError(null); }}
-              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") setExpr(""); }}
-              placeholder="Type or tap — e.g. 12% of 250, sin(30), 5 km to mi"
-              spellCheck={false}
-              autoFocus
-              aria-label="Expression"
-              className="w-full bg-transparent text-right font-mono text-2xl outline-none placeholder:text-sm placeholder:text-muted-foreground"
-            />
-            <p className={cn("min-h-5 text-right font-mono text-sm", error ? "text-destructive" : "text-muted-foreground")}>{error ?? (preview && preview !== expr.trim() ? `= ${preview}` : "")}</p>
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,420px)_1fr] items-start">
+      <ToolPanel
+        title={<Segmented size="sm" value={sci ? "sci" : "basic"} onChange={(v) => setSci(v === "sci")} options={[{ value: "basic", label: "Basic" }, { value: "sci", label: "Scientific" }]} />}
+        actions={<Segmented size="sm" value={angle} onChange={setAngle} options={[{ value: "deg", label: "DEG" }, { value: "rad", label: "RAD" }]} />}
+        bodyClassName="p-3 space-y-3"
+      >
+        <div className="rounded-md border border-border bg-muted/30 px-3 py-2">
+          <input
+            ref={input}
+            value={expr}
+            onChange={(e) => { setExpr(e.target.value); setError(null); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") setExpr(""); }}
+            placeholder="Type or tap — e.g. 12% of 250, sin(30), 5 km to mi"
+            spellCheck={false}
+            autoFocus
+            aria-label="Expression"
+            className="w-full bg-transparent text-right font-mono text-2xl outline-none placeholder:text-sm placeholder:text-muted-foreground"
+          />
+          <p className={cn("min-h-5 text-right font-mono text-sm", error ? "text-destructive" : "text-muted-foreground")}>{error ?? (preview && preview !== expr.trim() ? `= ${preview}` : "")}</p>
+        </div>
+        {sci && (
+          <div className="grid grid-cols-6 gap-1.5">
+            {SCI.map((k) => <Button key={k} variant="outline" size="sm" onClick={() => press(k)} className="font-mono">{k.replace("(", "")}</Button>)}
           </div>
-          {sci && (
-            <div className="grid grid-cols-6 gap-1.5">
-              {SCI.map((k) => <Button key={k} variant="outline" size="sm" onClick={() => press(k)} className="font-mono">{k.replace("(", "")}</Button>)}
-            </div>
-          )}
-          <div className="grid grid-cols-4 gap-1.5">
-            {PAD.flat().map((k) => (
-              <Button key={k} variant={k === "=" ? "default" : /[÷×−+%]/.test(k) ? "secondary" : "outline"} onClick={() => press(k)} className="h-12 text-lg font-mono" aria-label={k === "⌫" ? "Backspace" : k}>
-                {k === "⌫" ? <Delete /> : k}
-              </Button>
-            ))}
-          </div>
-          <p className="text-[11px] text-muted-foreground">Enter evaluates; Esc clears. Supports variables (<code className="font-mono">r = 4</code>), <code className="font-mono">ans</code>, units (<code className="font-mono">60 mph to km/h</code>), fractions, factorials and exact decimals.</p>
-        </ToolPanel>
+        )}
+        <div className="grid grid-cols-4 gap-1.5">
+          {PAD.flat().map((k) => (
+            <Button key={k} variant={k === "=" ? "default" : /[÷×−+%]/.test(k) ? "secondary" : "outline"} onClick={() => press(k)} className="h-12 text-lg font-mono" aria-label={k === "⌫" ? "Backspace" : k}>
+              {k === "⌫" ? <Delete /> : k}
+            </Button>
+          ))}
+        </div>
+        <p className="text-[11px] text-muted-foreground">Enter evaluates; Esc clears. Supports variables (<code className="font-mono">r = 4</code>), <code className="font-mono">ans</code>, units (<code className="font-mono">60 mph to km/h</code>), fractions, factorials and exact decimals.</p>
+      </ToolPanel>
 
-        <ToolPanel title={<span className="flex items-center gap-1.5"><History className="w-3.5 h-3.5" /> History</span>} actions={history.length > 0 && <Button variant="ghost" size="icon-sm" onClick={() => setHistory([])} aria-label="Clear history"><Trash2 /></Button>}>
-          {history.length ? (
-            <ul className="divide-y divide-border max-h-[560px] overflow-y-auto custom-scrollbar">
-              {history.map((h, i) => (
-                <ListRow key={i} size="auto">
-                  <RowAction onClick={() => setExpr(h.expr)} title="Edit this expression">
-                    <p className="font-mono text-xs text-muted-foreground truncate">{h.expr}</p>
-                    <p className="font-mono text-base truncate">= {h.result}</p>
-                  </RowAction>
-                  <CopyButton text={h.result} reveal />
-                </ListRow>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-3.5 py-10 text-center text-xs text-muted-foreground">Calculations appear here. Click one to edit it.</p>
-          )}
-        </ToolPanel>
-      </div>
-    </ToolLayout>
+      <ToolPanel title={<span className="flex items-center gap-1.5"><History className="w-3.5 h-3.5" /> History</span>} actions={history.length > 0 && <Button variant="ghost" size="icon-sm" onClick={() => setHistory([])} aria-label="Clear history"><Trash2 /></Button>}>
+        {history.length ? (
+          <ul className="divide-y divide-border max-h-[560px] overflow-y-auto custom-scrollbar">
+            {history.map((h, i) => (
+              <ListRow key={i} size="auto">
+                <RowAction onClick={() => setExpr(h.expr)} title="Edit this expression">
+                  <p className="font-mono text-xs text-muted-foreground truncate">{h.expr}</p>
+                  <p className="font-mono text-base truncate">= {h.result}</p>
+                </RowAction>
+                <CopyButton text={h.result} reveal />
+              </ListRow>
+            ))}
+          </ul>
+        ) : (
+          <p className="px-3.5 py-10 text-center text-xs text-muted-foreground">Calculations appear here. Click one to edit it.</p>
+        )}
+      </ToolPanel>
+    </div>
   );
 }

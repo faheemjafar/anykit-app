@@ -3,11 +3,10 @@
 import { useRef, useState } from "react";
 import { Download, QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { ClearButton, Field, OptionsLayout, Segmented, ToolPanel, ColorField, Chip } from "@/components/tool";
+import { Chip, ClearButton, ColorField, Field, OptionsLayout, Segmented, ToolPanel } from "@/components/tool";
 import { downloadBlob, downloadUrl } from "@/lib/download";
 
 const PRESETS = [
@@ -123,36 +122,34 @@ export default function QrGenerator() {
   );
 
   return (
-    <ToolLayout toolId="qr-generator">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title="Preview"
-          footer={
-            <>
-              <Button size="lg" onClick={downloadPng} disabled={!text}>
-                <Download /> PNG · {size[0]}px
-              </Button>
-              <Button variant="outline" onClick={downloadSvg} disabled={!text}>
-                <Download /> SVG
-              </Button>
-              <span className="ml-auto text-[11px] text-muted-foreground">{text.length} chars</span>
-            </>
-          }
-        >
-          <div className="flex items-center justify-center p-6 bg-dots min-h-[420px]">
-            <div ref={qrRef} className="rounded-md border border-border overflow-hidden" style={{ backgroundColor: bgColor }}>
-              {text ? (
-                <QRCodeSVG value={text} size={320} fgColor={fgColor} bgColor={bgColor} level={level} marginSize={margin ? 4 : 0} />
-              ) : (
-                <div className="w-80 h-80 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                  <QrCode className="w-10 h-10 opacity-30" />
-                  <p className="text-sm">Enter content to generate</p>
-                </div>
-              )}
-            </div>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title="Preview"
+        footer={
+          <>
+            <Button size="lg" onClick={downloadPng} disabled={!text}>
+              <Download /> PNG · {size[0]}px
+            </Button>
+            <Button variant="outline" onClick={downloadSvg} disabled={!text}>
+              <Download /> SVG
+            </Button>
+            <span className="ml-auto text-[11px] text-muted-foreground">{text.length} chars</span>
+          </>
+        }
+      >
+        <div className="flex items-center justify-center p-6 bg-dots min-h-[420px]">
+          <div ref={qrRef} className="rounded-md border border-border overflow-hidden" style={{ backgroundColor: bgColor }}>
+            {text ? (
+              <QRCodeSVG value={text} size={320} fgColor={fgColor} bgColor={bgColor} level={level} marginSize={margin ? 4 : 0} />
+            ) : (
+              <div className="w-80 h-80 flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                <QrCode className="w-10 h-10 opacity-30" />
+                <p className="text-sm">Enter content to generate</p>
+              </div>
+            )}
           </div>
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+        </div>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

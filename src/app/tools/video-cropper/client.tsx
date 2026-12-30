@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Crop } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CropBox, FASTSTART, Field, FieldGrid, MediaTool, Segmented, fitCrop, h264, initialCrop, stem, useMediaFile, type CropRect } from "@/components/tool";
+import { CropBox, FASTSTART, Field, FieldGrid, fitCrop, h264, initialCrop, MediaTool, Segmented, stem, useMediaFile, type CropRect } from "@/components/tool";
 
 const ASPECTS: { value: string; label: string; r: number | null }[] = [
   { value: "free", label: "Free", r: null },
@@ -37,43 +36,41 @@ export default function VideoCropper() {
   };
 
   return (
-    <ToolLayout toolId="video-cropper">
-      <MediaTool
-        media={media}
-        preview={
-          media.url && W ? (
-            <CropBox width={W} height={H} rect={rect} onChange={setRect} ratio={ratio} maxHeight="55vh">
-              <video src={media.url} muted playsInline loop autoPlay />
-            </CropBox>
-          ) : undefined
-        }
-        options={
-          <>
-            <Field label="Aspect ratio">
-              <Segmented
-                size="sm"
-                value={aspect}
-                onChange={(a) => {
-                  setAspect(a);
-                  setRect(fitCrop(initialCrop(W, H, ASPECTS.find((x) => x.value === a)?.r ?? null), W, H, null, undefined, true));
-                }}
-                options={ASPECTS.map((a) => ({ value: a.value, label: a.label }))}
-              />
-            </Field>
-            <FieldGrid>
-              {(["x", "y", "w", "h"] as const).map((k) => (
-                <Field key={k} label={{ x: "X", y: "Y", w: "Width", h: "Height" }[k]} htmlFor={`v-${k}`}>
-                  <Input id={`v-${k}`} type="number" min={0} value={rect[k]} onChange={(e) => setRect(fitCrop({ ...rect, [k]: Number(e.target.value) || 0 }, W, H, ratio, k))} />
-                </Field>
-              ))}
-            </FieldGrid>
-            <p className="text-[11px] text-muted-foreground tabular-nums">
-              Output {safe.w} × {safe.h} (rounded to even pixels). Drag the box on the video or type exact values.
-            </p>
-          </>
-        }
-        action={{ label: "Crop video", busyLabel: "Cropping", icon: <Crop />, onClick: crop, disabled: !W || safe.w < 2 || safe.h < 2 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      preview={
+        media.url && W ? (
+          <CropBox width={W} height={H} rect={rect} onChange={setRect} ratio={ratio} maxHeight="55vh">
+            <video src={media.url} muted playsInline loop autoPlay />
+          </CropBox>
+        ) : undefined
+      }
+      options={
+        <>
+          <Field label="Aspect ratio">
+            <Segmented
+              size="sm"
+              value={aspect}
+              onChange={(a) => {
+                setAspect(a);
+                setRect(fitCrop(initialCrop(W, H, ASPECTS.find((x) => x.value === a)?.r ?? null), W, H, null, undefined, true));
+              }}
+              options={ASPECTS.map((a) => ({ value: a.value, label: a.label }))}
+            />
+          </Field>
+          <FieldGrid>
+            {(["x", "y", "w", "h"] as const).map((k) => (
+              <Field key={k} label={{ x: "X", y: "Y", w: "Width", h: "Height" }[k]} htmlFor={`v-${k}`}>
+                <Input id={`v-${k}`} type="number" min={0} value={rect[k]} onChange={(e) => setRect(fitCrop({ ...rect, [k]: Number(e.target.value) || 0 }, W, H, ratio, k))} />
+              </Field>
+            ))}
+          </FieldGrid>
+          <p className="text-[11px] text-muted-foreground tabular-nums">
+            Output {safe.w} × {safe.h} (rounded to even pixels). Drag the box on the video or type exact values.
+          </p>
+        </>
+      }
+      action={{ label: "Crop video", busyLabel: "Cropping", icon: <Crop />, onClick: crop, disabled: !W || safe.w < 2 || safe.h < 2 }}
+    />
   );
 }

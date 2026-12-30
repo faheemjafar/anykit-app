@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Minimize2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { ChoiceGrid, Field, MediaTool, Segmented, formatBytes, stem, useMediaFile } from "@/components/tool";
+import { ChoiceGrid, Field, formatBytes, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 const LEVELS = {
   high: { kbps: 192, label: "High", hint: "Music, near original" },
@@ -43,42 +42,40 @@ export default function AudioCompressor() {
   };
 
   return (
-    <ToolLayout toolId="audio-compressor">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Target quality">
-              <ChoiceGrid cols={2} value={level} onChange={setLevel} options={(Object.keys(LEVELS) as Level[]).map((k) => ({ value: k, label: `${LEVELS[k].label} · ${LEVELS[k].kbps}k`, hint: LEVELS[k].hint }))} />
-            </Field>
-            <Field label="Codec" hint={codec === "opus" ? "Best quality per kbps; plays in browsers, Android, VLC." : codec === "m4a" ? "AAC — great on Apple devices." : "Plays everywhere."}>
-              <Segmented
-                size="sm"
-                value={codec}
-                onChange={setCodec}
-                options={[
-                  { value: "mp3", label: "MP3" },
-                  { value: "m4a", label: "AAC" },
-                  { value: "opus", label: "Opus" },
-                ]}
-              />
-            </Field>
-            <Field label="Channels">
-              <Segmented
-                size="sm"
-                value={mono ? "mono" : "stereo"}
-                onChange={(v) => setMono(v === "mono")}
-                options={[
-                  { value: "stereo", label: "Keep" },
-                  { value: "mono", label: "Mono (halves size)" },
-                ]}
-              />
-            </Field>
-            {Number.isFinite(dur) && <p className="text-[11px] text-muted-foreground tabular-nums">Estimated output ≈ {formatBytes((kbps * 1000 * dur) / 8)}</p>}
-          </>
-        }
-        action={{ label: "Compress audio", busyLabel: "Compressing", icon: <Minimize2 />, onClick: compress }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Target quality">
+            <ChoiceGrid cols={2} value={level} onChange={setLevel} options={(Object.keys(LEVELS) as Level[]).map((k) => ({ value: k, label: `${LEVELS[k].label} · ${LEVELS[k].kbps}k`, hint: LEVELS[k].hint }))} />
+          </Field>
+          <Field label="Codec" hint={codec === "opus" ? "Best quality per kbps; plays in browsers, Android, VLC." : codec === "m4a" ? "AAC — great on Apple devices." : "Plays everywhere."}>
+            <Segmented
+              size="sm"
+              value={codec}
+              onChange={setCodec}
+              options={[
+                { value: "mp3", label: "MP3" },
+                { value: "m4a", label: "AAC" },
+                { value: "opus", label: "Opus" },
+              ]}
+            />
+          </Field>
+          <Field label="Channels">
+            <Segmented
+              size="sm"
+              value={mono ? "mono" : "stereo"}
+              onChange={(v) => setMono(v === "mono")}
+              options={[
+                { value: "stereo", label: "Keep" },
+                { value: "mono", label: "Mono (halves size)" },
+              ]}
+            />
+          </Field>
+          {Number.isFinite(dur) && <p className="text-[11px] text-muted-foreground tabular-nums">Estimated output ≈ {formatBytes((kbps * 1000 * dur) / 8)}</p>}
+        </>
+      }
+      action={{ label: "Compress audio", busyLabel: "Compressing", icon: <Minimize2 />, onClick: compress }}
+    />
   );
 }

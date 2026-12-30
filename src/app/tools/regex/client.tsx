@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { CodeArea, CopyButton, Field, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, RowButton } from "@/components/tool";
+import { CodeArea, CopyButton, Field, OptionsLayout, RowButton, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { Button } from "@/components/ui/button";
 
 interface RegexPattern { name: string; pattern: string; description: string; }
@@ -106,83 +105,81 @@ export default function RegexTester() {
   );
 
   return (
-    <ToolLayout toolId="regex">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title="Pattern"
-          actions={
-            result.error ? (
-              <StatusBadge tone="error">Invalid</StatusBadge>
-            ) : pattern ? (
-              <StatusBadge tone={result.matches.length ? "success" : "neutral"}>
-                {result.matches.length} match{result.matches.length === 1 ? "" : "es"}
-              </StatusBadge>
-            ) : null
-          }
-          bodyClassName="p-2"
-        >
-          <div className="flex items-center gap-1 font-mono text-sm">
-            <span className="text-muted-foreground pl-1.5">/</span>
-            <Input
-              value={pattern}
-              onChange={(e) => setPattern(e.target.value)}
-              placeholder="[a-z]+"
-              spellCheck={false}
-              className="font-mono text-sm h-9 border-0 bg-transparent px-1 focus-visible:ring-0 dark:bg-transparent"
-            />
-            <span className="text-muted-foreground pr-1.5">/{flagStr}</span>
-            <CopyButton text={pattern ? `/${pattern}/${flagStr}` : ""} iconOnly />
-          </div>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title="Pattern"
+        actions={
+          result.error ? (
+            <StatusBadge tone="error">Invalid</StatusBadge>
+          ) : pattern ? (
+            <StatusBadge tone={result.matches.length ? "success" : "neutral"}>
+              {result.matches.length} match{result.matches.length === 1 ? "" : "es"}
+            </StatusBadge>
+          ) : null
+        }
+        bodyClassName="p-2"
+      >
+        <div className="flex items-center gap-1 font-mono text-sm">
+          <span className="text-muted-foreground pl-1.5">/</span>
+          <Input
+            value={pattern}
+            onChange={(e) => setPattern(e.target.value)}
+            placeholder="[a-z]+"
+            spellCheck={false}
+            className="font-mono text-sm h-9 border-0 bg-transparent px-1 focus-visible:ring-0 dark:bg-transparent"
+          />
+          <span className="text-muted-foreground pr-1.5">/{flagStr}</span>
+          <CopyButton text={pattern ? `/${pattern}/${flagStr}` : ""} iconOnly />
+        </div>
+      </ToolPanel>
+
+      {result.error && <ToolAlert tone="error">{result.error}</ToolAlert>}
+
+      <ToolPanel title="Test string">
+        <CodeArea value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste text to test against…" minHeight={200} />
+      </ToolPanel>
+
+      {highlighted && (
+        <ToolPanel title="Highlighted">
+          <pre className="px-3.5 py-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words">{highlighted}</pre>
         </ToolPanel>
+      )}
 
-        {result.error && <ToolAlert tone="error">{result.error}</ToolAlert>}
-
-        <ToolPanel title="Test string">
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste text to test against…" minHeight={200} />
-        </ToolPanel>
-
-        {highlighted && (
-          <ToolPanel title="Highlighted">
-            <pre className="px-3.5 py-3 font-mono text-[13px] leading-relaxed whitespace-pre-wrap break-words">{highlighted}</pre>
-          </ToolPanel>
-        )}
-
-        {result.matches.length > 0 && (
-          <ToolPanel title={`Matches · ${result.matches.length}`} actions={<CopyButton getText={() => result.matches.map((m) => m[0]).join("\n")} label="Copy all" />}>
-            <ul className="divide-y divide-border max-h-80 overflow-y-auto custom-scrollbar">
-              {result.matches.slice(0, 500).map((m, i) => (
-                <li key={i} className="flex items-center gap-3 px-3 py-1.5 text-[13px] font-mono group">
-                  <span className="w-6 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
-                  <span className="flex-1 truncate">{m[0] || <span className="text-muted-foreground">(empty)</span>}</span>
-                  <span className="text-[11px] text-muted-foreground tabular-nums">@{m.index}</span>
-                  {m.length > 1 && <span className="text-[11px] text-muted-foreground">{m.length - 1} group{m.length > 2 ? "s" : ""}</span>}
-                  <CopyButton text={m[0]} iconOnly className="reveal-on-hover" />
-                </li>
-              ))}
-            </ul>
-          </ToolPanel>
-        )}
-
-        <ToolPanel title="Cheat sheet" actions={<span className="text-[11px] text-muted-foreground">Click a token to insert it</span>}>
-          <div className="grid gap-x-6 gap-y-4 p-3.5 sm:grid-cols-2 xl:grid-cols-3">
-            {CHEAT.map((g) => (
-              <div key={g.title}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground mb-1">{g.title}</p>
-                <ul className="space-y-0.5">
-                  {g.items.map(([tok, desc]) => (
-                    <li key={tok} className="flex items-baseline gap-2 text-[12.5px]">
-                      <Button variant="link" size="inline" onClick={() => setPattern((p) => (g.title === "Common patterns" ? tok : p + tok.split(" ")[0]))} className="font-mono font-normal text-left whitespace-normal">
-                        {tok}
-                      </Button>
-                      <span className="text-muted-foreground">{desc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+      {result.matches.length > 0 && (
+        <ToolPanel title={`Matches · ${result.matches.length}`} actions={<CopyButton getText={() => result.matches.map((m) => m[0]).join("\n")} label="Copy all" />}>
+          <ul className="divide-y divide-border max-h-80 overflow-y-auto custom-scrollbar">
+            {result.matches.slice(0, 500).map((m, i) => (
+              <li key={i} className="flex items-center gap-3 px-3 py-1.5 text-[13px] font-mono group">
+                <span className="w-6 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
+                <span className="flex-1 truncate">{m[0] || <span className="text-muted-foreground">(empty)</span>}</span>
+                <span className="text-[11px] text-muted-foreground tabular-nums">@{m.index}</span>
+                {m.length > 1 && <span className="text-[11px] text-muted-foreground">{m.length - 1} group{m.length > 2 ? "s" : ""}</span>}
+                <CopyButton text={m[0]} iconOnly className="reveal-on-hover" />
+              </li>
             ))}
-          </div>
+          </ul>
         </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+
+      <ToolPanel title="Cheat sheet" actions={<span className="text-[11px] text-muted-foreground">Click a token to insert it</span>}>
+        <div className="grid gap-x-6 gap-y-4 p-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          {CHEAT.map((g) => (
+            <div key={g.title}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground mb-1">{g.title}</p>
+              <ul className="space-y-0.5">
+                {g.items.map(([tok, desc]) => (
+                  <li key={tok} className="flex items-baseline gap-2 text-[12.5px]">
+                    <Button variant="link" size="inline" onClick={() => setPattern((p) => (g.title === "Common patterns" ? tok : p + tok.split(" ")[0]))} className="font-mono font-normal text-left whitespace-normal">
+                      {tok}
+                    </Button>
+                    <span className="text-muted-foreground">{desc}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

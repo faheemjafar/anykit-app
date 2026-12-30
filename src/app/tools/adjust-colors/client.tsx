@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Field, FieldGrid, PdfProgress, PdfTool, Segmented, ToolPanel, canvasToBytes, downloadFile, rasterizePages, suffixName, usePdfFile } from "@/components/tool";
+import { canvasToBytes, downloadFile, Field, FieldGrid, PdfProgress, PdfTool, rasterizePages, Segmented, suffixName, ToolPanel, usePdfFile } from "@/components/tool";
 
 interface AdjustSettings {
   brightness: number;
@@ -226,69 +225,67 @@ export default function AdjustColors() {
   const changed = (Object.keys(DEFAULTS) as (keyof AdjustSettings)[]).some((k) => settings[k] !== DEFAULTS[k]);
 
   return (
-    <ToolLayout toolId="adjust-colors">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-            <div className="space-y-4">
-              <Field label="Presets">
-                <div className="flex flex-wrap gap-1.5">
-                  {Object.entries(PRESETS).map(([name, p]) => (
-                    <Button key={name} variant="outline" size="sm" onClick={() => setSettings({ ...DEFAULTS, ...p })}>
-                      {name}
-                    </Button>
-                  ))}
-                  <Button variant="ghost" size="sm" onClick={() => setSettings(DEFAULTS)} disabled={!changed}>
-                    <RotateCcw /> Reset
+    <PdfTool
+      pdf={pdf}
+      options={
+        <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+          <div className="space-y-4">
+            <Field label="Presets">
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(PRESETS).map(([name, p]) => (
+                  <Button key={name} variant="outline" size="sm" onClick={() => setSettings({ ...DEFAULTS, ...p })}>
+                    {name}
                   </Button>
-                </div>
+                ))}
+                <Button variant="ghost" size="sm" onClick={() => setSettings(DEFAULTS)} disabled={!changed}>
+                  <RotateCcw /> Reset
+                </Button>
+              </div>
+            </Field>
+            <FieldGrid>
+              {slider("Brightness", "brightness", -100, 100, 1)}
+              {slider("Contrast", "contrast", -100, 100, 1)}
+              {slider("Saturation", "saturation", -100, 100, 1)}
+              {slider("Hue shift", "hueShift", -180, 180, 1, "°")}
+              {slider("Temperature", "temperature", -50, 50, 1)}
+              {slider("Tint", "tint", -50, 50, 1)}
+              {slider("Gamma", "gamma", 0.2, 3, 0.05)}
+              {slider("Sepia", "sepia", 0, 100, 1, "%")}
+            </FieldGrid>
+            <FieldGrid>
+              <Field label="Render quality">
+                <Segmented
+                  size="sm"
+                  value={quality}
+                  onChange={setQuality}
+                  options={[
+                    { value: "1.5", label: "Standard" },
+                    { value: "2", label: "High" },
+                    { value: "3", label: "Print" },
+                  ]}
+                />
               </Field>
-              <FieldGrid>
-                {slider("Brightness", "brightness", -100, 100, 1)}
-                {slider("Contrast", "contrast", -100, 100, 1)}
-                {slider("Saturation", "saturation", -100, 100, 1)}
-                {slider("Hue shift", "hueShift", -180, 180, 1, "°")}
-                {slider("Temperature", "temperature", -50, 50, 1)}
-                {slider("Tint", "tint", -50, 50, 1)}
-                {slider("Gamma", "gamma", 0.2, 3, 0.05)}
-                {slider("Sepia", "sepia", 0, 100, 1, "%")}
-              </FieldGrid>
-              <FieldGrid>
-                <Field label="Render quality">
-                  <Segmented
-                    size="sm"
-                    value={quality}
-                    onChange={setQuality}
-                    options={[
-                      { value: "1.5", label: "Standard" },
-                      { value: "2", label: "High" },
-                      { value: "3", label: "Print" },
-                    ]}
-                  />
-                </Field>
-                <Field label="Image format" hint="JPEG is much smaller; PNG is lossless.">
-                  <Segmented
-                    size="sm"
-                    value={format}
-                    onChange={setFormat}
-                    options={[
-                      { value: "jpeg", label: "JPEG" },
-                      { value: "png", label: "PNG" },
-                    ]}
-                  />
-                </Field>
-              </FieldGrid>
-            </div>
-            <ToolPanel title="Preview · page 1" bodyClassName="p-3 bg-dots flex items-center justify-center min-h-72">
-              <canvas ref={previewRef} className="max-w-full max-h-[420px] h-auto border border-border rounded-xs bg-white" />
-            </ToolPanel>
+              <Field label="Image format" hint="JPEG is much smaller; PNG is lossless.">
+                <Segmented
+                  size="sm"
+                  value={format}
+                  onChange={setFormat}
+                  options={[
+                    { value: "jpeg", label: "JPEG" },
+                    { value: "png", label: "PNG" },
+                  ]}
+                />
+              </Field>
+            </FieldGrid>
           </div>
-        }
-        action={{ label: "Apply to all pages", busyLabel: "Adjusting…", icon: <SlidersHorizontal />, onClick: apply, disabled: !changed }}
-      >
-        {pdf.busy && <PdfProgress {...progress} />}
-      </PdfTool>
-    </ToolLayout>
+          <ToolPanel title="Preview · page 1" bodyClassName="p-3 bg-dots flex items-center justify-center min-h-72">
+            <canvas ref={previewRef} className="max-w-full max-h-[420px] h-auto border border-border rounded-xs bg-white" />
+          </ToolPanel>
+        </div>
+      }
+      action={{ label: "Apply to all pages", busyLabel: "Adjusting…", icon: <SlidersHorizontal />, onClick: apply, disabled: !changed }}
+    >
+      {pdf.busy && <PdfProgress {...progress} />}
+    </PdfTool>
   );
 }

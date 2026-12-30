@@ -2,22 +2,21 @@
 
 import { useState } from "react";
 import { Crop as CropIcon } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  CropBox,
-  Field,
-  FieldGrid,
-  FormatQuality,
-  ImageTool,
-  Segmented,
   baseName,
   canvasToBlob,
+  CropBox,
   drawToCanvas,
   extFor,
+  Field,
+  FieldGrid,
   fitCrop,
+  FormatQuality,
+  ImageTool,
   initialCrop,
+  Segmented,
   useImageFile,
   type CropRect,
   type ImageMime,
@@ -50,48 +49,45 @@ export default function ImageCropper() {
     });
 
   return (
-    <ToolLayout toolId="image-cropper">
-      <ImageTool
-        image={image}
-        preview={
-          image.result || !image.url || !W ? undefined : (
-            <CropBox width={W} height={H} rect={rect} onChange={setRect} ratio={ratio}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt="" draggable={false} />
-            </CropBox>
-          )
-        }
-        options={
-          <>
-            <Field label="Aspect ratio">
-              <Segmented
-                size="sm"
-                value={aspect}
-                onChange={(a) => {
-                  setAspect(a);
-                  setRect(initialCrop(W, H, ASPECTS.find((x) => x.value === a)?.r ?? null));
-                  image.clearResult();
-                }}
-                options={ASPECTS.map((a) => ({ value: a.value, label: a.label }))}
-              />
-            </Field>
-            <FieldGrid>
-              {(["x", "y", "w", "h"] as const).map((k) => (
-                <Field key={k} label={{ x: "X", y: "Y", w: "Width", h: "Height" }[k]} htmlFor={`c-${k}`}>
-                  <Input id={`c-${k}`} type="number" min={0} value={rect[k]} onChange={(e) => { setRect(fitCrop({ ...rect, [k]: Number(e.target.value) || 0 }, W, H, ratio, k)); image.clearResult(); }} />
-                </Field>
-              ))}
-            </FieldGrid>
-            <FormatQuality format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} />
-            {image.result && (
-              <Button variant="link" size="inline" className="text-xs" onClick={image.clearResult}>
-                ← Adjust crop
-              </Button>
-            )}
-          </>
-        }
-        action={{ label: `Crop to ${rect.w} × ${rect.h}`, busyLabel: "Cropping…", icon: <CropIcon />, onClick: doCrop, disabled: rect.w < 1 || rect.h < 1 }}
-      />
-    </ToolLayout>
+    <ImageTool
+      image={image}
+      preview={
+        image.result || !image.url || !W ? undefined : (
+          <CropBox width={W} height={H} rect={rect} onChange={setRect} ratio={ratio}>
+            <img src={image.url} alt="" draggable={false} />
+          </CropBox>
+        )
+      }
+      options={
+        <>
+          <Field label="Aspect ratio">
+            <Segmented
+              size="sm"
+              value={aspect}
+              onChange={(a) => {
+                setAspect(a);
+                setRect(initialCrop(W, H, ASPECTS.find((x) => x.value === a)?.r ?? null));
+                image.clearResult();
+              }}
+              options={ASPECTS.map((a) => ({ value: a.value, label: a.label }))}
+            />
+          </Field>
+          <FieldGrid>
+            {(["x", "y", "w", "h"] as const).map((k) => (
+              <Field key={k} label={{ x: "X", y: "Y", w: "Width", h: "Height" }[k]} htmlFor={`c-${k}`}>
+                <Input id={`c-${k}`} type="number" min={0} value={rect[k]} onChange={(e) => { setRect(fitCrop({ ...rect, [k]: Number(e.target.value) || 0 }, W, H, ratio, k)); image.clearResult(); }} />
+              </Field>
+            ))}
+          </FieldGrid>
+          <FormatQuality format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} />
+          {image.result && (
+            <Button variant="link" size="inline" className="text-xs" onClick={image.clearResult}>
+              ← Adjust crop
+            </Button>
+          )}
+        </>
+      }
+      action={{ label: `Crop to ${rect.w} × ${rect.h}`, busyLabel: "Cropping…", icon: <CropIcon />, onClick: doCrop, disabled: rect.w < 1 || rect.h < 1 }}
+    />
   );
 }

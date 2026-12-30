@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import { ToolLayout } from "@/components/tool-layout";
 import { CodeArea, Segmented, TextTransform, Toggle } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
@@ -46,36 +45,34 @@ export default function MarkdownToHTML() {
   const safePreview = useMemo(() => (mounted && html ? DOMPurify.sanitize(html) : ""), [html, mounted]);
 
   return (
-    <ToolLayout toolId="markdown-to-html">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={html}
-        sample={SAMPLE}
-        inputLabel="Markdown"
-        outputLabel="HTML"
-        filename="converted.html"
-        placeholder="Write or paste Markdown…"
-        outputNode={
-          <div>
-            <div className="px-3 pt-2">
-              <Segmented size="sm" value={view} onChange={setView} options={[{ value: "preview", label: "Preview" }, { value: "html", label: "HTML source" }]} />
-            </div>
-            {view === "preview" ? (
-              <div className="md-preview px-4 py-3 min-h-[280px] max-h-[640px] overflow-auto custom-scrollbar" dangerouslySetInnerHTML={{ __html: safePreview }} />
-            ) : (
-              <CodeArea value={html} readOnly minHeight={280} />
-            )}
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={html}
+      sample={SAMPLE}
+      inputLabel="Markdown"
+      outputLabel="HTML"
+      filename="converted.html"
+      placeholder="Write or paste Markdown…"
+      outputNode={
+        <div>
+          <div className="px-3 pt-2">
+            <Segmented size="sm" value={view} onChange={setView} options={[{ value: "preview", label: "Preview" }, { value: "html", label: "HTML source" }]} />
           </div>
-        }
-        options={
-          <>
-            <Toggle label="GitHub-flavoured (tables, task lists)" checked={gfm} onChange={setGfm} />
-            <Toggle label="Line breaks → <br>" checked={breaks} onChange={setBreaks} />
-            <Toggle label="Sanitise HTML output" checked={sanitize} onChange={setSanitize} hint="Removes scripts and event handlers (XSS protection)" />
-          </>
-        }
-      />
-    </ToolLayout>
+          {view === "preview" ? (
+            <div className="md-preview px-4 py-3 min-h-[280px] max-h-[640px] overflow-auto custom-scrollbar" dangerouslySetInnerHTML={{ __html: safePreview }} />
+          ) : (
+            <CodeArea value={html} readOnly minHeight={280} />
+          )}
+        </div>
+      }
+      options={
+        <>
+          <Toggle label="GitHub-flavoured (tables, task lists)" checked={gfm} onChange={setGfm} />
+          <Toggle label="Line breaks → <br>" checked={breaks} onChange={setBreaks} />
+          <Toggle label="Sanitise HTML output" checked={sanitize} onChange={setSanitize} hint="Removes scripts and event handlers (XSS protection)" />
+        </>
+      }
+    />
   );
 }

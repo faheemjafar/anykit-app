@@ -4,7 +4,6 @@ import { useMemo, useRef } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { Bold, Code, Heading2, Italic, Link2, List, ListChecks, ListOrdered, Quote, Strikethrough, Table } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { ClearButton, CopyButton, DownloadButton, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
 import { createLocalStore, useLocalStore, useMounted } from "@/lib/local-store";
@@ -98,44 +97,42 @@ export default function MarkdownEditor() {
   const htmlDoc = `<!doctype html>\n<html><head><meta charset="utf-8"><title>Document</title></head>\n<body>\n${html}\n</body></html>`;
 
   return (
-    <ToolLayout toolId="markdown-editor">
-      <ToolPanel
-        title={
-          <div className="flex items-center gap-0.5 -ml-1">
-            {ACTIONS.map((a) => (
-              <Button key={a.label} variant="ghost" size="icon-sm" onClick={() => apply(a)} title={`${a.label}${a.key ? ` (Ctrl/⌘+${a.key.toUpperCase()})` : ""}`} aria-label={a.label} disabled={view === "preview"}>
-                <a.icon />
-              </Button>
-            ))}
-          </div>
-        }
-        actions={
-          <>
-            <StatusBadge className="hidden md:inline-flex">{words} words</StatusBadge>
-            <Segmented size="sm" value={view} onChange={setView} options={[{ value: "write", label: "Write" }, { value: "split", label: "Split" }, { value: "preview", label: "Preview" }]} />
-            <CopyButton text={text} iconOnly />
-            <DownloadButton content={text} filename="document.md" mime="text/markdown" iconOnly />
-            <DownloadButton content={htmlDoc} filename="document.html" mime="text/html" label="HTML" />
-            <ClearButton onClick={() => setText("")} iconOnly disabled={!text} />
-          </>
-        }
-      >
-        <div className={cn("grid min-h-[560px]", view === "split" && "md:grid-cols-2 md:divide-x divide-border")}>
-          {view !== "preview" && (
-            <textarea
-              ref={ta}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={onKey}
-              spellCheck
-              aria-label="Markdown"
-              placeholder="Start writing Markdown…"
-              className="w-full h-full min-h-[560px] resize-none bg-transparent p-4 font-mono text-[13.5px] leading-relaxed outline-none"
-            />
-          )}
-          {view !== "write" && <div className="md-preview p-5 overflow-auto max-h-[75vh]" dangerouslySetInnerHTML={{ __html: html }} />}
+    <ToolPanel
+      title={
+        <div className="flex items-center gap-0.5 -ml-1">
+          {ACTIONS.map((a) => (
+            <Button key={a.label} variant="ghost" size="icon-sm" onClick={() => apply(a)} title={`${a.label}${a.key ? ` (Ctrl/⌘+${a.key.toUpperCase()})` : ""}`} aria-label={a.label} disabled={view === "preview"}>
+              <a.icon />
+            </Button>
+          ))}
         </div>
-      </ToolPanel>
-    </ToolLayout>
+      }
+      actions={
+        <>
+          <StatusBadge className="hidden md:inline-flex">{words} words</StatusBadge>
+          <Segmented size="sm" value={view} onChange={setView} options={[{ value: "write", label: "Write" }, { value: "split", label: "Split" }, { value: "preview", label: "Preview" }]} />
+          <CopyButton text={text} iconOnly />
+          <DownloadButton content={text} filename="document.md" mime="text/markdown" iconOnly />
+          <DownloadButton content={htmlDoc} filename="document.html" mime="text/html" label="HTML" />
+          <ClearButton onClick={() => setText("")} iconOnly disabled={!text} />
+        </>
+      }
+    >
+      <div className={cn("grid min-h-[560px]", view === "split" && "md:grid-cols-2 md:divide-x divide-border")}>
+        {view !== "preview" && (
+          <textarea
+            ref={ta}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={onKey}
+            spellCheck
+            aria-label="Markdown"
+            placeholder="Start writing Markdown…"
+            className="w-full h-full min-h-[560px] resize-none bg-transparent p-4 font-mono text-[13.5px] leading-relaxed outline-none"
+          />
+        )}
+        {view !== "write" && <div className="md-preview p-5 overflow-auto max-h-[75vh]" dangerouslySetInnerHTML={{ __html: html }} />}
+      </div>
+    </ToolPanel>
   );
 }

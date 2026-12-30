@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { ClearButton, CodeArea, DownloadButton, Segmented, Stat, StatGrid, StatusBadge, ToolPanel, Toggle, ListRow } from "@/components/tool";
+import { ClearButton, CodeArea, DownloadButton, ListRow, Segmented, Stat, StatGrid, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 const STOP = new Set("a an and are as at be but by for from has have he her his i in is it its of on or our she that the their them they this to was we were will with you your not no so if then than there what which who when where how all any can do does did just about into over out up more most some such only also very been being would could should may might must our us".split(" "));
@@ -56,69 +55,67 @@ export default function KeywordAnalyzer() {
   const csv = a ? ["phrase,count,density_percent", ...a.top.map(([k, c]) => `"${k}",${c},${((c * Number(n) * 100) / a.words).toFixed(2)}`)].join("\n") : "";
 
   return (
-    <ToolLayout toolId="keywords">
-      <div className="space-y-3">
-        <ToolPanel title="Content" actions={<><StatusBadge>{a?.words ?? 0} words</StatusBadge><ClearButton onClick={() => setText("")} iconOnly disabled={!text} /></>}>
-          <CodeArea value={text} onChange={(e) => setText(e.target.value)} minHeight={200} placeholder="Paste your article or page copy. The first line is treated as the heading." className="font-sans text-[14px]" />
-        </ToolPanel>
-        <ToolPanel bodyClassName="p-3">
-          <Input value={targets} onChange={(e) => setTargets(e.target.value)} placeholder="Target keywords, comma-separated — e.g. pdf compressor, reduce pdf size" />
-        </ToolPanel>
+    <div className="space-y-3">
+      <ToolPanel title="Content" actions={<><StatusBadge>{a?.words ?? 0} words</StatusBadge><ClearButton onClick={() => setText("")} iconOnly disabled={!text} /></>}>
+        <CodeArea value={text} onChange={(e) => setText(e.target.value)} minHeight={200} placeholder="Paste your article or page copy. The first line is treated as the heading." className="font-sans text-[14px]" />
+      </ToolPanel>
+      <ToolPanel bodyClassName="p-3">
+        <Input value={targets} onChange={(e) => setTargets(e.target.value)} placeholder="Target keywords, comma-separated — e.g. pdf compressor, reduce pdf size" />
+      </ToolPanel>
 
-        {a && (
-          <>
-            {a.tgt.length > 0 && (
-              <ToolPanel title="Target keywords">
-                <ul className="divide-y divide-border">
-                  {a.tgt.map((t) => {
-                    const d = density(t.pct);
-                    return (
-                      <li key={t.phrase} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2 text-[13px]">
-                        <span className="font-medium flex-1 min-w-40">{t.phrase}</span>
-                        <span className="tabular-nums">{t.count}×</span>
-                        <span className="tabular-nums w-14 text-right">{t.pct.toFixed(2)}%</span>
-                        <StatusBadge tone={d.tone}>{d.label}</StatusBadge>
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">{t.inHeading ? <Check className="w-3.5 h-3.5 text-success" /> : <X className="w-3.5 h-3.5 text-muted-foreground" />} heading</span>
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">{t.inFirst ? <Check className="w-3.5 h-3.5 text-success" /> : <X className="w-3.5 h-3.5 text-muted-foreground" />} first paragraph</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </ToolPanel>
-            )}
-            <StatGrid>
-              <Stat label="Words" value={a.words.toLocaleString()} />
-              <Stat label="Unique words" value={a.unique.toLocaleString()} hint={`${Math.round((a.unique / a.words) * 100)}% diversity`} />
-              <Stat label="Avg sentence" value={`${(a.words / a.sentences).toFixed(1)} words`} />
-              <Stat label="Reading time" value={`${Math.max(1, Math.round(a.words / 238))} min`} />
-            </StatGrid>
-            <ToolPanel
-              title="Most used"
-              actions={
-                <>
-                  <Segmented size="sm" value={n} onChange={setN} options={[{ value: "1", label: "Words" }, { value: "2", label: "2-word phrases" }, { value: "3", label: "3-word phrases" }]} />
-                  <Toggle label="Skip stop words" checked={skipStop} onChange={setSkipStop} />
-                  <DownloadButton content={csv} filename="keyword-density.csv" mime="text/csv" iconOnly />
-                </>
-              }
-            >
-              <ol className="grid md:grid-cols-2 md:[&>li:nth-child(odd)]:border-r divide-y divide-border">
-                {a.top.map(([k, c], i) => (
-                  <ListRow key={k} className="relative h-8 text-[13px]">
-                    <span className="absolute inset-y-1 left-0 bg-accent/60 rounded-r-sm" style={{ width: `${(c / a.max) * 100}%` }} />
-                    <span className="relative w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
-                    <span className="relative flex-1 truncate">{k}</span>
-                    <span className="relative font-mono text-xs tabular-nums">{c}</span>
-                    <span className={cn("relative w-12 text-right text-[11px] tabular-nums", (c * Number(n) * 100) / a.words > 4 ? "text-destructive" : "text-muted-foreground")}>{((c * Number(n) * 100) / a.words).toFixed(1)}%</span>
-                  </ListRow>
-                ))}
-              </ol>
-              {!a.top.length && <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">No repeated {n}-word phrases yet.</p>}
+      {a && (
+        <>
+          {a.tgt.length > 0 && (
+            <ToolPanel title="Target keywords">
+              <ul className="divide-y divide-border">
+                {a.tgt.map((t) => {
+                  const d = density(t.pct);
+                  return (
+                    <li key={t.phrase} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2 text-[13px]">
+                      <span className="font-medium flex-1 min-w-40">{t.phrase}</span>
+                      <span className="tabular-nums">{t.count}×</span>
+                      <span className="tabular-nums w-14 text-right">{t.pct.toFixed(2)}%</span>
+                      <StatusBadge tone={d.tone}>{d.label}</StatusBadge>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">{t.inHeading ? <Check className="w-3.5 h-3.5 text-success" /> : <X className="w-3.5 h-3.5 text-muted-foreground" />} heading</span>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">{t.inFirst ? <Check className="w-3.5 h-3.5 text-success" /> : <X className="w-3.5 h-3.5 text-muted-foreground" />} first paragraph</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </ToolPanel>
-            <p className="text-[11px] text-muted-foreground px-0.5">Density is a rough signal, not a ranking factor on its own — write for readers, cover the topic thoroughly, and use the main phrase naturally in the heading and opening.</p>
-          </>
-        )}
-      </div>
-    </ToolLayout>
+          )}
+          <StatGrid>
+            <Stat label="Words" value={a.words.toLocaleString()} />
+            <Stat label="Unique words" value={a.unique.toLocaleString()} hint={`${Math.round((a.unique / a.words) * 100)}% diversity`} />
+            <Stat label="Avg sentence" value={`${(a.words / a.sentences).toFixed(1)} words`} />
+            <Stat label="Reading time" value={`${Math.max(1, Math.round(a.words / 238))} min`} />
+          </StatGrid>
+          <ToolPanel
+            title="Most used"
+            actions={
+              <>
+                <Segmented size="sm" value={n} onChange={setN} options={[{ value: "1", label: "Words" }, { value: "2", label: "2-word phrases" }, { value: "3", label: "3-word phrases" }]} />
+                <Toggle label="Skip stop words" checked={skipStop} onChange={setSkipStop} />
+                <DownloadButton content={csv} filename="keyword-density.csv" mime="text/csv" iconOnly />
+              </>
+            }
+          >
+            <ol className="grid md:grid-cols-2 md:[&>li:nth-child(odd)]:border-r divide-y divide-border">
+              {a.top.map(([k, c], i) => (
+                <ListRow key={k} className="relative h-8 text-[13px]">
+                  <span className="absolute inset-y-1 left-0 bg-accent/60 rounded-r-sm" style={{ width: `${(c / a.max) * 100}%` }} />
+                  <span className="relative w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
+                  <span className="relative flex-1 truncate">{k}</span>
+                  <span className="relative font-mono text-xs tabular-nums">{c}</span>
+                  <span className={cn("relative w-12 text-right text-[11px] tabular-nums", (c * Number(n) * 100) / a.words > 4 ? "text-destructive" : "text-muted-foreground")}>{((c * Number(n) * 100) / a.words).toFixed(1)}%</span>
+                </ListRow>
+              ))}
+            </ol>
+            {!a.top.length && <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">No repeated {n}-word phrases yet.</p>}
+          </ToolPanel>
+          <p className="text-[11px] text-muted-foreground px-0.5">Density is a rough signal, not a ranking factor on its own — write for readers, cover the topic thoroughly, and use the main phrase naturally in the heading and opening.</p>
+        </>
+      )}
+    </div>
   );
 }

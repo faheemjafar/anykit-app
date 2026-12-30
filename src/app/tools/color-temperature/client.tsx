@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { OptionsLayout, SliderField, ToolPanel, DataRow, RowButton } from "@/components/tool";
+import { DataRow, OptionsLayout, RowButton, SliderField, ToolPanel } from "@/components/tool";
 
 /** Tanner Helland's blackbody approximation (1000–40000 K), accurate to within a few RGB units. */
 function kelvinToRgb(k: number): [number, number, number] {
@@ -36,33 +35,31 @@ export default function ColorTemperature() {
   );
 
   return (
-    <ToolLayout toolId="color-temperature">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-0">
-          <div className="h-44 flex items-end justify-between p-4" style={{ background: hex }}>
-            <span className="text-2xl font-semibold text-stone-900/80">{k.toLocaleString()} K</span>
-            <span className="font-mono text-sm text-stone-900/70">{hex}</span>
-          </div>
-          <dl className="divide-y divide-border">
-            {[["HEX", hex], ["RGB", `rgb(${rgb.join(", ")})`], ["Mired", `${mired} MK⁻¹`]].map(([a, b]) => (
-              <DataRow key={a} label={a} value={b} labelClassName="w-20" />
-            ))}
-          </dl>
-        </ToolPanel>
-        <ToolPanel title="Common light sources">
-          <ul className="grid sm:grid-cols-2 divide-y divide-border">
-            {PRESETS.map(([t, label]) => (
-              <li key={t}>
-                <RowButton onClick={() => setK(t)}>
-                  <span className="w-5 h-5 rounded-sm border border-border" style={{ background: toHex(kelvinToRgb(t)) }} />
-                  <span className="w-16 font-mono text-xs">{t} K</span>
-                  <span className="text-muted-foreground truncate">{label}</span>
-                </RowButton>
-              </li>
-            ))}
-          </ul>
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-0">
+        <div className="h-44 flex items-end justify-between p-4" style={{ background: hex }}>
+          <span className="text-2xl font-semibold text-stone-900/80">{k.toLocaleString()} K</span>
+          <span className="font-mono text-sm text-stone-900/70">{hex}</span>
+        </div>
+        <dl className="divide-y divide-border">
+          {[["HEX", hex], ["RGB", `rgb(${rgb.join(", ")})`], ["Mired", `${mired} MK⁻¹`]].map(([a, b]) => (
+            <DataRow key={a} label={a} value={b} labelClassName="w-20" />
+          ))}
+        </dl>
+      </ToolPanel>
+      <ToolPanel title="Common light sources">
+        <ul className="grid sm:grid-cols-2 divide-y divide-border">
+          {PRESETS.map(([t, label]) => (
+            <li key={t}>
+              <RowButton onClick={() => setK(t)}>
+                <span className="w-5 h-5 rounded-sm border border-border" style={{ background: toHex(kelvinToRgb(t)) }} />
+                <span className="w-16 font-mono text-xs">{t} K</span>
+                <span className="text-muted-foreground truncate">{label}</span>
+              </RowButton>
+            </li>
+          ))}
+        </ul>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

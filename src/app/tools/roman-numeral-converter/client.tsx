@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, StatusBadge, ToolPanel, Chip } from "@/components/tool";
+import { Chip, CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
 
 const MAP: [number, string][] = [
   [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
@@ -52,38 +51,36 @@ export default function RomanNumeralConverter() {
         : num === null ? "Not a valid Roman numeral (standard subtractive form, e.g. XIV not XIIII)." : null;
 
   return (
-    <ToolLayout toolId="roman-numeral-converter">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3.5 grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1.5">
-            <span className="flex justify-between text-xs font-medium">Number <CopyButton text={numOk ? String(num) : ""} iconOnly /></span>
-            <Input value={src.from === "num" ? src.text : numOk ? String(num) : ""} onChange={(e) => setSrc({ from: "num", text: e.target.value })} inputMode="numeric" className="h-12 text-xl font-mono tabular-nums" />
-          </label>
-          <label className="space-y-1.5">
-            <span className="flex justify-between text-xs font-medium">Roman numeral <CopyButton text={roman} iconOnly /></span>
-            <Input value={src.from === "roman" ? src.text : roman} onChange={(e) => setSrc({ from: "roman", text: e.target.value.toUpperCase() })} spellCheck={false} className="h-12 text-xl font-mono tracking-wider uppercase" />
-          </label>
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3.5 grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1.5">
+          <span className="flex justify-between text-xs font-medium">Number <CopyButton text={numOk ? String(num) : ""} iconOnly /></span>
+          <Input value={src.from === "num" ? src.text : numOk ? String(num) : ""} onChange={(e) => setSrc({ from: "num", text: e.target.value })} inputMode="numeric" className="h-12 text-xl font-mono tabular-nums" />
+        </label>
+        <label className="space-y-1.5">
+          <span className="flex justify-between text-xs font-medium">Roman numeral <CopyButton text={roman} iconOnly /></span>
+          <Input value={src.from === "roman" ? src.text : roman} onChange={(e) => setSrc({ from: "roman", text: e.target.value.toUpperCase() })} spellCheck={false} className="h-12 text-xl font-mono tracking-wider uppercase" />
+        </label>
+      </ToolPanel>
+      {error && <p className="text-xs text-destructive px-0.5">{error}</p>}
+
+      {numOk && (
+        <ToolPanel title="Breakdown" actions={<StatusBadge>{roman.length} characters</StatusBadge>}>
+          <div className="p-3.5 flex flex-wrap gap-1.5">
+            {breakdown(num as number).map((p, i) => (
+              <span key={i} className="inline-flex items-center h-7 px-2 rounded-md border border-border bg-muted/40 font-mono text-xs">{p}</span>
+            ))}
+          </div>
         </ToolPanel>
-        {error && <p className="text-xs text-destructive px-0.5">{error}</p>}
+      )}
 
-        {numOk && (
-          <ToolPanel title="Breakdown" actions={<StatusBadge>{roman.length} characters</StatusBadge>}>
-            <div className="p-3.5 flex flex-wrap gap-1.5">
-              {breakdown(num as number).map((p, i) => (
-                <span key={i} className="inline-flex items-center h-7 px-2 rounded-md border border-border bg-muted/40 font-mono text-xs">{p}</span>
-              ))}
-            </div>
-          </ToolPanel>
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          {EXAMPLES.map((e) => (
-            <Chip key={e} onClick={() => setSrc({ from: "num", text: String(e) })} className="font-mono">
-              {e} = {toRoman(e)}
-            </Chip>
-          ))}
-        </div>
+      <div className="flex flex-wrap gap-1.5">
+        {EXAMPLES.map((e) => (
+          <Chip key={e} onClick={() => setSrc({ from: "num", text: String(e) })} className="font-mono">
+            {e} = {toRoman(e)}
+          </Chip>
+        ))}
       </div>
-    </ToolLayout>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ToolContent } from "@/content/tools/types";
 import { JsonLd } from "@/components/json-ld";
+import { ToolLayout } from "@/components/tool-layout";
 import { ToolSeoContent } from "@/components/tool-seo-content";
 import { generateToolJsonLd, generateToolMetadata } from "@/lib/seo";
 import type { ToolId } from "@/lib/tools";
@@ -12,7 +13,7 @@ interface ToolPageDefinition {
   content?: ToolContent;
 }
 
-/** Builds a tool route's metadata and page: structured data, the tool itself, then its guide. */
+/** Builds a tool route's metadata and page: structured data, the tool inside the shared layout, then its guide. */
 export function defineToolPage({ id, Client, content }: ToolPageDefinition) {
   return {
     metadata: generateToolMetadata(id, content),
@@ -20,7 +21,9 @@ export function defineToolPage({ id, Client, content }: ToolPageDefinition) {
       return (
         <>
           <JsonLd data={generateToolJsonLd(id, content)} />
-          <Client />
+          <ToolLayout toolId={id}>
+            <Client />
+          </ToolLayout>
           <ToolSeoContent toolId={id} content={content} />
         </>
       );

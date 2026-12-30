@@ -3,10 +3,9 @@
 import { useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Download, Eye, EyeOff, Printer, Wifi } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, ToolPanel, Toggle } from "@/components/tool";
+import { CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, Toggle, ToolPanel } from "@/components/tool";
 import { downloadUrl } from "@/lib/download";
 
 type Sec = "WPA" | "SAE" | "WEP" | "nopass";
@@ -62,43 +61,41 @@ export default function WiFiQRGenerator() {
   );
 
   return (
-    <ToolLayout toolId="wifi-qr">
-      <OptionsLayout options={options}>
-        {value ? (
-          <>
-            <ToolPanel
-              title="QR code"
-              footer={
-                <>
-                  <span className="text-xs text-muted-foreground">Point a phone camera at it to join — works on iOS 11+ and Android 10+.</span>
-                  <span className="flex-1" />
-                  <Button variant="outline" onClick={() => window.print()}><Printer /> Print</Button>
-                  <Button onClick={downloadPng}><Download /> PNG</Button>
-                </>
-              }
-            >
-              <div className="p-6 flex justify-center bg-white print:p-0">
-                <div className={card ? "w-72 rounded-xl border-2 border-stone-200 p-5 text-center text-stone-900 space-y-3" : ""}>
-                  {card && <p className="flex items-center justify-center gap-2 text-lg font-semibold"><Wifi className="w-5 h-5" /> Wi-Fi</p>}
-                  <QRCodeSVG ref={svgRef} value={value} size={card ? 232 : 280} level="M" marginSize={2} className="mx-auto" />
-                  {card && (
-                    <div className="text-left text-sm space-y-0.5">
-                      <p><span className="text-stone-500">Network:</span> <strong>{ssid}</strong></p>
-                      {sec !== "nopass" && <p><span className="text-stone-500">Password:</span> <strong className="font-mono break-all">{pass}</strong></p>}
-                      <p className="pt-1 text-xs text-stone-500">Scan with your camera to connect</p>
-                    </div>
-                  )}
-                </div>
+    <OptionsLayout options={options}>
+      {value ? (
+        <>
+          <ToolPanel
+            title="QR code"
+            footer={
+              <>
+                <span className="text-xs text-muted-foreground">Point a phone camera at it to join — works on iOS 11+ and Android 10+.</span>
+                <span className="flex-1" />
+                <Button variant="outline" onClick={() => window.print()}><Printer /> Print</Button>
+                <Button onClick={downloadPng}><Download /> PNG</Button>
+              </>
+            }
+          >
+            <div className="p-6 flex justify-center bg-white print:p-0">
+              <div className={card ? "w-72 rounded-xl border-2 border-stone-200 p-5 text-center text-stone-900 space-y-3" : ""}>
+                {card && <p className="flex items-center justify-center gap-2 text-lg font-semibold"><Wifi className="w-5 h-5" /> Wi-Fi</p>}
+                <QRCodeSVG ref={svgRef} value={value} size={card ? 232 : 280} level="M" marginSize={2} className="mx-auto" />
+                {card && (
+                  <div className="text-left text-sm space-y-0.5">
+                    <p><span className="text-stone-500">Network:</span> <strong>{ssid}</strong></p>
+                    {sec !== "nopass" && <p><span className="text-stone-500">Password:</span> <strong className="font-mono break-all">{pass}</strong></p>}
+                    <p className="pt-1 text-xs text-stone-500">Scan with your camera to connect</p>
+                  </div>
+                )}
               </div>
-            </ToolPanel>
-            <ToolPanel title="Encoded string" actions={<CopyButton text={value} iconOnly />}>
-              <p className="px-3.5 py-2.5 font-mono text-[12.5px] break-all">{show || sec === "nopass" ? value : value.replace(/P:(?:\\.|[^;])*;/, "P:••••••;")}</p>
-            </ToolPanel>
-          </>
-        ) : (
-          <ToolPanel bodyClassName="py-16 text-center text-sm text-muted-foreground">Enter your network name to create a scannable Wi-Fi QR code.</ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+            </div>
+          </ToolPanel>
+          <ToolPanel title="Encoded string" actions={<CopyButton text={value} iconOnly />}>
+            <p className="px-3.5 py-2.5 font-mono text-[12.5px] break-all">{show || sec === "nopass" ? value : value.replace(/P:(?:\\.|[^;])*;/, "P:••••••;")}</p>
+          </ToolPanel>
+        </>
+      ) : (
+        <ToolPanel bodyClassName="py-16 text-center text-sm text-muted-foreground">Enter your network name to create a scannable Wi-Fi QR code.</ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

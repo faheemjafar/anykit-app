@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Eraser } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, Field, MediaTool, Segmented, SliderField, audioFormatFor, audioOutput, formatDuration, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, Field, formatDuration, MediaTool, Segmented, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 type Mode = "ends" | "all";
 
@@ -38,32 +37,30 @@ export default function SilenceRemover() {
     });
 
   return (
-    <ToolLayout toolId="silence-remover">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Remove">
-              <Segmented
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { value: "all", label: "All long pauses" },
-                  { value: "ends", label: "Start & end only" },
-                ]}
-              />
-            </Field>
-            <SliderField label="Silence threshold" value={threshold} onChange={setThreshold} min={-70} max={-20} format={(v) => `${v} dB`} />
-            {mode === "all" && <SliderField label="Only pauses longer than" value={minGap} onChange={setMinGap} min={0.2} max={5} step={0.1} format={(v) => `${v.toFixed(1)}s`} />}
-            <SliderField label="Keep around cuts" value={keep} onChange={setKeep} min={0} max={1} step={0.05} format={(v) => `${v.toFixed(2)}s`} />
-            <AudioFormatField value={format} onChange={setFormat} />
-            <p className="text-[11px] text-muted-foreground">Lower threshold (e.g. −55 dB) only removes true silence; higher (−30 dB) also removes quiet room noise.</p>
-          </>
-        }
-        action={{ label: "Remove silence", busyLabel: "Processing", icon: <Eraser />, onClick: apply }}
-      >
-        {saved !== null && saved > 0.05 && <p className="text-xs text-muted-foreground px-0.5">Removed {formatDuration(saved, true)} of silence.</p>}
-      </MediaTool>
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Remove">
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "all", label: "All long pauses" },
+                { value: "ends", label: "Start & end only" },
+              ]}
+            />
+          </Field>
+          <SliderField label="Silence threshold" value={threshold} onChange={setThreshold} min={-70} max={-20} format={(v) => `${v} dB`} />
+          {mode === "all" && <SliderField label="Only pauses longer than" value={minGap} onChange={setMinGap} min={0.2} max={5} step={0.1} format={(v) => `${v.toFixed(1)}s`} />}
+          <SliderField label="Keep around cuts" value={keep} onChange={setKeep} min={0} max={1} step={0.05} format={(v) => `${v.toFixed(2)}s`} />
+          <AudioFormatField value={format} onChange={setFormat} />
+          <p className="text-[11px] text-muted-foreground">Lower threshold (e.g. −55 dB) only removes true silence; higher (−30 dB) also removes quiet room noise.</p>
+        </>
+      }
+      action={{ label: "Remove silence", busyLabel: "Processing", icon: <Eraser />, onClick: apply }}
+    >
+      {saved !== null && saved > 0.05 && <p className="text-xs text-muted-foreground px-0.5">Removed {formatDuration(saved, true)} of silence.</p>}
+    </MediaTool>
   );
 }

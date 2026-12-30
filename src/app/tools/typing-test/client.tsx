@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Segmented, Stat, StatGrid, ToolPanel } from "@/components/tool";
@@ -76,64 +75,62 @@ export default function TypingTest() {
   const visible = TEXT.slice(offset, offset + WINDOW * 2);
 
   return (
-    <ToolLayout toolId="typing-test">
-      <div className="max-w-3xl mx-auto space-y-3">
-        <ToolPanel
-          title="Typing test"
-          actions={<Segmented size="sm" value={duration} onChange={reset} options={(["30", "60", "120"] as Duration[]).map((v) => ({ value: v, label: `${v}s` }))} />}
-          bodyClassName="p-4 space-y-4"
-        >
-          <div className="rounded-md border border-border bg-muted/30 p-4 font-mono text-[17px] leading-8 whitespace-pre-wrap break-words select-none" aria-label="Passage to type" onClick={() => inputRef.current?.focus()}>
-            {visible.split("").map((c, i) => {
-              const idx = offset + i;
-              const typed = idx < a.input.length;
-              return (
-                <span key={idx} className={cn(typed ? (a.input[idx] === c ? "text-foreground" : "text-destructive bg-destructive/10 underline decoration-destructive") : "text-muted-foreground", idx === a.input.length && "border-l-2 border-primary -ml-px")}>
-                  {c}
-                </span>
-              );
-            })}
-          </div>
-          <Textarea
-            ref={inputRef}
-            value={a.input}
-            onChange={(e) => onType(e.target.value)}
-            onPaste={(e) => e.preventDefault()}
-            onDrop={(e) => e.preventDefault()}
-            readOnly={a.finished}
-            spellCheck={false}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            aria-label="Type the passage here"
-            placeholder={a.finished ? "Time's up — press Try again" : "Click here and start typing — the timer starts on your first key"}
-            className="font-mono h-24 resize-none"
-          />
-          <div className="flex items-center justify-between gap-3">
-            <p role="status" className="text-xs text-muted-foreground">{a.finished ? "Finished — result saved to your history on this device." : running ? "Test in progress…" : "Paste is disabled. Backspace to correct mistakes."}</p>
-            <Button size="lg" onClick={() => reset()} disabled={!a.started}><RotateCcw /> Try again</Button>
-          </div>
+    <div className="max-w-3xl mx-auto space-y-3">
+      <ToolPanel
+        title="Typing test"
+        actions={<Segmented size="sm" value={duration} onChange={reset} options={(["30", "60", "120"] as Duration[]).map((v) => ({ value: v, label: `${v}s` }))} />}
+        bodyClassName="p-4 space-y-4"
+      >
+        <div className="rounded-md border border-border bg-muted/30 p-4 font-mono text-[17px] leading-8 whitespace-pre-wrap break-words select-none" aria-label="Passage to type" onClick={() => inputRef.current?.focus()}>
+          {visible.split("").map((c, i) => {
+            const idx = offset + i;
+            const typed = idx < a.input.length;
+            return (
+              <span key={idx} className={cn(typed ? (a.input[idx] === c ? "text-foreground" : "text-destructive bg-destructive/10 underline decoration-destructive") : "text-muted-foreground", idx === a.input.length && "border-l-2 border-primary -ml-px")}>
+                {c}
+              </span>
+            );
+          })}
+        </div>
+        <Textarea
+          ref={inputRef}
+          value={a.input}
+          onChange={(e) => onType(e.target.value)}
+          onPaste={(e) => e.preventDefault()}
+          onDrop={(e) => e.preventDefault()}
+          readOnly={a.finished}
+          spellCheck={false}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          aria-label="Type the passage here"
+          placeholder={a.finished ? "Time's up — press Try again" : "Click here and start typing — the timer starts on your first key"}
+          className="font-mono h-24 resize-none"
+        />
+        <div className="flex items-center justify-between gap-3">
+          <p role="status" className="text-xs text-muted-foreground">{a.finished ? "Finished — result saved to your history on this device." : running ? "Test in progress…" : "Paste is disabled. Backspace to correct mistakes."}</p>
+          <Button size="lg" onClick={() => reset()} disabled={!a.started}><RotateCcw /> Try again</Button>
+        </div>
+      </ToolPanel>
+
+      <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
+        <Stat label="Time left" value={`${Math.max(0, Math.ceil((limit - elapsedMs) / 1000))}s`} />
+        <Stat label="Words / min" value={wpm} hint="5 correct characters = 1 word" />
+        <Stat label="Accuracy" value={`${accuracy}%`} hint={`${a.mistakes} mistake${a.mistakes === 1 ? "" : "s"}`} />
+      </StatGrid>
+
+      {history.length > 0 && (
+        <ToolPanel title={`Recent results · ${history.length}`} actions={<Button size="sm" variant="ghost" onClick={() => setHistory([])}>Clear history</Button>}>
+          <table className="w-full text-[13px] tabular-nums">
+            <thead className="text-[11px] text-muted-foreground"><tr><th className="text-left font-medium px-3.5 py-1.5">When</th><th className="text-right font-medium px-3.5">Duration</th><th className="text-right font-medium px-3.5">WPM</th><th className="text-right font-medium px-3.5">Accuracy</th></tr></thead>
+            <tbody className="divide-y divide-border">
+              {history.map((r, i) => (
+                <tr key={`${r.at}-${i}`}><td className="px-3.5 py-1.5">{mounted ? new Date(r.at).toLocaleString() : ""}</td><td className="text-right px-3.5">{r.seconds}s</td><td className="text-right px-3.5 font-semibold">{r.wpm}</td><td className="text-right px-3.5">{r.accuracy}%</td></tr>
+              ))}
+            </tbody>
+          </table>
         </ToolPanel>
-
-        <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
-          <Stat label="Time left" value={`${Math.max(0, Math.ceil((limit - elapsedMs) / 1000))}s`} />
-          <Stat label="Words / min" value={wpm} hint="5 correct characters = 1 word" />
-          <Stat label="Accuracy" value={`${accuracy}%`} hint={`${a.mistakes} mistake${a.mistakes === 1 ? "" : "s"}`} />
-        </StatGrid>
-
-        {history.length > 0 && (
-          <ToolPanel title={`Recent results · ${history.length}`} actions={<Button size="sm" variant="ghost" onClick={() => setHistory([])}>Clear history</Button>}>
-            <table className="w-full text-[13px] tabular-nums">
-              <thead className="text-[11px] text-muted-foreground"><tr><th className="text-left font-medium px-3.5 py-1.5">When</th><th className="text-right font-medium px-3.5">Duration</th><th className="text-right font-medium px-3.5">WPM</th><th className="text-right font-medium px-3.5">Accuracy</th></tr></thead>
-              <tbody className="divide-y divide-border">
-                {history.map((r, i) => (
-                  <tr key={`${r.at}-${i}`}><td className="px-3.5 py-1.5">{mounted ? new Date(r.at).toLocaleString() : ""}</td><td className="text-right px-3.5">{r.seconds}s</td><td className="text-right px-3.5 font-semibold">{r.wpm}</td><td className="text-right px-3.5">{r.accuracy}%</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </ToolPanel>
-        )}
-      </div>
-    </ToolLayout>
+      )}
+    </div>
   );
 }

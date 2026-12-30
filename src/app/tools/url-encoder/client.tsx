@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
@@ -50,31 +49,29 @@ export default function URLEncoder() {
   }, [input, mode, scope, perLine, repeat]);
 
   return (
-    <ToolLayout toolId="url-encoder">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        minHeight={220}
-        sample={mode === "encode" ? "https://example.com/search?q=café & crème&tag=a/b #1" : "https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dcaf%C3%A9%20%26%20cr%C3%A8me"}
-        inputLabel={mode === "encode" ? "Text" : "Encoded"}
-        outputLabel={mode === "encode" ? "Encoded" : "Decoded"}
-        filename="url.txt"
-        options={
-          <>
-            <Segmented value={mode} onChange={(m) => { setMode(m); setInput(output); }} options={[{ value: "encode", label: "Encode" }, { value: "decode", label: "Decode" }]} />
-            <Button variant="ghost" size="icon" onClick={() => { setMode(mode === "encode" ? "decode" : "encode"); setInput(output); }} aria-label="Swap" title="Swap">
-              <ArrowLeftRight />
-            </Button>
-            <Field label="Scope" hint={SCOPES[scope].hint}>
-              <Segmented size="sm" value={scope} onChange={setScope} options={(Object.keys(SCOPES) as Scope[]).map((s) => ({ value: s, label: SCOPES[s].label }))} />
-            </Field>
-            <Toggle label="Each line separately" checked={perLine} onChange={setPerLine} />
-            {mode === "decode" && <Toggle label="Unwrap double encoding" checked={repeat} onChange={setRepeat} />}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      minHeight={220}
+      sample={mode === "encode" ? "https://example.com/search?q=café & crème&tag=a/b #1" : "https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dcaf%C3%A9%20%26%20cr%C3%A8me"}
+      inputLabel={mode === "encode" ? "Text" : "Encoded"}
+      outputLabel={mode === "encode" ? "Encoded" : "Decoded"}
+      filename="url.txt"
+      options={
+        <>
+          <Segmented value={mode} onChange={(m) => { setMode(m); setInput(output); }} options={[{ value: "encode", label: "Encode" }, { value: "decode", label: "Decode" }]} />
+          <Button variant="ghost" size="icon" onClick={() => { setMode(mode === "encode" ? "decode" : "encode"); setInput(output); }} aria-label="Swap" title="Swap">
+            <ArrowLeftRight />
+          </Button>
+          <Field label="Scope" hint={SCOPES[scope].hint}>
+            <Segmented size="sm" value={scope} onChange={setScope} options={(Object.keys(SCOPES) as Scope[]).map((s) => ({ value: s, label: SCOPES[s].label }))} />
+          </Field>
+          <Toggle label="Each line separately" checked={perLine} onChange={setPerLine} />
+          {mode === "decode" && <Toggle label="Unwrap double encoding" checked={repeat} onChange={setRepeat} />}
+        </>
+      }
+    />
   );
 }

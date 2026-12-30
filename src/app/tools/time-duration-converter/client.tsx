@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, StatusBadge, ToolPanel, Chip, ListRow, DataRow } from "@/components/tool";
+import { Chip, CopyButton, DataRow, ListRow, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
 
 const UNITS: { key: string; label: string; s: number; aliases: string[] }[] = [
   { key: "ms", label: "Milliseconds", s: 0.001, aliases: ["ms", "msec", "millisecond", "milliseconds"] },
@@ -94,40 +93,38 @@ export default function TimeDurationConverter() {
   );
 
   return (
-    <ToolLayout toolId="time-duration-converter">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5 space-y-1.5">
-          <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="e.g. 2h 15m, 90 minutes, 01:30:00, PT1H30M" className="h-12 text-lg font-mono" autoFocus aria-invalid={input.trim() && secs === null ? true : undefined} />
-          <p className="text-[11px] text-muted-foreground">Mix units freely (“1 day 3h”), or use a clock time or ISO 8601 duration.</p>
-          {input.trim() && secs === null && <p className="text-xs text-destructive">Couldn&apos;t understand that duration.</p>}
-        </ToolPanel>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5 space-y-1.5">
+        <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="e.g. 2h 15m, 90 minutes, 01:30:00, PT1H30M" className="h-12 text-lg font-mono" autoFocus aria-invalid={input.trim() && secs === null ? true : undefined} />
+        <p className="text-[11px] text-muted-foreground">Mix units freely (“1 day 3h”), or use a clock time or ISO 8601 duration.</p>
+        {input.trim() && secs === null && <p className="text-xs text-destructive">Couldn&apos;t understand that duration.</p>}
+      </ToolPanel>
 
-        {secs !== null && (
-          <>
-            <ToolPanel title="Formats" actions={<StatusBadge>{breakdown(secs)}</StatusBadge>}>
-              <dl className="divide-y divide-border">
-                {formats.map(([k, v]) => (
-                  <DataRow key={k} label={k} value={v} labelClassName="w-32" />
-                ))}
-              </dl>
-            </ToolPanel>
-            <ToolPanel title="In each unit">
-              <ul className="grid sm:grid-cols-2 divide-y divide-border">
-                {UNITS.map((u) => {
-                  const v = fmt(secs / u.s);
-                  return (
-                    <ListRow key={u.key}>
-                      <span className="flex-1 font-mono text-[13px] tabular-nums truncate">{v}</span>
-                      <span className="text-xs text-muted-foreground">{u.label}</span>
-                      <CopyButton text={v.replace(/,/g, "")} reveal />
-                    </ListRow>
-                  );
-                })}
-              </ul>
-            </ToolPanel>
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      {secs !== null && (
+        <>
+          <ToolPanel title="Formats" actions={<StatusBadge>{breakdown(secs)}</StatusBadge>}>
+            <dl className="divide-y divide-border">
+              {formats.map(([k, v]) => (
+                <DataRow key={k} label={k} value={v} labelClassName="w-32" />
+              ))}
+            </dl>
+          </ToolPanel>
+          <ToolPanel title="In each unit">
+            <ul className="grid sm:grid-cols-2 divide-y divide-border">
+              {UNITS.map((u) => {
+                const v = fmt(secs / u.s);
+                return (
+                  <ListRow key={u.key}>
+                    <span className="flex-1 font-mono text-[13px] tabular-nums truncate">{v}</span>
+                    <span className="text-xs text-muted-foreground">{u.label}</span>
+                    <CopyButton text={v.replace(/,/g, "")} reveal />
+                  </ListRow>
+                );
+              })}
+            </ul>
+          </ToolPanel>
+        </>
+      )}
+    </OptionsLayout>
   );
 }

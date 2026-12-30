@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -43,41 +42,39 @@ export default function FAQSchemaGenerator() {
   );
 
   return (
-    <ToolLayout toolId="faq-schema">
-      <OptionsLayout options={options}>
-        <ToolPanel title={`Questions · ${valid.length} complete`} actions={<Button variant="ghost" size="sm" onClick={() => setItems((x) => [...x, blank()])}><Plus /> Add</Button>}>
-          <ol className="divide-y divide-border">
-            {items.map((it, i) => (
-              <li key={it.id} className="p-3 space-y-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-5 text-xs text-muted-foreground tabular-nums">{i + 1}.</span>
-                  <Input value={it.q} onChange={(e) => upd(it.id, { q: e.target.value })} placeholder="Question" className="flex-1 font-medium" />
-                  <Button variant="ghost" size="icon-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up"><ArrowUp /></Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Move down"><ArrowDown /></Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setItems((x) => (x.length > 1 ? x.filter((y) => y.id !== it.id) : [blank()]))} aria-label="Remove" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>
-                </div>
-                <Textarea value={it.a} onChange={(e) => upd(it.id, { a: e.target.value })} placeholder="Answer — basic HTML (links, lists, <strong>) is allowed" rows={2} className="ml-6 w-[calc(100%-1.5rem)]" />
-              </li>
-            ))}
-          </ol>
-        </ToolPanel>
-        {valid.length > 0 && (
-          <>
-            <CodeOutput title="Structured data" tabs={[{ id: "script", label: "<script> tag", code: script }, { id: "json", label: "JSON-LD", code: json }]} />
-            <ToolPanel title="How it could appear in search" actions={<StatusBadge>{valid.length} questions</StatusBadge>}>
-              <div className="p-4 space-y-1.5 max-w-xl">
-                {valid.slice(0, 4).map((i) => (
-                  <details key={i.id} className="border-b border-border pb-1.5">
-                    <summary className="cursor-pointer text-[14px]">{i.q}</summary>
-                    <p className="mt-1 text-[13px] text-muted-foreground">{i.a.replace(/<[^>]+>/g, "")}</p>
-                  </details>
-                ))}
+    <OptionsLayout options={options}>
+      <ToolPanel title={`Questions · ${valid.length} complete`} actions={<Button variant="ghost" size="sm" onClick={() => setItems((x) => [...x, blank()])}><Plus /> Add</Button>}>
+        <ol className="divide-y divide-border">
+          {items.map((it, i) => (
+            <li key={it.id} className="p-3 space-y-2">
+              <div className="flex items-center gap-1.5">
+                <span className="w-5 text-xs text-muted-foreground tabular-nums">{i + 1}.</span>
+                <Input value={it.q} onChange={(e) => upd(it.id, { q: e.target.value })} placeholder="Question" className="flex-1 font-medium" />
+                <Button variant="ghost" size="icon-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up"><ArrowUp /></Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Move down"><ArrowDown /></Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => setItems((x) => (x.length > 1 ? x.filter((y) => y.id !== it.id) : [blank()]))} aria-label="Remove" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>
               </div>
-            </ToolPanel>
-          </>
-        )}
-        <ToolAlert tone="info">Since 2023 Google shows FAQ rich results mainly for well-known government and health sites, but FAQPage markup still helps other search engines and AI assistants understand your content. The questions must also be visible on the page.</ToolAlert>
-      </OptionsLayout>
-    </ToolLayout>
+              <Textarea value={it.a} onChange={(e) => upd(it.id, { a: e.target.value })} placeholder="Answer — basic HTML (links, lists, <strong>) is allowed" rows={2} className="ml-6 w-[calc(100%-1.5rem)]" />
+            </li>
+          ))}
+        </ol>
+      </ToolPanel>
+      {valid.length > 0 && (
+        <>
+          <CodeOutput title="Structured data" tabs={[{ id: "script", label: "<script> tag", code: script }, { id: "json", label: "JSON-LD", code: json }]} />
+          <ToolPanel title="How it could appear in search" actions={<StatusBadge>{valid.length} questions</StatusBadge>}>
+            <div className="p-4 space-y-1.5 max-w-xl">
+              {valid.slice(0, 4).map((i) => (
+                <details key={i.id} className="border-b border-border pb-1.5">
+                  <summary className="cursor-pointer text-[14px]">{i.q}</summary>
+                  <p className="mt-1 text-[13px] text-muted-foreground">{i.a.replace(/<[^>]+>/g, "")}</p>
+                </details>
+              ))}
+            </div>
+          </ToolPanel>
+        </>
+      )}
+      <ToolAlert tone="info">Since 2023 Google shows FAQ rich results mainly for well-known government and health sites, but FAQPage markup still helps other search engines and AI assistants understand your content. The questions must also be visible on the page.</ToolAlert>
+    </OptionsLayout>
   );
 }

@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, GitMerge, Music, RefreshCw, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { useFFmpeg, ffmpegLogTail } from "@/hooks/use-ffmpeg";
 import {
   AUDIO_FORMATS,
   AudioFormatField,
+  extOf,
   Field,
   FileDropzone,
   FileList,
   FileListItem,
+  formatBytes,
+  formatDuration,
   OptionsLayout,
   PrivacyNote,
   Segmented,
@@ -19,9 +21,6 @@ import {
   StatusBadge,
   ToolAlert,
   ToolPanel,
-  extOf,
-  formatBytes,
-  formatDuration,
   type AudioFormat,
 } from "@/components/tool";
 import { makeId } from "@/lib/random";
@@ -141,12 +140,10 @@ export default function AudioMerger() {
 
   if (!tracks.length) {
     return (
-      <ToolLayout toolId="audio-merger">
-        <div className="space-y-3">
-          <FileDropzone onFiles={add} accept="audio/*" multiple icon={<Music className="w-5 h-5" />} title="Drop two or more audio files" hint="Any mix of MP3, WAV, M4A, FLAC, OGG — joined in the order you arrange." className="min-h-72" />
-          {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        </div>
-      </ToolLayout>
+      <div className="space-y-3">
+        <FileDropzone onFiles={add} accept="audio/*" multiple icon={<Music className="w-5 h-5" />} title="Drop two or more audio files" hint="Any mix of MP3, WAV, M4A, FLAC, OGG — joined in the order you arrange." className="min-h-72" />
+        {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      </div>
     );
   }
 
@@ -184,61 +181,59 @@ export default function AudioMerger() {
   );
 
   return (
-    <ToolLayout toolId="audio-merger">
-      <OptionsLayout options={options}>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={`${tracks.length} tracks · ${formatDuration(Math.max(0, total))}`}
+        actions={
+          <Button variant="ghost" size="sm" onClick={() => setTracks([])} disabled={busy} className="text-muted-foreground hover:text-destructive">
+            <Trash2 /> Clear
+          </Button>
+        }
+      >
+        <FileList className="border-0 rounded-none">
+          {tracks.map((t, i) => (
+            <FileListItem
+              key={t.id}
+              index={i}
+              name={t.file.name}
+              meta={[Number.isFinite(t.duration) ? formatDuration(t.duration) : null, formatBytes(t.file.size)].filter(Boolean).join(" · ")}
+              icon={<Music className="w-4 h-4" />}
+              onMoveUp={() => move(i, -1)}
+              onMoveDown={() => move(i, 1)}
+              canMoveUp={i > 0}
+              canMoveDown={i < tracks.length - 1}
+              onRemove={() => setTracks((x) => x.filter((y) => y.id !== t.id))}
+            />
+          ))}
+        </FileList>
+        <div className="p-2 border-t border-border">
+          <FileDropzone onFiles={add} accept="audio/*" multiple size="sm" title="Add more tracks" />
+        </div>
+      </ToolPanel>
+
+      {result && (
         <ToolPanel
-          title={`${tracks.length} tracks · ${formatDuration(Math.max(0, total))}`}
-          actions={
-            <Button variant="ghost" size="sm" onClick={() => setTracks([])} disabled={busy} className="text-muted-foreground hover:text-destructive">
-              <Trash2 /> Clear
-            </Button>
+          title="Merged"
+          actions={<StatusBadge>{formatBytes(result.blob.size)}</StatusBadge>}
+          footer={
+            <>
+              <span className="flex-1" />
+              <Button variant="outline" onClick={() => downloadUrl(result.url, `merged.${format}`)}>
+                <Download /> Download {AUDIO_FORMATS[format].label}
+              </Button>
+            </>
           }
         >
-          <FileList className="border-0 rounded-none">
-            {tracks.map((t, i) => (
-              <FileListItem
-                key={t.id}
-                index={i}
-                name={t.file.name}
-                meta={[Number.isFinite(t.duration) ? formatDuration(t.duration) : null, formatBytes(t.file.size)].filter(Boolean).join(" · ")}
-                icon={<Music className="w-4 h-4" />}
-                onMoveUp={() => move(i, -1)}
-                onMoveDown={() => move(i, 1)}
-                canMoveUp={i > 0}
-                canMoveDown={i < tracks.length - 1}
-                onRemove={() => setTracks((x) => x.filter((y) => y.id !== t.id))}
-              />
-            ))}
-          </FileList>
-          <div className="p-2 border-t border-border">
-            <FileDropzone onFiles={add} accept="audio/*" multiple size="sm" title="Add more tracks" />
+          <div className="p-4">
+            <audio src={result.url} controls className="w-full" />
           </div>
         </ToolPanel>
-
-        {result && (
-          <ToolPanel
-            title="Merged"
-            actions={<StatusBadge>{formatBytes(result.blob.size)}</StatusBadge>}
-            footer={
-              <>
-                <span className="flex-1" />
-                <Button variant="outline" onClick={() => downloadUrl(result.url, `merged.${format}`)}>
-                  <Download /> Download {AUDIO_FORMATS[format].label}
-                </Button>
-              </>
-            }
-          >
-            <div className="p-4">
-              <audio src={result.url} controls className="w-full" />
-            </div>
-          </ToolPanel>
-        )}
-        {error && (
-          <ToolAlert tone="error" title="Merge failed">
-            <pre className="whitespace-pre-wrap font-mono text-[11px]">{error}</pre>
-          </ToolAlert>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+      {error && (
+        <ToolAlert tone="error" title="Merge failed">
+          <pre className="whitespace-pre-wrap font-mono text-[11px]">{error}</pre>
+        </ToolAlert>
+      )}
+    </OptionsLayout>
   );
 }

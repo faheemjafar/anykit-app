@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { FileText } from "lucide-react";
 import * as pdfjs from "pdfjs-dist";
-import { ToolLayout } from "@/components/tool-layout";
 import { Switch } from "@/components/ui/switch";
-import { CodeArea, CopyButton, DownloadButton, Field, PdfTool, StatusBadge, ToolPanel, suffixName, usePdfFile } from "@/components/tool";
+import { CodeArea, CopyButton, DownloadButton, Field, PdfTool, StatusBadge, suffixName, ToolPanel, usePdfFile } from "@/components/tool";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
 
@@ -39,39 +38,37 @@ export default function PDFToText() {
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (
-    <ToolLayout toolId="pdf-to-text">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <>
-            <Field label="Page separators" hint="Insert “--- Page N ---” between pages." inline>
-              <Switch checked={pageMarkers} onCheckedChange={setPageMarkers} />
-            </Field>
-            <Field label="Keep line breaks" hint="Off joins each page into flowing text." inline>
-              <Switch checked={keepLines} onCheckedChange={setKeepLines} />
-            </Field>
-          </>
-        }
-        action={{ label: text ? "Extract again" : "Extract text", busyLabel: "Extracting…", icon: <FileText />, onClick: extract }}
-      >
-        {text && (
-          <ToolPanel
-            title="Text"
-            actions={
-              <>
-                <StatusBadge>{words.toLocaleString()} words</StatusBadge>
-                <CopyButton text={text} />
-                <DownloadButton content={text} filename={suffixName(pdf.file, "text", "txt")} />
-              </>
-            }
-          >
-            <CodeArea value={text} onChange={(e) => setText(e.target.value)} minHeight={420} className="font-sans text-sm" />
-          </ToolPanel>
-        )}
-        {pdf.file && !text && !pdf.busy && (
-          <p className="text-xs text-muted-foreground px-0.5">Scanned PDFs (images of text) have no text layer — you&apos;ll need OCR for those.</p>
-        )}
-      </PdfTool>
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      options={
+        <>
+          <Field label="Page separators" hint="Insert “--- Page N ---” between pages." inline>
+            <Switch checked={pageMarkers} onCheckedChange={setPageMarkers} />
+          </Field>
+          <Field label="Keep line breaks" hint="Off joins each page into flowing text." inline>
+            <Switch checked={keepLines} onCheckedChange={setKeepLines} />
+          </Field>
+        </>
+      }
+      action={{ label: text ? "Extract again" : "Extract text", busyLabel: "Extracting…", icon: <FileText />, onClick: extract }}
+    >
+      {text && (
+        <ToolPanel
+          title="Text"
+          actions={
+            <>
+              <StatusBadge>{words.toLocaleString()} words</StatusBadge>
+              <CopyButton text={text} />
+              <DownloadButton content={text} filename={suffixName(pdf.file, "text", "txt")} />
+            </>
+          }
+        >
+          <CodeArea value={text} onChange={(e) => setText(e.target.value)} minHeight={420} className="font-sans text-sm" />
+        </ToolPanel>
+      )}
+      {pdf.file && !text && !pdf.busy && (
+        <p className="text-xs text-muted-foreground px-0.5">Scanned PDFs (images of text) have no text layer — you&apos;ll need OCR for those.</p>
+      )}
+    </PdfTool>
   );
 }

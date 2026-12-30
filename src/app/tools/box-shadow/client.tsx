@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { CodeOutput, ColorField, Field, FieldGrid, OptionsLayout, PreviewStage, SliderField, ToolPanel, rgba, Chip } from "@/components/tool";
+import { Chip, CodeOutput, ColorField, Field, FieldGrid, OptionsLayout, PreviewStage, rgba, SliderField, ToolPanel } from "@/components/tool";
 
 interface Layer {
   x: number;
@@ -101,22 +100,20 @@ export default function BoxShadowStudio() {
   );
 
   return (
-    <ToolLayout toolId="box-shadow">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview">
-          <PreviewStage background={bgColor} className="min-h-[420px]">
-            <div className="w-56 h-56 flex items-center justify-center text-sm text-stone-400 transition-shadow" style={{ backgroundColor: boxColor, boxShadow: layers.map(toCss).join(", "), borderRadius: radius }}>
-              {layers.length} layer{layers.length === 1 ? "" : "s"}
-            </div>
-          </PreviewStage>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "css", label: "CSS", code: css },
-            { id: "tw", label: "Tailwind", code: tailwind },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview">
+        <PreviewStage background={bgColor} className="min-h-[420px]">
+          <div className="w-56 h-56 flex items-center justify-center text-sm text-stone-400 transition-shadow" style={{ backgroundColor: boxColor, boxShadow: layers.map(toCss).join(", "), borderRadius: radius }}>
+            {layers.length} layer{layers.length === 1 ? "" : "s"}
+          </div>
+        </PreviewStage>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "css", label: "CSS", code: css },
+          { id: "tw", label: "Tailwind", code: tailwind },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

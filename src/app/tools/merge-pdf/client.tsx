@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { FileText, GitMerge, RefreshCw, Trash2 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { FileDropzone, FileList, FileListItem, PrivacyNote, ToolAlert, ToolPanel, Toolbar, ToolbarSpacer, formatBytes } from "@/components/tool";
+import { FileDropzone, FileList, FileListItem, formatBytes, PrivacyNote, ToolAlert, Toolbar, ToolbarSpacer, ToolPanel } from "@/components/tool";
 import { makeId } from "@/lib/random";
 import { downloadBlob } from "@/lib/download";
 
@@ -72,65 +71,63 @@ export default function MergePDF() {
   const totalPages = files.reduce((sum, f) => sum + (f.pageCount || 0), 0);
 
   return (
-    <ToolLayout toolId="merge-pdf">
-      <div className="space-y-3">
-        {files.length === 0 ? (
-          <FileDropzone
-            onFiles={addFiles}
-            accept="application/pdf"
-            multiple
-            icon={<FileText className="w-5 h-5" />}
-            title="Drop PDF files here or click to browse"
-            hint="Add two or more PDFs, then arrange them in the order you want."
-          />
-        ) : (
-          <ToolPanel
-            title={`${files.length} file${files.length === 1 ? "" : "s"} · ${totalPages} pages`}
-            actions={
-              <Button variant="ghost" size="sm" onClick={() => setFiles([])} className="text-muted-foreground hover:text-destructive">
-                <Trash2 /> Clear all
+    <div className="space-y-3">
+      {files.length === 0 ? (
+        <FileDropzone
+          onFiles={addFiles}
+          accept="application/pdf"
+          multiple
+          icon={<FileText className="w-5 h-5" />}
+          title="Drop PDF files here or click to browse"
+          hint="Add two or more PDFs, then arrange them in the order you want."
+        />
+      ) : (
+        <ToolPanel
+          title={`${files.length} file${files.length === 1 ? "" : "s"} · ${totalPages} pages`}
+          actions={
+            <Button variant="ghost" size="sm" onClick={() => setFiles([])} className="text-muted-foreground hover:text-destructive">
+              <Trash2 /> Clear all
+            </Button>
+          }
+          footer={
+            <Toolbar className="w-full">
+              <PrivacyNote />
+              <ToolbarSpacer />
+              <Button size="lg" onClick={merge} disabled={loading || files.length < 2}>
+                {loading ? <RefreshCw className="animate-spin" /> : <GitMerge />}
+                {loading ? "Merging…" : `Merge ${files.length} PDFs`}
               </Button>
-            }
-            footer={
-              <Toolbar className="w-full">
-                <PrivacyNote />
-                <ToolbarSpacer />
-                <Button size="lg" onClick={merge} disabled={loading || files.length < 2}>
-                  {loading ? <RefreshCw className="animate-spin" /> : <GitMerge />}
-                  {loading ? "Merging…" : `Merge ${files.length} PDFs`}
-                </Button>
-              </Toolbar>
-            }
-          >
-            <FileList className="border-0 rounded-none">
-              {files.map((entry, index) => (
-                <FileListItem
-                  key={entry.id}
-                  index={index}
-                  name={entry.name}
-                  meta={`${entry.pageCount ? `${entry.pageCount} pages · ` : ""}${formatBytes(entry.file.size)}`}
-                  icon={<FileText className="w-4 h-4" />}
-                  onMoveUp={() => moveFile(index, -1)}
-                  onMoveDown={() => moveFile(index, 1)}
-                  canMoveUp={index > 0}
-                  canMoveDown={index < files.length - 1}
-                  onRemove={() => removeFile(entry.id)}
-                />
-              ))}
-            </FileList>
-            <div className="p-2 border-t border-border">
-              <FileDropzone onFiles={addFiles} accept="application/pdf" multiple size="sm" title="Add more PDFs" />
-            </div>
-          </ToolPanel>
-        )}
+            </Toolbar>
+          }
+        >
+          <FileList className="border-0 rounded-none">
+            {files.map((entry, index) => (
+              <FileListItem
+                key={entry.id}
+                index={index}
+                name={entry.name}
+                meta={`${entry.pageCount ? `${entry.pageCount} pages · ` : ""}${formatBytes(entry.file.size)}`}
+                icon={<FileText className="w-4 h-4" />}
+                onMoveUp={() => moveFile(index, -1)}
+                onMoveDown={() => moveFile(index, 1)}
+                canMoveUp={index > 0}
+                canMoveDown={index < files.length - 1}
+                onRemove={() => removeFile(entry.id)}
+              />
+            ))}
+          </FileList>
+          <div className="p-2 border-t border-border">
+            <FileDropzone onFiles={addFiles} accept="application/pdf" multiple size="sm" title="Add more PDFs" />
+          </div>
+        </ToolPanel>
+      )}
 
-        {files.length === 1 && <ToolAlert tone="info">Add at least one more PDF to merge.</ToolAlert>}
-        {error && (
-          <ToolAlert tone="error" title="Merge failed">
-            {error}
-          </ToolAlert>
-        )}
-      </div>
-    </ToolLayout>
+      {files.length === 1 && <ToolAlert tone="info">Add at least one more PDF to merge.</ToolAlert>}
+      {error && (
+        <ToolAlert tone="error" title="Merge failed">
+          {error}
+        </ToolAlert>
+      )}
+    </div>
   );
 }

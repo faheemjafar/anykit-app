@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Flag, Pause, Play, RotateCcw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DownloadButton, Segmented, ToolPanel, Chip } from "@/components/tool";
+import { Chip, DownloadButton, Segmented, ToolPanel } from "@/components/tool";
 import { createLocalStore, useLocalStore } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
 
@@ -108,58 +107,56 @@ export default function Stopwatch() {
   const csv = ["lap,split_ms,total_ms", ...w.laps.map((l, i) => `${i + 1},${splits[i]},${l}`)].join("\n");
 
   return (
-    <ToolLayout toolId="stopwatch">
-      <div className="space-y-3 max-w-2xl mx-auto">
-        <Segmented value={mode} onChange={setMode} options={[{ value: "watch", label: "Stopwatch" }, { value: "timer", label: "Timer" }]} />
-        {mode === "watch" ? (
-          <>
-            <ToolPanel bodyClassName="py-10 flex flex-col items-center gap-6">
-              <p className="font-mono text-6xl sm:text-7xl font-semibold tabular-nums tracking-tight">{fmt(elapsed)}</p>
-              <div className="flex gap-2">
-                <Button variant="outline" size="lg" onClick={resetWatch} disabled={!elapsed}><RotateCcw /> Reset</Button>
-                <Button size="lg" onClick={toggleWatch} className="w-32">{w.startedAt !== null ? <><Pause /> Pause</> : <><Play /> {elapsed ? "Resume" : "Start"}</>}</Button>
-                <Button variant="outline" size="lg" onClick={lap} disabled={w.startedAt === null}><Flag /> Lap</Button>
-              </div>
-              <p className="text-[11px] text-muted-foreground">Space start/pause · L lap · R reset</p>
-            </ToolPanel>
-            {w.laps.length > 0 && (
-              <ToolPanel title={`Laps · ${w.laps.length}`} actions={<DownloadButton content={csv} filename="laps.csv" mime="text/csv" iconOnly />}>
-                <table className="w-full text-[13px] font-mono tabular-nums">
-                  <thead className="text-[11px] text-muted-foreground font-sans"><tr><th className="text-left font-medium px-3.5 py-1.5">Lap</th><th className="text-right font-medium px-3.5">Split</th><th className="text-right font-medium px-3.5">Total</th></tr></thead>
-                  <tbody className="divide-y divide-border">
-                    {w.laps.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
-                      <tr key={i} className={cn(splits[i] === best && "text-success", splits[i] === worst && "text-destructive")}>
-                        <td className="px-3.5 py-1.5">{i + 1}</td><td className="text-right px-3.5">{fmt(splits[i])}</td><td className="text-right px-3.5">{fmt(l)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </ToolPanel>
-            )}
-          </>
-        ) : (
-          <ToolPanel bodyClassName="py-8 flex flex-col items-center gap-5">
-            <div className="relative">
-              <svg viewBox="0 0 120 120" className="w-64 h-64 -rotate-90">
-                <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" className="stroke-muted" />
-                <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" strokeLinecap="round" className={cn("transition-[stroke-dashoffset]", left === 0 && t.duration ? "stroke-destructive" : "stroke-primary")} strokeDasharray={339.3} strokeDashoffset={339.3 * (1 - left / (t.duration || 1))} />
-              </svg>
-              <p className="absolute inset-0 flex items-center justify-center font-mono text-5xl font-semibold tabular-nums">{fmt(left, false)}</p>
-            </div>
-            {t.endsAt === null && (
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {[1, 3, 5, 10, 15, 25, 30, 60].map((m) => <Chip key={m} onClick={() => setDuration(m * 60000)} active={t.duration === m * 60000}>{m} min</Chip>)}
-                <Input type="number" min={1} placeholder="min" aria-label="Custom minutes" className="w-20 h-7 text-xs" onChange={(e) => { const v = Number(e.target.value); if (v > 0) setDuration(v * 60000); }} />
-              </div>
-            )}
+    <div className="space-y-3 max-w-2xl mx-auto">
+      <Segmented value={mode} onChange={setMode} options={[{ value: "watch", label: "Stopwatch" }, { value: "timer", label: "Timer" }]} />
+      {mode === "watch" ? (
+        <>
+          <ToolPanel bodyClassName="py-10 flex flex-col items-center gap-6">
+            <p className="font-mono text-6xl sm:text-7xl font-semibold tabular-nums tracking-tight">{fmt(elapsed)}</p>
             <div className="flex gap-2">
-              <Button variant="outline" size="lg" onClick={() => setDuration(t.duration)}><RotateCcw /> Reset</Button>
-              <Button size="lg" onClick={() => { toggleTimer(); if (typeof Notification !== "undefined" && Notification.permission === "default") Notification.requestPermission(); }} disabled={!t.duration} className="w-32">{t.endsAt !== null ? <><Pause /> Pause</> : <><Play /> Start</>}</Button>
+              <Button variant="outline" size="lg" onClick={resetWatch} disabled={!elapsed}><RotateCcw /> Reset</Button>
+              <Button size="lg" onClick={toggleWatch} className="w-32">{w.startedAt !== null ? <><Pause /> Pause</> : <><Play /> {elapsed ? "Resume" : "Start"}</>}</Button>
+              <Button variant="outline" size="lg" onClick={lap} disabled={w.startedAt === null}><Flag /> Lap</Button>
             </div>
-            <p className="text-[11px] text-muted-foreground">Keeps running in background tabs; beeps and notifies when done.</p>
+            <p className="text-[11px] text-muted-foreground">Space start/pause · L lap · R reset</p>
           </ToolPanel>
-        )}
-      </div>
-    </ToolLayout>
+          {w.laps.length > 0 && (
+            <ToolPanel title={`Laps · ${w.laps.length}`} actions={<DownloadButton content={csv} filename="laps.csv" mime="text/csv" iconOnly />}>
+              <table className="w-full text-[13px] font-mono tabular-nums">
+                <thead className="text-[11px] text-muted-foreground font-sans"><tr><th className="text-left font-medium px-3.5 py-1.5">Lap</th><th className="text-right font-medium px-3.5">Split</th><th className="text-right font-medium px-3.5">Total</th></tr></thead>
+                <tbody className="divide-y divide-border">
+                  {w.laps.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
+                    <tr key={i} className={cn(splits[i] === best && "text-success", splits[i] === worst && "text-destructive")}>
+                      <td className="px-3.5 py-1.5">{i + 1}</td><td className="text-right px-3.5">{fmt(splits[i])}</td><td className="text-right px-3.5">{fmt(l)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ToolPanel>
+          )}
+        </>
+      ) : (
+        <ToolPanel bodyClassName="py-8 flex flex-col items-center gap-5">
+          <div className="relative">
+            <svg viewBox="0 0 120 120" className="w-64 h-64 -rotate-90">
+              <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" className="stroke-muted" />
+              <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" strokeLinecap="round" className={cn("transition-[stroke-dashoffset]", left === 0 && t.duration ? "stroke-destructive" : "stroke-primary")} strokeDasharray={339.3} strokeDashoffset={339.3 * (1 - left / (t.duration || 1))} />
+            </svg>
+            <p className="absolute inset-0 flex items-center justify-center font-mono text-5xl font-semibold tabular-nums">{fmt(left, false)}</p>
+          </div>
+          {t.endsAt === null && (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {[1, 3, 5, 10, 15, 25, 30, 60].map((m) => <Chip key={m} onClick={() => setDuration(m * 60000)} active={t.duration === m * 60000}>{m} min</Chip>)}
+              <Input type="number" min={1} placeholder="min" aria-label="Custom minutes" className="w-20 h-7 text-xs" onChange={(e) => { const v = Number(e.target.value); if (v > 0) setDuration(v * 60000); }} />
+            </div>
+          )}
+          <div className="flex gap-2">
+            <Button variant="outline" size="lg" onClick={() => setDuration(t.duration)}><RotateCcw /> Reset</Button>
+            <Button size="lg" onClick={() => { toggleTimer(); if (typeof Notification !== "undefined" && Notification.permission === "default") Notification.requestPermission(); }} disabled={!t.duration} className="w-32">{t.endsAt !== null ? <><Pause /> Pause</> : <><Play /> Start</>}</Button>
+          </div>
+          <p className="text-[11px] text-muted-foreground">Keeps running in background tabs; beeps and notifies when done.</p>
+        </ToolPanel>
+      )}
+    </div>
   );
 }

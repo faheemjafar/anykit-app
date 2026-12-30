@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 
 type Dialect = "mysql" | "postgres" | "sqlite" | "mssql";
 
@@ -113,23 +112,21 @@ export default function JSONToSQL() {
   );
 
   return (
-    <ToolLayout toolId="json-sql">
-      <OptionsLayout options={options}>
-        <ToolPanel title="JSON">
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={220} placeholder='[{"id": 1, "name": "…"}]' />
-        </ToolPanel>
-        {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
-        {result && "ddl" in result && (
-          <CodeOutput
-            title={`SQL · ${result.rows} rows × ${result.cols} columns`}
-            tabs={[
-              { id: "all", label: "Full script", code: create ? `${result.ddl}\n\n${result.inserts}` : result.inserts ?? "" },
-              { id: "ddl", label: "CREATE TABLE", code: result.ddl ?? "" },
-              { id: "ins", label: "INSERT", code: result.inserts ?? "" },
-            ]}
-          />
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="JSON">
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={220} placeholder='[{"id": 1, "name": "…"}]' />
+      </ToolPanel>
+      {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
+      {result && "ddl" in result && (
+        <CodeOutput
+          title={`SQL · ${result.rows} rows × ${result.cols} columns`}
+          tabs={[
+            { id: "all", label: "Full script", code: create ? `${result.ddl}\n\n${result.inserts}` : result.inserts ?? "" },
+            { id: "ddl", label: "CREATE TABLE", code: result.ddl ?? "" },
+            { id: "ins", label: "INSERT", code: result.inserts ?? "" },
+          ]}
+        />
+      )}
+    </OptionsLayout>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { CodeArea, CopyButton, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
 
 const hex = (n: number, pad = 4) => n.toString(16).toUpperCase().padStart(pad, "0");
@@ -45,58 +44,56 @@ export default function TextUnicodeConverter() {
   }, [input]);
 
   return (
-    <ToolLayout toolId="text-unicode">
-      <div className="space-y-3">
-        <ToolPanel
-          title={mode === "encode" ? "Text" : "Escaped input"}
-          actions={
-            <>
-              <StatusBadge>{Array.from(input).length} chars · {new TextEncoder().encode(input).length} bytes</StatusBadge>
-              <Segmented
-                size="sm"
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { value: "encode", label: "Text → escapes" },
-                  { value: "decode", label: "Escapes → text" },
-                ]}
-              />
-            </>
-          }
-        >
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={110} placeholder={mode === "encode" ? "Type or paste text…" : "Paste \\u00e9, &#233;, U+00E9…"} />
+    <div className="space-y-3">
+      <ToolPanel
+        title={mode === "encode" ? "Text" : "Escaped input"}
+        actions={
+          <>
+            <StatusBadge>{Array.from(input).length} chars · {new TextEncoder().encode(input).length} bytes</StatusBadge>
+            <Segmented
+              size="sm"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "encode", label: "Text → escapes" },
+                { value: "decode", label: "Escapes → text" },
+              ]}
+            />
+          </>
+        }
+      >
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={110} placeholder={mode === "encode" ? "Type or paste text…" : "Paste \\u00e9, &#233;, U+00E9…"} />
+      </ToolPanel>
+
+      {mode === "encode" ? (
+        <div className="grid gap-3 md:grid-cols-2">
+          {ENCODERS.map((e) => {
+            const v = e.enc(input);
+            return (
+              <ToolPanel key={e.id} title={e.label} actions={<CopyButton text={v} iconOnly />}>
+                <pre className="px-3.5 py-2.5 font-mono text-[12.5px] whitespace-pre-wrap break-all max-h-32 overflow-y-auto custom-scrollbar">{v || <span className="text-muted-foreground">—</span>}</pre>
+              </ToolPanel>
+            );
+          })}
+        </div>
+      ) : (
+        <ToolPanel title="Decoded text" actions={<CopyButton text={decoded} />}>
+          <pre className="px-3.5 py-3 text-base whitespace-pre-wrap break-all min-h-20">{decoded}</pre>
         </ToolPanel>
+      )}
 
-        {mode === "encode" ? (
-          <div className="grid gap-3 md:grid-cols-2">
-            {ENCODERS.map((e) => {
-              const v = e.enc(input);
-              return (
-                <ToolPanel key={e.id} title={e.label} actions={<CopyButton text={v} iconOnly />}>
-                  <pre className="px-3.5 py-2.5 font-mono text-[12.5px] whitespace-pre-wrap break-all max-h-32 overflow-y-auto custom-scrollbar">{v || <span className="text-muted-foreground">—</span>}</pre>
-                </ToolPanel>
-              );
-            })}
+      {mode === "encode" && chars.length > 0 && (
+        <ToolPanel title="Characters">
+          <div className="p-3 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-1.5">
+            {chars.map((c, i) => (
+              <div key={i} className="rounded-md border border-border p-1.5 text-center">
+                <div className="text-xl leading-7">{c === " " ? "␠" : c}</div>
+                <div className="font-mono text-[10px] text-muted-foreground">U+{hex(c.codePointAt(0)!)}</div>
+              </div>
+            ))}
           </div>
-        ) : (
-          <ToolPanel title="Decoded text" actions={<CopyButton text={decoded} />}>
-            <pre className="px-3.5 py-3 text-base whitespace-pre-wrap break-all min-h-20">{decoded}</pre>
-          </ToolPanel>
-        )}
-
-        {mode === "encode" && chars.length > 0 && (
-          <ToolPanel title="Characters">
-            <div className="p-3 grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-1.5">
-              {chars.map((c, i) => (
-                <div key={i} className="rounded-md border border-border p-1.5 text-center">
-                  <div className="text-xl leading-7">{c === " " ? "␠" : c}</div>
-                  <div className="font-mono text-[10px] text-muted-foreground">U+{hex(c.codePointAt(0)!)}</div>
-                </div>
-              ))}
-            </div>
-          </ToolPanel>
-        )}
-      </div>
-    </ToolLayout>
+        </ToolPanel>
+      )}
+    </div>
   );
 }

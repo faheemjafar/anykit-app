@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { ImagePlus, Tags, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { startLogCapture, stopLogCapture, useFFmpeg } from "@/hooks/use-ffmpeg";
-import { AUDIO_FORMATS, Field, FieldGrid, MediaTool, StatusBadge, extOf, stem, useMediaFile } from "@/components/tool";
+import { AUDIO_FORMATS, extOf, Field, FieldGrid, MediaTool, StatusBadge, stem, useMediaFile } from "@/components/tool";
 
 const FIELDS = [
   { key: "title", label: "Title" },
@@ -98,58 +97,55 @@ export default function AudioMetadataEditor() {
     });
 
   return (
-    <ToolLayout toolId="audio-metadata-editor">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            {reading ? <StatusBadge tone="info">Reading existing tags…</StatusBadge> : null}
-            <FieldGrid>
-              {FIELDS.map((f) => (
-                <Field key={f.key} label={f.label} htmlFor={`m-${f.key}`} className={f.key === "comment" ? "sm:col-span-2" : undefined}>
-                  <Input id={`m-${f.key}`} value={meta[f.key]} onChange={(e) => setMeta((m) => ({ ...m, [f.key]: e.target.value }))} disabled={reading} />
-                </Field>
-              ))}
-            </FieldGrid>
-            {supportsCover ? (
-              <Field label="Cover art" hint={cover ? undefined : hadCover ? "This file already has cover art — it's kept unless you replace it." : "JPEG or PNG, ideally square (e.g. 1000×1000)."}>
-                <div className="flex items-center gap-2">
-                  {cover && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={cover.url} alt="Cover" className="w-12 h-12 rounded-sm object-cover border border-border" />
-                  )}
-                  <label className="inline-flex items-center gap-1.5 h-(--control-h) px-2.5 rounded-md border border-border bg-card text-xs font-medium cursor-pointer hover:bg-muted">
-                    <ImagePlus className="w-3.5 h-3.5" /> {cover ? "Change" : hadCover ? "Replace" : "Add"}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        if (cover) URL.revokeObjectURL(cover.url);
-                        setCover({ file: f, url: URL.createObjectURL(f) });
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                  {cover && (
-                    <Button variant="ghost" size="icon-sm" onClick={() => { URL.revokeObjectURL(cover.url); setCover(null); }} aria-label="Remove new cover">
-                      <X />
-                    </Button>
-                  )}
-                </div>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          {reading ? <StatusBadge tone="info">Reading existing tags…</StatusBadge> : null}
+          <FieldGrid>
+            {FIELDS.map((f) => (
+              <Field key={f.key} label={f.label} htmlFor={`m-${f.key}`} className={f.key === "comment" ? "sm:col-span-2" : undefined}>
+                <Input id={`m-${f.key}`} value={meta[f.key]} onChange={(e) => setMeta((m) => ({ ...m, [f.key]: e.target.value }))} disabled={reading} />
               </Field>
-            ) : (
-              <p className="text-[11px] text-muted-foreground">Cover art is supported for MP3, M4A and FLAC.</p>
-            )}
-            <Field label="Remove all other tags" hint="Strip encoder info, lyrics, etc." inline>
-              <Switch checked={stripOthers} onCheckedChange={setStripOthers} />
+            ))}
+          </FieldGrid>
+          {supportsCover ? (
+            <Field label="Cover art" hint={cover ? undefined : hadCover ? "This file already has cover art — it's kept unless you replace it." : "JPEG or PNG, ideally square (e.g. 1000×1000)."}>
+              <div className="flex items-center gap-2">
+                {cover && (
+                  <img src={cover.url} alt="Cover" className="w-12 h-12 rounded-sm object-cover border border-border" />
+                )}
+                <label className="inline-flex items-center gap-1.5 h-(--control-h) px-2.5 rounded-md border border-border bg-card text-xs font-medium cursor-pointer hover:bg-muted">
+                  <ImagePlus className="w-3.5 h-3.5" /> {cover ? "Change" : hadCover ? "Replace" : "Add"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      if (cover) URL.revokeObjectURL(cover.url);
+                      setCover({ file: f, url: URL.createObjectURL(f) });
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {cover && (
+                  <Button variant="ghost" size="icon-sm" onClick={() => { URL.revokeObjectURL(cover.url); setCover(null); }} aria-label="Remove new cover">
+                    <X />
+                  </Button>
+                )}
+              </div>
             </Field>
-          </>
-        }
-        action={{ label: "Save tags", busyLabel: "Saving", icon: <Tags />, onClick: save, disabled: reading }}
-      />
-    </ToolLayout>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">Cover art is supported for MP3, M4A and FLAC.</p>
+          )}
+          <Field label="Remove all other tags" hint="Strip encoder info, lyrics, etc." inline>
+            <Switch checked={stripOthers} onCheckedChange={setStripOthers} />
+          </Field>
+        </>
+      }
+      action={{ label: "Save tags", busyLabel: "Saving", icon: <Tags />, onClick: save, disabled: reading }}
+    />
   );
 }

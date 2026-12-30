@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import CryptoJS from "crypto-js";
 import { Check, File as FileIcon, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { ClearButton, CodeArea, CopyButton, FileDropzone, PrivacyNote, Segmented, SplitLayout, StatusBadge, ToolPanel, formatBytes } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, FileDropzone, formatBytes, PrivacyNote, Segmented, SplitLayout, StatusBadge, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type WA = CryptoJS.lib.WordArray;
@@ -66,79 +65,77 @@ export default function HashGenerator() {
   };
 
   return (
-    <ToolLayout toolId="hash-generator">
-      <SplitLayout ratio="2fr 3fr">
-        <div className="space-y-3">
-          <ToolPanel
-            title={<Segmented size="sm" value={mode} onChange={setMode} options={[{ value: "text", label: "Text" }, { value: "file", label: "File" }]} />}
-            actions={
-              mode === "text" ? (
-                <>
-                  {input && <StatusBadge>{new Blob([input]).size.toLocaleString()} B</StatusBadge>}
-                  <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
-                </>
-              ) : file ? (
-                <ClearButton onClick={() => setFile(null)} iconOnly />
-              ) : null
-            }
-            footer={<PrivacyNote>{mode === "file" ? "Files are hashed in this tab — nothing is uploaded." : "Hashes update as you type (UTF-8)."}</PrivacyNote>}
-          >
-            {mode === "text" ? (
-              <CodeArea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type or paste text to hash…" minHeight={260} />
-            ) : file ? (
-              <div className="flex items-center gap-3 p-4">
-                <FileIcon className="w-8 h-8 text-muted-foreground" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
-                </div>
-              </div>
-            ) : (
-              <div className="p-3">
-                <FileDropzone onFiles={loadFile} title={reading ? "Reading…" : "Drop a file to checksum"} hint={`Any file up to ${formatBytes(MAX_FILE)} — e.g. verify a download.`} className="min-h-56" />
-                {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
-              </div>
-            )}
-          </ToolPanel>
-          <ToolPanel title="Verify" bodyClassName="p-3 space-y-1.5">
-            <Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="Paste an expected checksum to compare…" className="font-mono" spellCheck={false} />
-            {want && hashes && (
-              <p className={cn("flex items-center gap-1.5 text-xs font-medium", match ? "text-success" : "text-destructive")}>
-                {match ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
-                {match ? `Matches ${match.label}` : "No algorithm produced this checksum"}
-              </p>
-            )}
-          </ToolPanel>
-        </div>
-
+    <SplitLayout ratio="2fr 3fr">
+      <div className="space-y-3">
         <ToolPanel
-          title="Digests"
+          title={<Segmented size="sm" value={mode} onChange={setMode} options={[{ value: "text", label: "Text" }, { value: "file", label: "File" }]} />}
           actions={
-            <>
-              <Segmented size="sm" value={enc} onChange={setEnc} options={[{ value: "hex", label: "Hex" }, { value: "base64", label: "Base64" }]} />
-              {enc === "hex" && <Segmented size="sm" value={upper ? "U" : "l"} onChange={(v) => setUpper(v === "U")} options={[{ value: "l", label: "abc" }, { value: "U", label: "ABC" }]} />}
-              <CopyButton getText={() => (hashes ? hashes.map((h) => `${h.label}: ${h.value}`).join("\n") : "")} disabled={!hashes} label="Copy all" />
-            </>
+            mode === "text" ? (
+              <>
+                {input && <StatusBadge>{new Blob([input]).size.toLocaleString()} B</StatusBadge>}
+                <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
+              </>
+            ) : file ? (
+              <ClearButton onClick={() => setFile(null)} iconOnly />
+            ) : null
           }
+          footer={<PrivacyNote>{mode === "file" ? "Files are hashed in this tab — nothing is uploaded." : "Hashes update as you type (UTF-8)."}</PrivacyNote>}
         >
-          <ul className="divide-y divide-border">
-            {ALGOS.map((a) => {
-              const h = hashes?.find((x) => x.id === a.id);
-              return (
-                <li key={a.id} className={cn("group px-3.5 py-2.5 space-y-1", match?.id === a.id && "bg-success/10")}>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{a.label}</span>
-                    {a.legacy && <StatusBadge tone="warning">not collision-safe</StatusBadge>}
-                    <span className="flex-1" />
-                    <CopyButton text={h?.value} iconOnly className={cn(!h && "invisible")} />
-                  </div>
-                  <code className={cn("block font-mono text-[13px] break-all leading-relaxed", !h && "text-muted-foreground/50")}>{h?.value ?? "—"}</code>
-                </li>
-              );
-            })}
-          </ul>
+          {mode === "text" ? (
+            <CodeArea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type or paste text to hash…" minHeight={260} />
+          ) : file ? (
+            <div className="flex items-center gap-3 p-4">
+              <FileIcon className="w-8 h-8 text-muted-foreground" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate">{file.name}</p>
+                <p className="text-xs text-muted-foreground">{formatBytes(file.size)}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="p-3">
+              <FileDropzone onFiles={loadFile} title={reading ? "Reading…" : "Drop a file to checksum"} hint={`Any file up to ${formatBytes(MAX_FILE)} — e.g. verify a download.`} className="min-h-56" />
+              {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+            </div>
+          )}
         </ToolPanel>
-      </SplitLayout>
-    </ToolLayout>
+        <ToolPanel title="Verify" bodyClassName="p-3 space-y-1.5">
+          <Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="Paste an expected checksum to compare…" className="font-mono" spellCheck={false} />
+          {want && hashes && (
+            <p className={cn("flex items-center gap-1.5 text-xs font-medium", match ? "text-success" : "text-destructive")}>
+              {match ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
+              {match ? `Matches ${match.label}` : "No algorithm produced this checksum"}
+            </p>
+          )}
+        </ToolPanel>
+      </div>
+
+      <ToolPanel
+        title="Digests"
+        actions={
+          <>
+            <Segmented size="sm" value={enc} onChange={setEnc} options={[{ value: "hex", label: "Hex" }, { value: "base64", label: "Base64" }]} />
+            {enc === "hex" && <Segmented size="sm" value={upper ? "U" : "l"} onChange={(v) => setUpper(v === "U")} options={[{ value: "l", label: "abc" }, { value: "U", label: "ABC" }]} />}
+            <CopyButton getText={() => (hashes ? hashes.map((h) => `${h.label}: ${h.value}`).join("\n") : "")} disabled={!hashes} label="Copy all" />
+          </>
+        }
+      >
+        <ul className="divide-y divide-border">
+          {ALGOS.map((a) => {
+            const h = hashes?.find((x) => x.id === a.id);
+            return (
+              <li key={a.id} className={cn("group px-3.5 py-2.5 space-y-1", match?.id === a.id && "bg-success/10")}>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{a.label}</span>
+                  {a.legacy && <StatusBadge tone="warning">not collision-safe</StatusBadge>}
+                  <span className="flex-1" />
+                  <CopyButton text={h?.value} iconOnly className={cn(!h && "invisible")} />
+                </div>
+                <code className={cn("block font-mono text-[13px] break-all leading-relaxed", !h && "text-muted-foreground/50")}>{h?.value ?? "—"}</code>
+              </li>
+            );
+          })}
+        </ul>
+      </ToolPanel>
+    </SplitLayout>
   );
 }

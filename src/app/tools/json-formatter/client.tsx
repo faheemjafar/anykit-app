@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import JSON5 from "json5";
 import { Braces, FileCode, Minimize2, Wrench } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ClearButton, CodeArea, CopyButton, DownloadButton, JsonTree, Segmented, SplitLayout, StatusBadge, ToolAlert, ToolPanel, Toggle, Toolbar, ToolbarSpacer } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, DownloadButton, JsonTree, Segmented, SplitLayout, StatusBadge, Toggle, ToolAlert, Toolbar, ToolbarSpacer, ToolPanel } from "@/components/tool";
 
 const EXAMPLE = `{
   // JSON5 is accepted too: comments, trailing commas, single quotes
@@ -80,85 +79,83 @@ export default function JsonFormatter() {
   const status = !parsed ? null : !parsed.ok ? <StatusBadge tone="error">Invalid</StatusBadge> : parsed.lenient ? <StatusBadge tone="warning">JSON5 / needs repair</StatusBadge> : <StatusBadge tone="success">Valid JSON</StatusBadge>;
 
   return (
-    <ToolLayout toolId="json-formatter">
-      <div className="space-y-3">
-        <SplitLayout>
-          <ToolPanel
-            title="Input"
-            actions={
-              <>
-                {status}
-                <span className="text-[11px] text-muted-foreground tabular-nums">{new Blob([input]).size.toLocaleString()} B</span>
-              </>
-            }
-            footer={
-              <Toolbar className="w-full">
-                <Button size="lg" onClick={() => parsed?.ok && setInput(pretty)} disabled={!parsed?.ok}>
-                  {parsed?.ok && parsed.lenient ? <Wrench /> : <Braces />} {parsed?.ok && parsed.lenient ? "Repair & format" : "Format"}
-                </Button>
-                <Button variant="outline" onClick={() => parsed?.ok && setInput(JSON.stringify(value))} disabled={!parsed?.ok}>
-                  <Minimize2 /> Minify
-                </Button>
-                <ToolbarSpacer />
-                <Button variant="ghost" size="sm" onClick={() => setInput(EXAMPLE)}>
-                  <FileCode /> Example
-                </Button>
-                <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
-              </Toolbar>
-            }
-          >
-            <CodeArea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Paste JSON (or JSON5) here…" minHeight={440} />
-          </ToolPanel>
+    <div className="space-y-3">
+      <SplitLayout>
+        <ToolPanel
+          title="Input"
+          actions={
+            <>
+              {status}
+              <span className="text-[11px] text-muted-foreground tabular-nums">{new Blob([input]).size.toLocaleString()} B</span>
+            </>
+          }
+          footer={
+            <Toolbar className="w-full">
+              <Button size="lg" onClick={() => parsed?.ok && setInput(pretty)} disabled={!parsed?.ok}>
+                {parsed?.ok && parsed.lenient ? <Wrench /> : <Braces />} {parsed?.ok && parsed.lenient ? "Repair & format" : "Format"}
+              </Button>
+              <Button variant="outline" onClick={() => parsed?.ok && setInput(JSON.stringify(value))} disabled={!parsed?.ok}>
+                <Minimize2 /> Minify
+              </Button>
+              <ToolbarSpacer />
+              <Button variant="ghost" size="sm" onClick={() => setInput(EXAMPLE)}>
+                <FileCode /> Example
+              </Button>
+              <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
+            </Toolbar>
+          }
+        >
+          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Paste JSON (or JSON5) here…" minHeight={440} />
+        </ToolPanel>
 
-          <ToolPanel
-            title={<Segmented size="sm" value={view} onChange={setView} options={[{ value: "tree", label: "Tree" }, { value: "text", label: "Formatted" }]} />}
-            actions={
-              <>
-                {view === "text" && <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }, { value: "tab", label: "Tab" }]} />}
-                <Toggle label="Sort keys" checked={sort} onChange={setSort} />
-                <CopyButton text={pretty} iconOnly />
-                <DownloadButton content={pretty} filename="formatted.json" mime="application/json" iconOnly />
-              </>
-            }
-            footer={
-              info ? (
-                <span className="text-[11px] text-muted-foreground tabular-nums">
-                  {info.keys.toLocaleString()} keys · depth {info.depth} · {new Blob([JSON.stringify(value)]).size.toLocaleString()} B minified
-                  {path && (
-                    <>
-                      {" · "}
-                      <code className="font-mono text-foreground">{path}</code> <CopyButton text={path} iconOnly className="inline-flex" />
-                    </>
-                  )}
-                </span>
-              ) : undefined
-            }
-          >
-            {parsed?.ok ? (
-              view === "tree" ? (
-                <div className="max-h-[520px] overflow-auto custom-scrollbar">
-                  <JsonTree data={value} onPath={setPath} />
-                </div>
-              ) : (
-                <CodeArea value={pretty} readOnly minHeight={440} />
-              )
+        <ToolPanel
+          title={<Segmented size="sm" value={view} onChange={setView} options={[{ value: "tree", label: "Tree" }, { value: "text", label: "Formatted" }]} />}
+          actions={
+            <>
+              {view === "text" && <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }, { value: "tab", label: "Tab" }]} />}
+              <Toggle label="Sort keys" checked={sort} onChange={setSort} />
+              <CopyButton text={pretty} iconOnly />
+              <DownloadButton content={pretty} filename="formatted.json" mime="application/json" iconOnly />
+            </>
+          }
+          footer={
+            info ? (
+              <span className="text-[11px] text-muted-foreground tabular-nums">
+                {info.keys.toLocaleString()} keys · depth {info.depth} · {new Blob([JSON.stringify(value)]).size.toLocaleString()} B minified
+                {path && (
+                  <>
+                    {" · "}
+                    <code className="font-mono text-foreground">{path}</code> <CopyButton text={path} iconOnly className="inline-flex" />
+                  </>
+                )}
+              </span>
+            ) : undefined
+          }
+        >
+          {parsed?.ok ? (
+            view === "tree" ? (
+              <div className="max-h-[520px] overflow-auto custom-scrollbar">
+                <JsonTree data={value} onPath={setPath} />
+              </div>
             ) : (
-              <p className="px-4 py-10 text-center text-xs text-muted-foreground">{parsed ? "Fix the error to see the result." : "Formatted output and a collapsible tree appear here."}</p>
-            )}
-          </ToolPanel>
-        </SplitLayout>
+              <CodeArea value={pretty} readOnly minHeight={440} />
+            )
+          ) : (
+            <p className="px-4 py-10 text-center text-xs text-muted-foreground">{parsed ? "Fix the error to see the result." : "Formatted output and a collapsible tree appear here."}</p>
+          )}
+        </ToolPanel>
+      </SplitLayout>
 
-        {parsed && !parsed.ok && (
-          <ToolAlert tone="error" title={parsed.at ? `Syntax error at line ${parsed.at.line}, column ${parsed.at.col}` : "Syntax error"}>
-            <code className="font-mono text-xs">{parsed.error}</code>
-          </ToolAlert>
-        )}
-        {parsed?.ok && parsed.lenient && (
-          <ToolAlert tone="warning" title="Not strict JSON">
-            Parsed as JSON5 (comments, trailing commas, unquoted keys or single quotes). Click <strong>Repair &amp; format</strong> to convert it to valid JSON. <span className="text-muted-foreground">Strict error: {parsed.strictError}</span>
-          </ToolAlert>
-        )}
-      </div>
-    </ToolLayout>
+      {parsed && !parsed.ok && (
+        <ToolAlert tone="error" title={parsed.at ? `Syntax error at line ${parsed.at.line}, column ${parsed.at.col}` : "Syntax error"}>
+          <code className="font-mono text-xs">{parsed.error}</code>
+        </ToolAlert>
+      )}
+      {parsed?.ok && parsed.lenient && (
+        <ToolAlert tone="warning" title="Not strict JSON">
+          Parsed as JSON5 (comments, trailing commas, unquoted keys or single quotes). Click <strong>Repair &amp; format</strong> to convert it to valid JSON. <span className="text-muted-foreground">Strict error: {parsed.strictError}</span>
+        </ToolAlert>
+      )}
+    </div>
   );
 }

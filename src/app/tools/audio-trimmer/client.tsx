@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Scissors } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, MediaTool, SliderField, TimeRange, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, MediaTool, SliderField, TimeRange, useMediaFile, type AudioFormat } from "@/components/tool";
 
 export default function AudioTrimmer() {
   const [start, setStart] = useState(0);
@@ -33,30 +32,28 @@ export default function AudioTrimmer() {
   };
 
   return (
-    <ToolLayout toolId="audio-trimmer">
-      <MediaTool
-        media={media}
-        audioRef={audioRef}
-        range={{ start, end }}
-        options={
-          <>
-            <TimeRange
-              duration={media.info?.duration ?? NaN}
-              start={start}
-              end={end}
-              onChange={(s, e) => {
-                setStart(s);
-                setEnd(e);
-              }}
-              getCurrentTime={() => audioRef.current?.currentTime}
-            />
-            <SliderField label="Fade in" value={fadeIn} onChange={setFadeIn} min={0} max={Math.min(10, len / 2)} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
-            <SliderField label="Fade out" value={fadeOut} onChange={setFadeOut} min={0} max={Math.min(10, len / 2)} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
-            <AudioFormatField value={format} onChange={setFormat} />
-          </>
-        }
-        action={{ label: "Trim audio", busyLabel: "Trimming", icon: <Scissors />, onClick: trim, disabled: len < 0.1 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      audioRef={audioRef}
+      range={{ start, end }}
+      options={
+        <>
+          <TimeRange
+            duration={media.info?.duration ?? NaN}
+            start={start}
+            end={end}
+            onChange={(s, e) => {
+              setStart(s);
+              setEnd(e);
+            }}
+            getCurrentTime={() => audioRef.current?.currentTime}
+          />
+          <SliderField label="Fade in" value={fadeIn} onChange={setFadeIn} min={0} max={Math.min(10, len / 2)} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
+          <SliderField label="Fade out" value={fadeOut} onChange={setFadeOut} min={0} max={Math.min(10, len / 2)} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
+          <AudioFormatField value={format} onChange={setFormat} />
+        </>
+      }
+      action={{ label: "Trim audio", busyLabel: "Trimming", icon: <Scissors />, onClick: trim, disabled: len < 0.1 }}
+    />
   );
 }

@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import yaml from "js-yaml";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
@@ -32,29 +31,27 @@ export default function JSONYAMLConverter() {
   }, [input, dir, indent, sortKeys, multiDoc]);
 
   return (
-    <ToolLayout toolId="json-yaml">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={dir === "json-yaml" ? SAMPLE_JSON : SAMPLE_YAML}
-        inputLabel={dir === "json-yaml" ? "JSON" : "YAML"}
-        outputLabel={dir === "json-yaml" ? "YAML" : "JSON"}
-        filename={dir === "json-yaml" ? "converted.yaml" : "converted.json"}
-        options={
-          <>
-            <Segmented value={dir} onChange={(d) => { setDir(d); setInput(output); }} options={[{ value: "json-yaml", label: "JSON → YAML" }, { value: "yaml-json", label: "YAML → JSON" }]} />
-            <Button variant="ghost" size="icon" onClick={() => { setDir(dir === "json-yaml" ? "yaml-json" : "json-yaml"); setInput(output); }} aria-label="Swap" title="Swap">
-              <ArrowLeftRight />
-            </Button>
-            <Field label="Indent">
-              <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
-            </Field>
-            {dir === "json-yaml" ? <Toggle label="Sort keys" checked={sortKeys} onChange={setSortKeys} /> : <Toggle label="Multiple documents (---)" checked={multiDoc} onChange={setMultiDoc} />}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={dir === "json-yaml" ? SAMPLE_JSON : SAMPLE_YAML}
+      inputLabel={dir === "json-yaml" ? "JSON" : "YAML"}
+      outputLabel={dir === "json-yaml" ? "YAML" : "JSON"}
+      filename={dir === "json-yaml" ? "converted.yaml" : "converted.json"}
+      options={
+        <>
+          <Segmented value={dir} onChange={(d) => { setDir(d); setInput(output); }} options={[{ value: "json-yaml", label: "JSON → YAML" }, { value: "yaml-json", label: "YAML → JSON" }]} />
+          <Button variant="ghost" size="icon" onClick={() => { setDir(dir === "json-yaml" ? "yaml-json" : "json-yaml"); setInput(output); }} aria-label="Swap" title="Swap">
+            <ArrowLeftRight />
+          </Button>
+          <Field label="Indent">
+            <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
+          </Field>
+          {dir === "json-yaml" ? <Toggle label="Sort keys" checked={sortKeys} onChange={setSortKeys} /> : <Toggle label="Multiple documents (---)" checked={multiDoc} onChange={setMultiDoc} />}
+        </>
+      }
+    />
   );
 }

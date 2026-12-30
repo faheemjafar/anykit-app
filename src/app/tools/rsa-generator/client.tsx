@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { KeyRound, RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CopyButton, DownloadButton, Field, OptionsLayout, PrivacyNote, Segmented, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
@@ -107,27 +106,25 @@ export default function RSAKeyGenerator() {
   );
 
   return (
-    <ToolLayout toolId="rsa-generator">
-      <OptionsLayout options={options}>
-        {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        {keys ? (
-          <>
-            <p className="text-[11px] text-muted-foreground font-mono break-all">SPKI SHA-256 {keys.fp} · generated in {Math.round(keys.ms)} ms</p>
-            <div className="grid gap-3 lg:grid-cols-2">
-              {block("Public key (PEM, SPKI)", keys.publicPem, "public.pem")}
-              {block("Private key (PEM, PKCS#8)", keys.privatePem, "private.pem", true)}
-            </div>
-            {block("OpenSSH public key (authorized_keys)", keys.ssh, "id_rsa.pub")}
-            <div className="grid gap-3 lg:grid-cols-2">
-              {block("Public JWK", keys.jwkPublic, "public.jwk.json")}
-              {block("Private JWK", keys.jwkPrivate, "private.jwk.json", true)}
-            </div>
-            <p className="text-[11px] text-muted-foreground">For SSH logins prefer Ed25519 (<code className="font-mono">ssh-keygen -t ed25519</code>) and generate keys on the machine that will use them.</p>
-          </>
-        ) : (
-          <ToolPanel bodyClassName="px-4 py-12 text-center text-sm text-muted-foreground">Choose a size and generate a key pair. Output includes PEM, OpenSSH and JWK formats.</ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      {keys ? (
+        <>
+          <p className="text-[11px] text-muted-foreground font-mono break-all">SPKI SHA-256 {keys.fp} · generated in {Math.round(keys.ms)} ms</p>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {block("Public key (PEM, SPKI)", keys.publicPem, "public.pem")}
+            {block("Private key (PEM, PKCS#8)", keys.privatePem, "private.pem", true)}
+          </div>
+          {block("OpenSSH public key (authorized_keys)", keys.ssh, "id_rsa.pub")}
+          <div className="grid gap-3 lg:grid-cols-2">
+            {block("Public JWK", keys.jwkPublic, "public.jwk.json")}
+            {block("Private JWK", keys.jwkPrivate, "private.jwk.json", true)}
+          </div>
+          <p className="text-[11px] text-muted-foreground">For SSH logins prefer Ed25519 (<code className="font-mono">ssh-keygen -t ed25519</code>) and generate keys on the machine that will use them.</p>
+        </>
+      ) : (
+        <ToolPanel bodyClassName="px-4 py-12 text-center text-sm text-muted-foreground">Choose a size and generate a key pair. Output includes PEM, OpenSSH and JWK formats.</ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

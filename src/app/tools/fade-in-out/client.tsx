@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { TrendingUp } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, Field, MediaTool, Segmented, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, Field, MediaTool, Segmented, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const CURVES = [
   { value: "tri", label: "Linear" },
@@ -35,23 +34,21 @@ export default function FadeInOut() {
   };
 
   return (
-    <ToolLayout toolId="fade-in-out">
-      <MediaTool
-        media={media}
-        range={known ? { start: fadeIn, end: dur - fadeOut } : undefined}
-        options={
-          <>
-            <SliderField label="Fade in" value={fadeIn} onChange={setFadeIn} min={0} max={max} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
-            <SliderField label="Fade out" value={fadeOut} onChange={setFadeOut} min={0} max={max} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
-            <Field label="Curve">
-              <Segmented size="sm" value={curve} onChange={setCurve} options={CURVES.map((c) => ({ value: c.value, label: c.label }))} />
-            </Field>
-            <AudioFormatField value={format} onChange={setFormat} />
-            <p className="text-[11px] text-muted-foreground">The highlighted part of the waveform plays at full volume.</p>
-          </>
-        }
-        action={{ label: "Apply fades", busyLabel: "Processing", icon: <TrendingUp />, onClick: apply, disabled: !fadeIn && !fadeOut }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      range={known ? { start: fadeIn, end: dur - fadeOut } : undefined}
+      options={
+        <>
+          <SliderField label="Fade in" value={fadeIn} onChange={setFadeIn} min={0} max={max} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
+          <SliderField label="Fade out" value={fadeOut} onChange={setFadeOut} min={0} max={max} step={0.1} format={(v) => (v ? `${v.toFixed(1)}s` : "off")} />
+          <Field label="Curve">
+            <Segmented size="sm" value={curve} onChange={setCurve} options={CURVES.map((c) => ({ value: c.value, label: c.label }))} />
+          </Field>
+          <AudioFormatField value={format} onChange={setFormat} />
+          <p className="text-[11px] text-muted-foreground">The highlighted part of the waveform plays at full volume.</p>
+        </>
+      }
+      action={{ label: "Apply fades", busyLabel: "Processing", icon: <TrendingUp />, onClick: apply, disabled: !fadeIn && !fadeOut }}
+    />
   );
 }

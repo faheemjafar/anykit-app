@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ClearButton, CodeArea, CopyButton, DownloadButton, Segmented, SplitLayout, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, DownloadButton, Segmented, SplitLayout, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 import { diffLines, unified, type DiffRow, type Op } from "@/lib/diff";
 import { cn } from "@/lib/utils";
 
@@ -63,70 +62,68 @@ export default function TextDiff() {
   );
 
   return (
-    <ToolLayout toolId="text-diff">
-      <div className="space-y-3">
-        <SplitLayout>
-          {editor("Original", a, setA)}
-          {editor("Changed", b, setB)}
-        </SplitLayout>
+    <div className="space-y-3">
+      <SplitLayout>
+        {editor("Original", a, setA)}
+        {editor("Changed", b, setB)}
+      </SplitLayout>
 
-        <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Segmented size="sm" value={view} onChange={setView} options={[{ value: "split", label: "Side by side" }, { value: "inline", label: "Inline" }, { value: "unified", label: "Unified patch" }]} />
-          <Toggle label="Ignore case" checked={ignoreCase} onChange={setIgnoreCase} />
-          <Toggle label="Ignore whitespace" checked={ignoreWs} onChange={setIgnoreWs} />
-          <Toggle label="Only changes" checked={onlyChanges} onChange={setOnlyChanges} />
-          <span className="flex-1" />
-          <Button variant="ghost" size="sm" onClick={() => { setA(b); setB(a); }} disabled={!a && !b}>
-            <ArrowLeftRight /> Swap
+      <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Segmented size="sm" value={view} onChange={setView} options={[{ value: "split", label: "Side by side" }, { value: "inline", label: "Inline" }, { value: "unified", label: "Unified patch" }]} />
+        <Toggle label="Ignore case" checked={ignoreCase} onChange={setIgnoreCase} />
+        <Toggle label="Ignore whitespace" checked={ignoreWs} onChange={setIgnoreWs} />
+        <Toggle label="Only changes" checked={onlyChanges} onChange={setOnlyChanges} />
+        <span className="flex-1" />
+        <Button variant="ghost" size="sm" onClick={() => { setA(b); setB(a); }} disabled={!a && !b}>
+          <ArrowLeftRight /> Swap
+        </Button>
+        {!a && !b && (
+          <Button variant="outline" size="sm" onClick={() => { setA(SAMPLE_A); setB(SAMPLE_B); }}>
+            Load example
           </Button>
-          {!a && !b && (
-            <Button variant="outline" size="sm" onClick={() => { setA(SAMPLE_A); setB(SAMPLE_B); }}>
-              Load example
-            </Button>
-          )}
-        </ToolPanel>
-
-        {rows.length > 0 && (
-          <ToolPanel
-            title={identical ? "No differences" : "Differences"}
-            actions={
-              identical ? (
-                <StatusBadge tone="success">Identical{ignoreCase || ignoreWs ? " (with ignore options)" : ""}</StatusBadge>
-              ) : (
-                <>
-                  <StatusBadge tone="success">+{stats.add + stats.chg}</StatusBadge>
-                  <StatusBadge tone="error">−{stats.rem + stats.chg}</StatusBadge>
-                  <CopyButton text={patch} iconOnly />
-                  <DownloadButton content={patch} filename="changes.diff" mime="text/x-diff" iconOnly />
-                </>
-              )
-            }
-          >
-            <div className="font-mono text-[12.5px] max-h-[640px] overflow-auto custom-scrollbar">
-              {view === "unified" ? (
-                <pre className="px-3.5 py-3">
-                  {patch.split("\n").map((l, i) => (
-                    <div key={i} className={cn(l.startsWith("+") && !l.startsWith("+++") && "bg-success/10 text-success", l.startsWith("-") && !l.startsWith("---") && "bg-destructive/10 text-destructive", l.startsWith("@@") && "text-primary")}>
-                      {l || " "}
-                    </div>
-                  ))}
-                </pre>
-              ) : view === "split" ? (
-                <div className="grid grid-cols-2 divide-x divide-border">
-                  <div>{shown.map((r, i) => <Cell key={i} row={r} side="left" />)}</div>
-                  <div>{shown.map((r, i) => <Cell key={i} row={r} side="right" />)}</div>
-                </div>
-              ) : (
-                <div>
-                  {shown.flatMap((r, i) =>
-                    r.type === "equal" ? [<Cell key={i} row={r} side="left" />] : [r.left !== undefined && <Cell key={`${i}l`} row={{ ...r, right: undefined }} side="left" />, r.right !== undefined && <Cell key={`${i}r`} row={{ ...r, left: undefined }} side="right" />]
-                  )}
-                </div>
-              )}
-            </div>
-          </ToolPanel>
         )}
-      </div>
-    </ToolLayout>
+      </ToolPanel>
+
+      {rows.length > 0 && (
+        <ToolPanel
+          title={identical ? "No differences" : "Differences"}
+          actions={
+            identical ? (
+              <StatusBadge tone="success">Identical{ignoreCase || ignoreWs ? " (with ignore options)" : ""}</StatusBadge>
+            ) : (
+              <>
+                <StatusBadge tone="success">+{stats.add + stats.chg}</StatusBadge>
+                <StatusBadge tone="error">−{stats.rem + stats.chg}</StatusBadge>
+                <CopyButton text={patch} iconOnly />
+                <DownloadButton content={patch} filename="changes.diff" mime="text/x-diff" iconOnly />
+              </>
+            )
+          }
+        >
+          <div className="font-mono text-[12.5px] max-h-[640px] overflow-auto custom-scrollbar">
+            {view === "unified" ? (
+              <pre className="px-3.5 py-3">
+                {patch.split("\n").map((l, i) => (
+                  <div key={i} className={cn(l.startsWith("+") && !l.startsWith("+++") && "bg-success/10 text-success", l.startsWith("-") && !l.startsWith("---") && "bg-destructive/10 text-destructive", l.startsWith("@@") && "text-primary")}>
+                    {l || " "}
+                  </div>
+                ))}
+              </pre>
+            ) : view === "split" ? (
+              <div className="grid grid-cols-2 divide-x divide-border">
+                <div>{shown.map((r, i) => <Cell key={i} row={r} side="left" />)}</div>
+                <div>{shown.map((r, i) => <Cell key={i} row={r} side="right" />)}</div>
+              </div>
+            ) : (
+              <div>
+                {shown.flatMap((r, i) =>
+                  r.type === "equal" ? [<Cell key={i} row={r} side="left" />] : [r.left !== undefined && <Cell key={`${i}l`} row={{ ...r, right: undefined }} side="left" />, r.right !== undefined && <Cell key={`${i}r`} row={{ ...r, left: undefined }} side="right" />]
+                )}
+              </div>
+            )}
+          </div>
+        </ToolPanel>
+      )}
+    </div>
   );
 }

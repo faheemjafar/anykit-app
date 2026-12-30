@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FileImage } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { Field, MediaTool, Segmented, SliderField, TimeRange, stem, useMediaFile } from "@/components/tool";
+import { Field, MediaTool, Segmented, SliderField, stem, TimeRange, useMediaFile } from "@/components/tool";
 
 export default function VideoToGif() {
   const [start, setStart] = useState(0);
@@ -37,35 +36,33 @@ export default function VideoToGif() {
   const approxMb = (Number(width) * (Number(width) * 0.5625) * fps * secs * 0.12) / 1e6;
 
   return (
-    <ToolLayout toolId="video-to-gif">
-      <MediaTool
-        media={media}
-        videoRef={videoRef}
-        options={
-          <>
-            <TimeRange duration={media.info?.duration ?? NaN} start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e); }} getCurrentTime={() => videoRef.current?.currentTime} />
-            <SliderField label="Frame rate" value={fps} onChange={setFps} min={5} max={30} format={(v) => `${v} fps`} />
-            <Field label="Width">
-              <Segmented size="sm" value={width} onChange={setWidth} options={["320", "480", "640", "800"].map((w) => ({ value: w as typeof width, label: `${w}px` }))} />
-            </Field>
-            <Field label="Loop forever" inline>
-              <Segmented
-                size="sm"
-                value={loop ? "on" : "off"}
-                onChange={(v) => setLoop(v === "on")}
-                options={[
-                  { value: "on", label: "Yes" },
-                  { value: "off", label: "Play once" },
-                ]}
-              />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">
-              Estimated ~{approxMb < 1 ? `${Math.round(approxMb * 1000)} KB` : `${approxMb.toFixed(1)} MB`}. GIFs get big fast — keep clips short and small.
-            </p>
-          </>
-        }
-        action={{ label: "Create GIF", busyLabel: "Rendering", icon: <FileImage />, onClick: convert, disabled: secs <= 0 || secs > 60 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      videoRef={videoRef}
+      options={
+        <>
+          <TimeRange duration={media.info?.duration ?? NaN} start={start} end={end} onChange={(s, e) => { setStart(s); setEnd(e); }} getCurrentTime={() => videoRef.current?.currentTime} />
+          <SliderField label="Frame rate" value={fps} onChange={setFps} min={5} max={30} format={(v) => `${v} fps`} />
+          <Field label="Width">
+            <Segmented size="sm" value={width} onChange={setWidth} options={["320", "480", "640", "800"].map((w) => ({ value: w as typeof width, label: `${w}px` }))} />
+          </Field>
+          <Field label="Loop forever" inline>
+            <Segmented
+              size="sm"
+              value={loop ? "on" : "off"}
+              onChange={(v) => setLoop(v === "on")}
+              options={[
+                { value: "on", label: "Yes" },
+                { value: "off", label: "Play once" },
+              ]}
+            />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">
+            Estimated ~{approxMb < 1 ? `${Math.round(approxMb * 1000)} KB` : `${approxMb.toFixed(1)} MB`}. GIFs get big fast — keep clips short and small.
+          </p>
+        </>
+      }
+      action={{ label: "Create GIF", busyLabel: "Rendering", icon: <FileImage />, onClick: convert, disabled: secs <= 0 || secs > 60 }}
+    />
   );
 }

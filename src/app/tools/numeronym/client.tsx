@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { TextTransform, Toggle } from "@/components/tool";
 
 const numeronym = (w: string) => {
@@ -30,22 +29,20 @@ export default function NumeronymGenerator() {
   );
 
   return (
-    <ToolLayout toolId="numeronym">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        minHeight={180}
-        sample={FAMOUS.join("\n")}
-        filename="numeronyms.txt"
-        options={
-          <>
-            <Toggle label="Treat each line as one word" checked={wholeLine} onChange={setWholeLine} hint="Andreessen Horowitz → a16z" />
-            <Toggle label="Lowercase" checked={lower} onChange={setLower} />
-            <p className="text-[11px] text-muted-foreground">First letter + number of letters in between + last letter: i18n, l10n, a11y, k8s.</p>
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      minHeight={180}
+      sample={FAMOUS.join("\n")}
+      filename="numeronyms.txt"
+      options={
+        <>
+          <Toggle label="Treat each line as one word" checked={wholeLine} onChange={setWholeLine} hint="Andreessen Horowitz → a16z" />
+          <Toggle label="Lowercase" checked={lower} onChange={setLower} />
+          <p className="text-[11px] text-muted-foreground">First letter + number of letters in between + last letter: i18n, l10n, a11y, k8s.</p>
+        </>
+      }
+    />
   );
 }

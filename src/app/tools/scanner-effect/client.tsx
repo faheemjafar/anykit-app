@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, ScanLine } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Field, FieldGrid, PdfProgress, PdfTool, Segmented, ToolPanel, canvasToBytes, downloadFile, rasterizePages, suffixName, usePdfFile } from "@/components/tool";
+import { canvasToBytes, downloadFile, Field, FieldGrid, PdfProgress, PdfTool, rasterizePages, Segmented, suffixName, ToolPanel, usePdfFile } from "@/components/tool";
 
 interface ScanSettings {
   grayscale: boolean;
@@ -236,64 +235,62 @@ export default function ScannerEffect() {
   );
 
   return (
-    <ToolLayout toolId="scanner-effect">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-            <div className="space-y-4">
-              <Field label="Presets">
-                <div className="flex flex-wrap gap-1.5">
-                  {Object.entries(PRESETS).map(([name, p]) => (
-                    <Button key={name} variant="outline" size="sm" onClick={() => setSettings({ ...DEFAULTS, ...p })}>
-                      {name}
-                    </Button>
-                  ))}
-                  <Button variant="ghost" size="sm" onClick={() => setSettings(DEFAULTS)}>
-                    <RotateCcw /> Reset
+    <PdfTool
+      pdf={pdf}
+      options={
+        <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+          <div className="space-y-4">
+            <Field label="Presets">
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(PRESETS).map(([name, p]) => (
+                  <Button key={name} variant="outline" size="sm" onClick={() => setSettings({ ...DEFAULTS, ...p })}>
+                    {name}
                   </Button>
-                </div>
+                ))}
+                <Button variant="ghost" size="sm" onClick={() => setSettings(DEFAULTS)}>
+                  <RotateCcw /> Reset
+                </Button>
+              </div>
+            </Field>
+            <FieldGrid>
+              {slider("Tilt", "rotate", -5, 5, 0.1, "°")}
+              {slider("Tilt variance per page", "rotateVariance", 0, 3, 0.1, "°")}
+              {slider("Brightness", "brightness", -60, 60, 1)}
+              {slider("Contrast", "contrast", -60, 100, 1)}
+              {slider("Blur", "blur", 0, 2, 0.1, "px")}
+              {slider("Noise", "noise", 0, 60, 1)}
+              {slider("Yellowing", "yellowish", 0, 60, 1)}
+            </FieldGrid>
+            <FieldGrid>
+              <Field label="Greyscale" inline>
+                <Switch checked={settings.grayscale} onCheckedChange={(v) => set("grayscale", v)} />
               </Field>
-              <FieldGrid>
-                {slider("Tilt", "rotate", -5, 5, 0.1, "°")}
-                {slider("Tilt variance per page", "rotateVariance", 0, 3, 0.1, "°")}
-                {slider("Brightness", "brightness", -60, 60, 1)}
-                {slider("Contrast", "contrast", -60, 100, 1)}
-                {slider("Blur", "blur", 0, 2, 0.1, "px")}
-                {slider("Noise", "noise", 0, 60, 1)}
-                {slider("Yellowing", "yellowish", 0, 60, 1)}
-              </FieldGrid>
-              <FieldGrid>
-                <Field label="Greyscale" inline>
-                  <Switch checked={settings.grayscale} onCheckedChange={(v) => set("grayscale", v)} />
-                </Field>
-                <Field label="Dark scanner edges" inline>
-                  <Switch checked={settings.border} onCheckedChange={(v) => set("border", v)} />
-                </Field>
-              </FieldGrid>
-              <Field label="Output resolution">
-                <Segmented
-                  size="sm"
-                  value={String(settings.resolution)}
-                  onChange={(v) => set("resolution", Number(v))}
-                  options={[
-                    { value: "100", label: "100 dpi" },
-                    { value: "150", label: "150 dpi" },
-                    { value: "200", label: "200 dpi" },
-                    { value: "300", label: "300 dpi" },
-                  ]}
-                />
+              <Field label="Dark scanner edges" inline>
+                <Switch checked={settings.border} onCheckedChange={(v) => set("border", v)} />
               </Field>
-            </div>
-            <ToolPanel title="Preview · page 1" bodyClassName="p-3 bg-dots flex items-center justify-center min-h-72">
-              <canvas ref={previewRef} className="max-w-full max-h-[420px] h-auto border border-border rounded-xs bg-white" />
-            </ToolPanel>
+            </FieldGrid>
+            <Field label="Output resolution">
+              <Segmented
+                size="sm"
+                value={String(settings.resolution)}
+                onChange={(v) => set("resolution", Number(v))}
+                options={[
+                  { value: "100", label: "100 dpi" },
+                  { value: "150", label: "150 dpi" },
+                  { value: "200", label: "200 dpi" },
+                  { value: "300", label: "300 dpi" },
+                ]}
+              />
+            </Field>
           </div>
-        }
-        action={{ label: "Apply to all pages", busyLabel: "Scanning…", icon: <ScanLine />, onClick: apply }}
-      >
-        {pdf.busy && <PdfProgress {...progress} />}
-      </PdfTool>
-    </ToolLayout>
+          <ToolPanel title="Preview · page 1" bodyClassName="p-3 bg-dots flex items-center justify-center min-h-72">
+            <canvas ref={previewRef} className="max-w-full max-h-[420px] h-auto border border-border rounded-xs bg-white" />
+          </ToolPanel>
+        </div>
+      }
+      action={{ label: "Apply to all pages", busyLabel: "Scanning…", icon: <ScanLine />, onClick: apply }}
+    >
+      {pdf.busy && <PdfProgress {...progress} />}
+    </PdfTool>
   );
 }

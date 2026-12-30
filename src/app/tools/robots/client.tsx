@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CodeOutput, Field, OptionsLayout, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, CodeOutput, Field, OptionsLayout, Toggle, ToolPanel } from "@/components/tool";
 
 interface Group { id: number; agents: string; allow: string; disallow: string; delay: string }
 
@@ -73,24 +72,22 @@ export default function RobotsGenerator() {
   );
 
   return (
-    <ToolLayout toolId="robots">
-      <OptionsLayout options={options}>
-        {groups.map((g) => (
-          <ToolPanel
-            key={g.id}
-            title="Rule group"
-            actions={groups.length > 1 && <Button variant="ghost" size="icon-sm" onClick={() => setGroups((gs) => gs.filter((x) => x.id !== g.id))} aria-label="Remove group" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>}
-            bodyClassName="p-3 grid gap-3 sm:grid-cols-2"
-          >
-            <Field label="User-agent(s)" hint="* for all, or e.g. Googlebot" htmlFor={`ua${g.id}`}><Input id={`ua${g.id}`} value={g.agents} onChange={(e) => upd(g.id, { agents: e.target.value })} className="font-mono" /></Field>
-            <Field label="Crawl-delay (s)" hint="Ignored by Google" htmlFor={`cd${g.id}`}><Input id={`cd${g.id}`} value={g.delay} onChange={(e) => upd(g.id, { delay: e.target.value.replace(/[^\d.]/g, "") })} className="font-mono w-24" /></Field>
-            <Field label="Disallow (one path per line)" htmlFor={`d${g.id}`}><CodeArea id={`d${g.id}`} value={g.disallow} onChange={(e) => upd(g.id, { disallow: e.target.value })} minHeight={100} /></Field>
-            <Field label="Allow (exceptions)" htmlFor={`a${g.id}`}><CodeArea id={`a${g.id}`} value={g.allow} onChange={(e) => upd(g.id, { allow: e.target.value })} minHeight={100} /></Field>
-          </ToolPanel>
-        ))}
-        <Button variant="outline" size="sm" onClick={() => setGroups((gs) => [...gs, ...withIds([{ agents: "Googlebot", allow: "", disallow: "", delay: "" }])])}><Plus /> Add user-agent group</Button>
-        <CodeOutput title="robots.txt" tabs={[{ id: "txt", label: "robots.txt", code: out }]} />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      {groups.map((g) => (
+        <ToolPanel
+          key={g.id}
+          title="Rule group"
+          actions={groups.length > 1 && <Button variant="ghost" size="icon-sm" onClick={() => setGroups((gs) => gs.filter((x) => x.id !== g.id))} aria-label="Remove group" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>}
+          bodyClassName="p-3 grid gap-3 sm:grid-cols-2"
+        >
+          <Field label="User-agent(s)" hint="* for all, or e.g. Googlebot" htmlFor={`ua${g.id}`}><Input id={`ua${g.id}`} value={g.agents} onChange={(e) => upd(g.id, { agents: e.target.value })} className="font-mono" /></Field>
+          <Field label="Crawl-delay (s)" hint="Ignored by Google" htmlFor={`cd${g.id}`}><Input id={`cd${g.id}`} value={g.delay} onChange={(e) => upd(g.id, { delay: e.target.value.replace(/[^\d.]/g, "") })} className="font-mono w-24" /></Field>
+          <Field label="Disallow (one path per line)" htmlFor={`d${g.id}`}><CodeArea id={`d${g.id}`} value={g.disallow} onChange={(e) => upd(g.id, { disallow: e.target.value })} minHeight={100} /></Field>
+          <Field label="Allow (exceptions)" htmlFor={`a${g.id}`}><CodeArea id={`a${g.id}`} value={g.allow} onChange={(e) => upd(g.id, { allow: e.target.value })} minHeight={100} /></Field>
+        </ToolPanel>
+      ))}
+      <Button variant="outline" size="sm" onClick={() => setGroups((gs) => [...gs, ...withIds([{ agents: "Googlebot", allow: "", disallow: "", delay: "" }])])}><Plus /> Add user-agent group</Button>
+      <CodeOutput title="robots.txt" tabs={[{ id: "txt", label: "robots.txt", code: out }]} />
+    </OptionsLayout>
   );
 }

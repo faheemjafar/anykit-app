@@ -3,9 +3,8 @@
 import { useRef, useState } from "react";
 import Lottie, { type LottieRefCurrentProps } from "lottie-react";
 import { FileJson, Pause, Play, Repeat, RotateCcw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ColorField, Field, FileDropzone, OptionsLayout, Segmented, SliderField, Stat, StatGrid, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { ColorField, Field, FileDropzone, formatBytes, OptionsLayout, Segmented, SliderField, Stat, StatGrid, ToolAlert, ToolPanel } from "@/components/tool";
 
 interface LottieJson {
   v: string;
@@ -55,12 +54,10 @@ export default function LottiePreviewer() {
 
   if (!data) {
     return (
-      <ToolLayout toolId="lottie-preview">
-        <div className="space-y-3">
-          <FileDropzone onFiles={load} accept="application/json,.json,.lottie" icon={<FileJson className="w-5 h-5" />} title="Drop a Lottie JSON file" hint="Exported from After Effects (Bodymovin), LottieFiles or similar." className="min-h-72" />
-          {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        </div>
-      </ToolLayout>
+      <div className="space-y-3">
+        <FileDropzone onFiles={load} accept="application/json,.json,.lottie" icon={<FileJson className="w-5 h-5" />} title="Drop a Lottie JSON file" hint="Exported from After Effects (Bodymovin), LottieFiles or similar." className="min-h-72" />
+        {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      </div>
     );
   }
 
@@ -116,34 +113,32 @@ export default function LottiePreviewer() {
   );
 
   return (
-    <ToolLayout toolId="lottie-preview">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title={<span className="normal-case tracking-normal font-medium text-foreground">{meta?.name}</span>}
-          actions={
-            <label className="inline-flex items-center h-7 px-2.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer">
-              Replace
-              <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { if (e.target.files) load(Array.from(e.target.files)); e.target.value = ""; }} />
-            </label>
-          }
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={<span className="normal-case tracking-normal font-medium text-foreground">{meta?.name}</span>}
+        actions={
+          <label className="inline-flex items-center h-7 px-2.5 rounded-md text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer">
+            Replace
+            <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { if (e.target.files) load(Array.from(e.target.files)); e.target.value = ""; }} />
+          </label>
+        }
+      >
+        <div
+          className={bg === "checker" ? "flex items-center justify-center p-6 min-h-[420px] bg-[conic-gradient(#0000000d_25%,transparent_0_50%,#0000000d_0_75%,transparent_0)] bg-[length:16px_16px]" : "flex items-center justify-center p-6 min-h-[420px]"}
+          style={background ? { background } : undefined}
         >
-          <div
-            className={bg === "checker" ? "flex items-center justify-center p-6 min-h-[420px] bg-[conic-gradient(#0000000d_25%,transparent_0_50%,#0000000d_0_75%,transparent_0)] bg-[length:16px_16px]" : "flex items-center justify-center p-6 min-h-[420px]"}
-            style={background ? { background } : undefined}
-          >
-            <div className="w-full max-w-md" style={{ aspectRatio: `${data.w} / ${data.h}` }}>
-              <Lottie lottieRef={ref} animationData={data} loop={loop} autoplay onEnterFrame={(e) => setFrame(Math.round((e as unknown as { currentTime: number }).currentTime))} onComplete={() => setPlaying(false)} />
-            </div>
+          <div className="w-full max-w-md" style={{ aspectRatio: `${data.w} / ${data.h}` }}>
+            <Lottie lottieRef={ref} animationData={data} loop={loop} autoplay onEnterFrame={(e) => setFrame(Math.round((e as unknown as { currentTime: number }).currentTime))} onComplete={() => setPlaying(false)} />
           </div>
-        </ToolPanel>
-        <StatGrid>
-          <Stat label="Size" value={`${data.w} × ${data.h}`} />
-          <Stat label="Frame rate" value={`${data.fr} fps`} />
-          <Stat label="Duration" value={`${duration.toFixed(2)} s`} hint={`${total} frames`} />
-          <Stat label="Layers" value={data.layers.length} hint={`${data.assets?.length ?? 0} assets · v${data.v}`} />
-        </StatGrid>
-        {meta && <p className="text-[11px] text-muted-foreground">{formatBytes(meta.size)} JSON</p>}
-      </OptionsLayout>
-    </ToolLayout>
+        </div>
+      </ToolPanel>
+      <StatGrid>
+        <Stat label="Size" value={`${data.w} × ${data.h}`} />
+        <Stat label="Frame rate" value={`${data.fr} fps`} />
+        <Stat label="Duration" value={`${duration.toFixed(2)} s`} hint={`${total} frames`} />
+        <Stat label="Layers" value={data.layers.length} hint={`${data.assets?.length ?? 0} assets · v${data.v}`} />
+      </StatGrid>
+      {meta && <p className="text-[11px] text-muted-foreground">{formatBytes(meta.size)} JSON</p>}
+    </OptionsLayout>
   );
 }

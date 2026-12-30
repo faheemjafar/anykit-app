@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Scissors } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { AUDIO_FORMATS, Field, MediaTool, Segmented, extOf, formatDuration, parseDuration, stem, useMediaFile, Chip } from "@/components/tool";
+import { AUDIO_FORMATS, Chip, extOf, Field, formatDuration, MediaTool, parseDuration, Segmented, stem, useMediaFile } from "@/components/tool";
 
 type Mode = "every" | "parts" | "at";
 
@@ -40,51 +39,49 @@ export default function AudioSplitter() {
   const count = mode === "every" && Number.isFinite(dur) ? Math.ceil(dur / every) : cuts.length + 1;
 
   return (
-    <ToolLayout toolId="audio-splitter">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Split">
-              <Segmented
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { value: "every", label: "Every N sec" },
-                  { value: "parts", label: "Into N parts" },
-                  { value: "at", label: "At times" },
-                ]}
-              />
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Split">
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "every", label: "Every N sec" },
+                { value: "parts", label: "Into N parts" },
+                { value: "at", label: "At times" },
+              ]}
+            />
+          </Field>
+          {mode === "every" && (
+            <Field label="Segment length" hint={formatDuration(every)}>
+              <div className="flex flex-wrap gap-1 items-center">
+                <Input type="number" min={1} value={every} onChange={(e) => setEvery(Math.max(1, Number(e.target.value) || 1))} className="w-24" />
+                {[30, 60, 300, 600, 1800].map((s) => (
+                  <Chip key={s} onClick={() => setEvery(s)} size="sm">
+                    {s < 60 ? `${s}s` : `${s / 60}m`}
+                  </Chip>
+                ))}
+              </div>
             </Field>
-            {mode === "every" && (
-              <Field label="Segment length" hint={formatDuration(every)}>
-                <div className="flex flex-wrap gap-1 items-center">
-                  <Input type="number" min={1} value={every} onChange={(e) => setEvery(Math.max(1, Number(e.target.value) || 1))} className="w-24" />
-                  {[30, 60, 300, 600, 1800].map((s) => (
-                    <Chip key={s} onClick={() => setEvery(s)} size="sm">
-                      {s < 60 ? `${s}s` : `${s / 60}m`}
-                    </Chip>
-                  ))}
-                </div>
-              </Field>
-            )}
-            {mode === "parts" && (
-              <Field label="Number of parts" htmlFor="parts">
-                <Input id="parts" type="number" min={2} max={100} value={parts} onChange={(e) => setParts(Math.max(2, Math.min(100, Number(e.target.value) || 2)))} className="w-24" />
-              </Field>
-            )}
-            {mode === "at" && (
-              <Field label="Cut at" hint="Comma-separated, e.g. 1:30, 4:05.5, 12:00" htmlFor="pts">
-                <Input id="pts" value={points} onChange={(e) => setPoints(e.target.value)} className="font-mono" />
-              </Field>
-            )}
-            <p className="text-[11px] text-muted-foreground tabular-nums">
-              {count} part{count === 1 ? "" : "s"} · no re-encoding, original quality kept.
-            </p>
-          </>
-        }
-        action={{ label: `Split into ${count}`, busyLabel: "Splitting", icon: <Scissors />, onClick: split, disabled: count < 2 }}
-      />
-    </ToolLayout>
+          )}
+          {mode === "parts" && (
+            <Field label="Number of parts" htmlFor="parts">
+              <Input id="parts" type="number" min={2} max={100} value={parts} onChange={(e) => setParts(Math.max(2, Math.min(100, Number(e.target.value) || 2)))} className="w-24" />
+            </Field>
+          )}
+          {mode === "at" && (
+            <Field label="Cut at" hint="Comma-separated, e.g. 1:30, 4:05.5, 12:00" htmlFor="pts">
+              <Input id="pts" value={points} onChange={(e) => setPoints(e.target.value)} className="font-mono" />
+            </Field>
+          )}
+          <p className="text-[11px] text-muted-foreground tabular-nums">
+            {count} part{count === 1 ? "" : "s"} · no re-encoding, original quality kept.
+          </p>
+        </>
+      }
+      action={{ label: `Split into ${count}`, busyLabel: "Splitting", icon: <Scissors />, onClick: split, disabled: count < 2 }}
+    />
   );
 }

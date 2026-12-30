@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { TriangleAlert } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { CodeArea, CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
 import { Button } from "@/components/ui/button";
 
@@ -71,40 +70,38 @@ export default function SafelinkDecoder() {
   const all = rows.map((r) => r.url).join("\n");
 
   return (
-    <ToolLayout toolId="safelink-decoder">
-      <div className="space-y-3">
-        <ToolPanel
-          title="Wrapped links (one per line)"
-          actions={!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}
-          footer={<span className="text-[11px] text-muted-foreground">Supports Microsoft Safe Links, Proofpoint (v1–v3), Google, Facebook, Barracuda, Slack, LinkedIn, YouTube and generic ?url= redirects. Decoding happens locally — the link is never visited.</span>}
-        >
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={140} placeholder="https://eur01.safelinks.protection.outlook.com/?url=…" />
+    <div className="space-y-3">
+      <ToolPanel
+        title="Wrapped links (one per line)"
+        actions={!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}
+        footer={<span className="text-[11px] text-muted-foreground">Supports Microsoft Safe Links, Proofpoint (v1–v3), Google, Facebook, Barracuda, Slack, LinkedIn, YouTube and generic ?url= redirects. Decoding happens locally — the link is never visited.</span>}
+      >
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={140} placeholder="https://eur01.safelinks.protection.outlook.com/?url=…" />
+      </ToolPanel>
+      {rows.length > 0 && (
+        <ToolPanel title={`${rows.length} link${rows.length > 1 ? "s" : ""}`} actions={rows.length > 1 && <CopyButton text={all} label="Copy all" />}>
+          <ul className="divide-y divide-border">
+            {rows.map((r, i) => {
+              let host = "";
+              try { host = new URL(r.url).hostname; } catch { /* not a URL */ }
+              return (
+                <li key={i} className="group px-3.5 py-2.5 space-y-1">
+                  <div className="flex items-start gap-2">
+                    <code className="flex-1 font-mono text-[13px] break-all">{r.url}</code>
+                    <CopyButton text={r.url} iconOnly />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {r.layers.length ? r.layers.map((l, j) => <StatusBadge key={j} tone="info">{l}</StatusBadge>) : <StatusBadge>No wrapper detected</StatusBadge>}
+                    {host && <span className="text-[11px] text-muted-foreground">→ {host}</span>}
+                    {/^https?:\/\/(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd)\//i.test(r.url) && <StatusBadge tone="warning"><TriangleAlert className="w-3 h-3" /> URL shortener — destination unknown</StatusBadge>}
+                    {/^http:\/\//i.test(r.url) && <StatusBadge tone="warning">Not HTTPS</StatusBadge>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </ToolPanel>
-        {rows.length > 0 && (
-          <ToolPanel title={`${rows.length} link${rows.length > 1 ? "s" : ""}`} actions={rows.length > 1 && <CopyButton text={all} label="Copy all" />}>
-            <ul className="divide-y divide-border">
-              {rows.map((r, i) => {
-                let host = "";
-                try { host = new URL(r.url).hostname; } catch { /* not a URL */ }
-                return (
-                  <li key={i} className="group px-3.5 py-2.5 space-y-1">
-                    <div className="flex items-start gap-2">
-                      <code className="flex-1 font-mono text-[13px] break-all">{r.url}</code>
-                      <CopyButton text={r.url} iconOnly />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {r.layers.length ? r.layers.map((l, j) => <StatusBadge key={j} tone="info">{l}</StatusBadge>) : <StatusBadge>No wrapper detected</StatusBadge>}
-                      {host && <span className="text-[11px] text-muted-foreground">→ {host}</span>}
-                      {/^https?:\/\/(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|is\.gd)\//i.test(r.url) && <StatusBadge tone="warning"><TriangleAlert className="w-3 h-3" /> URL shortener — destination unknown</StatusBadge>}
-                      {/^http:\/\//i.test(r.url) && <StatusBadge tone="warning">Not HTTPS</StatusBadge>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </ToolPanel>
-        )}
-      </div>
-    </ToolLayout>
+      )}
+    </div>
   );
 }

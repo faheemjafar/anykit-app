@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { format, type SqlLanguage } from "sql-formatter";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform } from "@/components/tool";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -51,37 +50,35 @@ export default function SQLPrettify() {
   }, [input, dialect, kw, indent, mode]);
 
   return (
-    <ToolLayout toolId="sql-prettify">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        inputLabel="SQL"
-        outputLabel={mode === "pretty" ? "Formatted" : "Minified"}
-        filename="query.sql"
-        options={
-          <>
-            <Field label="Dialect" htmlFor="dl">
-              <NativeSelect id="dl" value={dialect} onChange={(e) => setDialect(e.target.value as SqlLanguage)}>
-                {DIALECTS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-              </NativeSelect>
-            </Field>
-            <Segmented value={mode} onChange={setMode} options={[{ value: "pretty", label: "Format" }, { value: "minify", label: "Minify" }]} />
-            {mode === "pretty" && (
-              <>
-                <Field label="Keywords">
-                  <Segmented size="sm" value={kw} onChange={setKw} options={[{ value: "upper", label: "UPPER" }, { value: "lower", label: "lower" }, { value: "preserve", label: "Keep" }]} />
-                </Field>
-                <Field label="Indent">
-                  <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
-                </Field>
-              </>
-            )}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      inputLabel="SQL"
+      outputLabel={mode === "pretty" ? "Formatted" : "Minified"}
+      filename="query.sql"
+      options={
+        <>
+          <Field label="Dialect" htmlFor="dl">
+            <NativeSelect id="dl" value={dialect} onChange={(e) => setDialect(e.target.value as SqlLanguage)}>
+              {DIALECTS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+            </NativeSelect>
+          </Field>
+          <Segmented value={mode} onChange={setMode} options={[{ value: "pretty", label: "Format" }, { value: "minify", label: "Minify" }]} />
+          {mode === "pretty" && (
+            <>
+              <Field label="Keywords">
+                <Segmented size="sm" value={kw} onChange={setKw} options={[{ value: "upper", label: "UPPER" }, { value: "lower", label: "lower" }, { value: "preserve", label: "Keep" }]} />
+              </Field>
+              <Field label="Indent">
+                <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
+              </Field>
+            </>
+          )}
+        </>
+      }
+    />
   );
 }

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import composerize from "composerize";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, Segmented, TextTransform } from "@/components/tool";
 
@@ -43,29 +42,27 @@ export default function DockerComposeConverter() {
   }, [input, project, indent]);
 
   return (
-    <ToolLayout toolId="docker-compose-converter">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        inputLabel="docker run commands"
-        outputLabel={`compose.yaml${count > 1 ? ` · ${count} services` : ""}`}
-        filename="compose.yaml"
-        placeholder="docker run -d -p 8080:80 --name web nginx"
-        options={
-          <>
-            <Field label="Project name" htmlFor="pn">
-              <Input id="pn" value={project} onChange={(e) => setProject(e.target.value.replace(/[^a-z0-9_-]/gi, "").toLowerCase())} className="w-36 font-mono" />
-            </Field>
-            <Field label="Indent">
-              <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">Paste several commands to build a multi-service compose file. Save it as compose.yaml and run <code className="font-mono">docker compose up -d</code>.</p>
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      inputLabel="docker run commands"
+      outputLabel={`compose.yaml${count > 1 ? ` · ${count} services` : ""}`}
+      filename="compose.yaml"
+      placeholder="docker run -d -p 8080:80 --name web nginx"
+      options={
+        <>
+          <Field label="Project name" htmlFor="pn">
+            <Input id="pn" value={project} onChange={(e) => setProject(e.target.value.replace(/[^a-z0-9_-]/gi, "").toLowerCase())} className="w-36 font-mono" />
+          </Field>
+          <Field label="Indent">
+            <Segmented size="sm" value={indent} onChange={setIndent} options={[{ value: "2", label: "2" }, { value: "4", label: "4" }]} />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">Paste several commands to build a multi-service compose file. Save it as compose.yaml and run <code className="font-mono">docker compose up -d</code>.</p>
+        </>
+      }
+    />
   );
 }

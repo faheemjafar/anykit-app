@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
+import { CopyButton, Field, ListRow, StatusBadge, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type Cmd = { cmd: string; desc: string; danger?: boolean };
@@ -103,45 +102,43 @@ export default function GitCheatSheet() {
   const total = sections.reduce((n, s) => n + s.items.length, 0);
 
   return (
-    <ToolLayout toolId="git-memo">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3 space-y-3">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search — e.g. undo, rename branch, stash, force" className="h-11" autoFocus />
-          <div className="flex flex-wrap gap-3">
-            {(["branch", "url", "file", "message"] as const).map((k) => (
-              <Field key={k} label={`<${k}>`} htmlFor={`v-${k}`}>
-                <Input id={`v-${k}`} value={vals[k]} onChange={(e) => setVals((v) => ({ ...v, [k]: e.target.value }))} placeholder={k === "url" ? "git@github.com:me/repo.git" : k} className="w-44 font-mono" />
-              </Field>
-            ))}
-          </div>
-          <p className="text-[11px] text-muted-foreground">Fill placeholders once and every command below uses them. {total} commands.</p>
-        </ToolPanel>
-
-        <div className="grid gap-3 lg:grid-cols-2">
-          {sections.map((s) => (
-            <ToolPanel key={s.title} title={s.title}>
-              <ul className="divide-y divide-border">
-                {s.items.map((i) => {
-                  const c = fill(i.cmd);
-                  return (
-                    <ListRow key={i.cmd} size="auto" className="items-start gap-2">
-                      <div className="flex-1 min-w-0">
-                        <code className={cn("block font-mono text-[12.5px] break-all", i.danger && "text-destructive")}>{c}</code>
-                        <p className="text-xs text-muted-foreground">
-                          {i.desc}
-                          {i.danger && <StatusBadge tone="error" className="ml-1.5">destructive</StatusBadge>}
-                        </p>
-                      </div>
-                      <CopyButton text={c} iconOnly className="opacity-60 group-hover:opacity-100" />
-                    </ListRow>
-                  );
-                })}
-              </ul>
-            </ToolPanel>
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3 space-y-3">
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search — e.g. undo, rename branch, stash, force" className="h-11" autoFocus />
+        <div className="flex flex-wrap gap-3">
+          {(["branch", "url", "file", "message"] as const).map((k) => (
+            <Field key={k} label={`<${k}>`} htmlFor={`v-${k}`}>
+              <Input id={`v-${k}`} value={vals[k]} onChange={(e) => setVals((v) => ({ ...v, [k]: e.target.value }))} placeholder={k === "url" ? "git@github.com:me/repo.git" : k} className="w-44 font-mono" />
+            </Field>
           ))}
         </div>
-        {!sections.length && <p className="text-center text-xs text-muted-foreground py-8">No commands match “{q}”.</p>}
+        <p className="text-[11px] text-muted-foreground">Fill placeholders once and every command below uses them. {total} commands.</p>
+      </ToolPanel>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        {sections.map((s) => (
+          <ToolPanel key={s.title} title={s.title}>
+            <ul className="divide-y divide-border">
+              {s.items.map((i) => {
+                const c = fill(i.cmd);
+                return (
+                  <ListRow key={i.cmd} size="auto" className="items-start gap-2">
+                    <div className="flex-1 min-w-0">
+                      <code className={cn("block font-mono text-[12.5px] break-all", i.danger && "text-destructive")}>{c}</code>
+                      <p className="text-xs text-muted-foreground">
+                        {i.desc}
+                        {i.danger && <StatusBadge tone="error" className="ml-1.5">destructive</StatusBadge>}
+                      </p>
+                    </div>
+                    <CopyButton text={c} iconOnly className="opacity-60 group-hover:opacity-100" />
+                  </ListRow>
+                );
+              })}
+            </ul>
+          </ToolPanel>
+        ))}
       </div>
-    </ToolLayout>
+      {!sections.length && <p className="text-center text-xs text-muted-foreground py-8">No commands match “{q}”.</p>}
+    </div>
   );
 }

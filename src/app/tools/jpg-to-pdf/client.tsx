@@ -3,19 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, RefreshCw, Trash2 } from "lucide-react";
 import { PDFDocument, PageSizes } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import {
+  downloadFile,
   Field,
   FileDropzone,
   FileList,
   FileListItem,
+  formatBytes,
   PrivacyNote,
   Segmented,
   ToolAlert,
   ToolPanel,
-  downloadFile,
-  formatBytes,
 } from "@/components/tool";
 import { makeId } from "@/lib/random";
 
@@ -120,105 +119,103 @@ export default function ImagesToPDF() {
   };
 
   return (
-    <ToolLayout toolId="jpg-to-pdf">
-      <div className="space-y-3">
-        {images.length === 0 ? (
-          <FileDropzone
-            onFiles={addImages}
-            accept="image/*"
-            multiple
-            icon={<ImagePlus className="w-5 h-5" />}
-            title="Drop images here or click to browse"
-            hint="JPG, PNG, WebP, GIF, AVIF — one page per image, in the order you arrange them."
-          />
-        ) : (
-          <>
-            <ToolPanel
-              title={`${images.length} image${images.length === 1 ? "" : "s"}`}
-              actions={
-                <Button variant="ghost" size="sm" onClick={clearAll} className="text-muted-foreground hover:text-destructive">
-                  <Trash2 /> Clear all
-                </Button>
-              }
-            >
-              <FileList className="border-0 rounded-none max-h-[420px] overflow-y-auto custom-scrollbar">
-                {images.map((img, i) => (
-                  <FileListItem
-                    key={img.id}
-                    index={i}
-                    name={img.file.name}
-                    meta={formatBytes(img.file.size)}
-                    thumbnail={img.preview}
-                    onMoveUp={() => move(i, -1)}
-                    onMoveDown={() => move(i, 1)}
-                    canMoveUp={i > 0}
-                    canMoveDown={i < images.length - 1}
-                    onRemove={() => remove(img.id)}
-                  />
-                ))}
-              </FileList>
-              <div className="p-2 border-t border-border">
-                <FileDropzone onFiles={addImages} accept="image/*" multiple size="sm" title="Add more images" />
-              </div>
-            </ToolPanel>
+    <div className="space-y-3">
+      {images.length === 0 ? (
+        <FileDropzone
+          onFiles={addImages}
+          accept="image/*"
+          multiple
+          icon={<ImagePlus className="w-5 h-5" />}
+          title="Drop images here or click to browse"
+          hint="JPG, PNG, WebP, GIF, AVIF — one page per image, in the order you arrange them."
+        />
+      ) : (
+        <>
+          <ToolPanel
+            title={`${images.length} image${images.length === 1 ? "" : "s"}`}
+            actions={
+              <Button variant="ghost" size="sm" onClick={clearAll} className="text-muted-foreground hover:text-destructive">
+                <Trash2 /> Clear all
+              </Button>
+            }
+          >
+            <FileList className="border-0 rounded-none max-h-[420px] overflow-y-auto custom-scrollbar">
+              {images.map((img, i) => (
+                <FileListItem
+                  key={img.id}
+                  index={i}
+                  name={img.file.name}
+                  meta={formatBytes(img.file.size)}
+                  thumbnail={img.preview}
+                  onMoveUp={() => move(i, -1)}
+                  onMoveDown={() => move(i, 1)}
+                  canMoveUp={i > 0}
+                  canMoveDown={i < images.length - 1}
+                  onRemove={() => remove(img.id)}
+                />
+              ))}
+            </FileList>
+            <div className="p-2 border-t border-border">
+              <FileDropzone onFiles={addImages} accept="image/*" multiple size="sm" title="Add more images" />
+            </div>
+          </ToolPanel>
 
-            <ToolPanel
-              title="Page setup"
-              bodyClassName="p-3.5 grid gap-4 sm:grid-cols-3"
-              footer={
-                <>
-                  <PrivacyNote />
-                  <span className="flex-1" />
-                  <Button size="lg" onClick={convert} disabled={busy}>
-                    {busy ? <RefreshCw className="animate-spin" /> : <ImagePlus />}
-                    {busy ? "Creating PDF…" : `Create PDF (${images.length} page${images.length === 1 ? "" : "s"})`}
-                  </Button>
-                </>
-              }
-            >
-              <Field label="Page size">
+          <ToolPanel
+            title="Page setup"
+            bodyClassName="p-3.5 grid gap-4 sm:grid-cols-3"
+            footer={
+              <>
+                <PrivacyNote />
+                <span className="flex-1" />
+                <Button size="lg" onClick={convert} disabled={busy}>
+                  {busy ? <RefreshCw className="animate-spin" /> : <ImagePlus />}
+                  {busy ? "Creating PDF…" : `Create PDF (${images.length} page${images.length === 1 ? "" : "s"})`}
+                </Button>
+              </>
+            }
+          >
+            <Field label="Page size">
+              <Segmented
+                size="sm"
+                value={pageSize}
+                onChange={setPageSize}
+                options={[
+                  { value: "a4", label: "A4" },
+                  { value: "letter", label: "Letter" },
+                  { value: "fit", label: "Fit image" },
+                ]}
+              />
+            </Field>
+            {pageSize !== "fit" && (
+              <Field label="Orientation">
                 <Segmented
                   size="sm"
-                  value={pageSize}
-                  onChange={setPageSize}
+                  value={orientation}
+                  onChange={setOrientation}
                   options={[
-                    { value: "a4", label: "A4" },
-                    { value: "letter", label: "Letter" },
-                    { value: "fit", label: "Fit image" },
+                    { value: "auto", label: "Auto" },
+                    { value: "portrait", label: "Portrait" },
+                    { value: "landscape", label: "Landscape" },
                   ]}
                 />
               </Field>
-              {pageSize !== "fit" && (
-                <Field label="Orientation">
-                  <Segmented
-                    size="sm"
-                    value={orientation}
-                    onChange={setOrientation}
-                    options={[
-                      { value: "auto", label: "Auto" },
-                      { value: "portrait", label: "Portrait" },
-                      { value: "landscape", label: "Landscape" },
-                    ]}
-                  />
-                </Field>
-              )}
-              <Field label="Margin">
-                <Segmented
-                  size="sm"
-                  value={margin}
-                  onChange={setMargin}
-                  options={[
-                    { value: "0", label: "None" },
-                    { value: "18", label: "Small" },
-                    { value: "36", label: "Large" },
-                  ]}
-                />
-              </Field>
-            </ToolPanel>
-          </>
-        )}
-        {error && <ToolAlert tone="error">{error}</ToolAlert>}
-      </div>
-    </ToolLayout>
+            )}
+            <Field label="Margin">
+              <Segmented
+                size="sm"
+                value={margin}
+                onChange={setMargin}
+                options={[
+                  { value: "0", label: "None" },
+                  { value: "18", label: "Small" },
+                  { value: "36", label: "Large" },
+                ]}
+              />
+            </Field>
+          </ToolPanel>
+        </>
+      )}
+      {error && <ToolAlert tone="error">{error}</ToolAlert>}
+    </div>
   );
 }

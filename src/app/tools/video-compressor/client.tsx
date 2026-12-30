@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Minimize2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { ChoiceGrid, FASTSTART, Field, MediaTool, Segmented, h264, stem, useMediaFile } from "@/components/tool";
+import { ChoiceGrid, FASTSTART, Field, h264, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 const LEVELS = {
   light: { crf: 23, label: "Light", hint: "Near original" },
@@ -38,39 +37,37 @@ export default function VideoCompressor() {
   };
 
   return (
-    <ToolLayout toolId="video-compressor">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Compression">
-              <ChoiceGrid cols={2} value={level} onChange={setLevel} options={(Object.keys(LEVELS) as Level[]).map((k) => ({ value: k, label: LEVELS[k].label, hint: LEVELS[k].hint }))} />
-            </Field>
-            <Field label="Max resolution">
-              <Segmented
-                size="sm"
-                value={res}
-                onChange={setRes}
-                options={(Object.keys(RES) as Res[]).map((k) => ({ value: k, label: k === "original" ? "Original" : `${k}p` }))}
-              />
-            </Field>
-            <Field label="Audio">
-              <Segmented
-                size="sm"
-                value={audio}
-                onChange={setAudio}
-                options={[
-                  { value: "compress", label: "96 kbps" },
-                  { value: "keep", label: "Keep" },
-                  { value: "remove", label: "Remove" },
-                ]}
-              />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">Outputs H.264 MP4. Lowering resolution saves the most; long videos can take a few minutes in the browser.</p>
-          </>
-        }
-        action={{ label: "Compress video", busyLabel: "Compressing", icon: <Minimize2 />, onClick: compress }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Compression">
+            <ChoiceGrid cols={2} value={level} onChange={setLevel} options={(Object.keys(LEVELS) as Level[]).map((k) => ({ value: k, label: LEVELS[k].label, hint: LEVELS[k].hint }))} />
+          </Field>
+          <Field label="Max resolution">
+            <Segmented
+              size="sm"
+              value={res}
+              onChange={setRes}
+              options={(Object.keys(RES) as Res[]).map((k) => ({ value: k, label: k === "original" ? "Original" : `${k}p` }))}
+            />
+          </Field>
+          <Field label="Audio">
+            <Segmented
+              size="sm"
+              value={audio}
+              onChange={setAudio}
+              options={[
+                { value: "compress", label: "96 kbps" },
+                { value: "keep", label: "Keep" },
+                { value: "remove", label: "Remove" },
+              ]}
+            />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">Outputs H.264 MP4. Lowering resolution saves the most; long videos can take a few minutes in the browser.</p>
+        </>
+      }
+      action={{ label: "Compress video", busyLabel: "Compressing", icon: <Minimize2 />, onClick: compress }}
+    />
   );
 }

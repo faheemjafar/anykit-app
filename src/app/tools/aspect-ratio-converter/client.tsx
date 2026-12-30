@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { RectangleHorizontal } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { ChoiceGrid, ColorField, FASTSTART, Field, MediaTool, Segmented, h264, stem, useMediaFile } from "@/components/tool";
+import { ChoiceGrid, ColorField, FASTSTART, Field, h264, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 const RATIOS = [
   { value: "9:16", label: "9:16", hint: "Reels · TikTok · Shorts" },
@@ -59,42 +58,40 @@ export default function AspectRatioConverter() {
   const matches = vw && Math.abs(vw / vh - R) < 0.01;
 
   return (
-    <ToolLayout toolId="aspect-ratio-converter">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Target ratio">
-              <ChoiceGrid cols={3} value={ratio} onChange={setRatio} options={RATIOS} />
-            </Field>
-            <Field label="Fill method">
-              <Segmented
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { value: "blur", label: "Blur fill" },
-                  { value: "pad", label: "Bars" },
-                  { value: "crop", label: "Crop" },
-                ]}
-              />
-            </Field>
-            {mode === "pad" && <ColorField label="Bar colour" value={padColor} onChange={setPadColor} />}
-            {vw > 0 && (
-              <div className="flex items-center gap-3">
-                <div className="relative w-20 h-20 flex items-center justify-center">
-                  <div className="absolute border border-dashed border-muted-foreground/60 bg-muted" style={{ aspectRatio: `${outW} / ${outH}`, [outW >= outH ? "width" : "height"]: "100%" }} />
-                  <div className="relative bg-primary/60" style={{ aspectRatio: `${vw} / ${vh}`, [outW >= outH ? "width" : "height"]: mode === "crop" ? "100%" : `${(outW >= outH ? vw / outW : vh / outH) * 100}%` }} />
-                </div>
-                <p className="text-[11px] text-muted-foreground tabular-nums">
-                  {vw} × {vh} → <span className="text-foreground font-medium">{outW} × {outH}</span>
-                </p>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Target ratio">
+            <ChoiceGrid cols={3} value={ratio} onChange={setRatio} options={RATIOS} />
+          </Field>
+          <Field label="Fill method">
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "blur", label: "Blur fill" },
+                { value: "pad", label: "Bars" },
+                { value: "crop", label: "Crop" },
+              ]}
+            />
+          </Field>
+          {mode === "pad" && <ColorField label="Bar colour" value={padColor} onChange={setPadColor} />}
+          {vw > 0 && (
+            <div className="flex items-center gap-3">
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                <div className="absolute border border-dashed border-muted-foreground/60 bg-muted" style={{ aspectRatio: `${outW} / ${outH}`, [outW >= outH ? "width" : "height"]: "100%" }} />
+                <div className="relative bg-primary/60" style={{ aspectRatio: `${vw} / ${vh}`, [outW >= outH ? "width" : "height"]: mode === "crop" ? "100%" : `${(outW >= outH ? vw / outW : vh / outH) * 100}%` }} />
               </div>
-            )}
-            {matches ? <p className="text-[11px] text-muted-foreground">This video is already {ratio}.</p> : null}
-          </>
-        }
-        action={{ label: `Convert to ${ratio}`, busyLabel: "Converting", icon: <RectangleHorizontal />, onClick: convert, disabled: !vw }}
-      />
-    </ToolLayout>
+              <p className="text-[11px] text-muted-foreground tabular-nums">
+                {vw} × {vh} → <span className="text-foreground font-medium">{outW} × {outH}</span>
+              </p>
+            </div>
+          )}
+          {matches ? <p className="text-[11px] text-muted-foreground">This video is already {ratio}.</p> : null}
+        </>
+      }
+      action={{ label: `Convert to ${ratio}`, busyLabel: "Converting", icon: <RectangleHorizontal />, onClick: convert, disabled: !vw }}
+    />
   );
 }

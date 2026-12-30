@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
-import { PagePicker, PdfTool, StatusBadge, downloadFile, parsePageList, suffixName, usePdfFile } from "@/components/tool";
+import { downloadFile, PagePicker, parsePageList, PdfTool, StatusBadge, suffixName, usePdfFile } from "@/components/tool";
 
 export default function DeletePages() {
   const [pagesToDelete, setPagesToDelete] = useState("");
@@ -27,22 +26,20 @@ export default function DeletePages() {
     }, "Failed to delete pages.");
 
   return (
-    <ToolLayout toolId="delete-pages">
-      <PdfTool
-        pdf={pdf}
-        optionsTitle="Pages to delete"
-        options={<PagePicker value={pagesToDelete} onChange={setPagesToDelete} pageCount={pageCount} tone="destructive" label="Pages to delete" />}
-        footerInfo={
-          deletingAll ? (
-            <StatusBadge tone="error">You can&apos;t delete every page</StatusBadge>
-          ) : toDelete && toDelete.length > 0 ? (
-            <StatusBadge>
-              Deleting {toDelete.length} · keeping {pageCount - toDelete.length}
-            </StatusBadge>
-          ) : undefined
-        }
-        action={{ label: "Delete pages", busyLabel: "Deleting…", icon: <Trash2 />, onClick: removePages, disabled: !canRun }}
-      />
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      optionsTitle="Pages to delete"
+      options={<PagePicker value={pagesToDelete} onChange={setPagesToDelete} pageCount={pageCount} tone="destructive" label="Pages to delete" />}
+      footerInfo={
+        deletingAll ? (
+          <StatusBadge tone="error">You can&apos;t delete every page</StatusBadge>
+        ) : toDelete && toDelete.length > 0 ? (
+          <StatusBadge>
+            Deleting {toDelete.length} · keeping {pageCount - toDelete.length}
+          </StatusBadge>
+        ) : undefined
+      }
+      action={{ label: "Delete pages", busyLabel: "Deleting…", icon: <Trash2 />, onClick: removePages, disabled: !canRun }}
+    />
   );
 }

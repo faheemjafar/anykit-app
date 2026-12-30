@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { CodeOutput, Field, OptionsLayout, Segmented, SliderField, ToolPanel } from "@/components/tool";
 
 const DIRECTION = ["row", "row-reverse", "column", "column-reverse"] as const;
@@ -65,28 +64,26 @@ export default function CSSFlexboxGenerator() {
   );
 
   return (
-    <ToolLayout toolId="css-flexbox">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview" bodyClassName="p-4 bg-dots">
-          <div className="min-h-96 rounded-md border border-dashed border-border" style={{ display: "flex", flexDirection: direction, justifyContent: justify, alignItems: align, flexWrap: wrap, gap }}>
-            {Array.from({ length: items }, (_, i) => (
-              <div
-                key={i}
-                className="rounded-md border border-primary/30 bg-accent text-accent-foreground text-xs font-medium flex items-center justify-center tabular-nums"
-                style={varied ? { minWidth: 48 + ((i * 29) % 60), minHeight: 40 + ((i * 17) % 50), padding: 8 } : { width: 64, height: 56 }}
-              >
-                {i + 1}
-              </div>
-            ))}
-          </div>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "css", label: "CSS", code: css },
-            { id: "tw", label: "Tailwind", code: tailwind },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview" bodyClassName="p-4 bg-dots">
+        <div className="min-h-96 rounded-md border border-dashed border-border" style={{ display: "flex", flexDirection: direction, justifyContent: justify, alignItems: align, flexWrap: wrap, gap }}>
+          {Array.from({ length: items }, (_, i) => (
+            <div
+              key={i}
+              className="rounded-md border border-primary/30 bg-accent text-accent-foreground text-xs font-medium flex items-center justify-center tabular-nums"
+              style={varied ? { minWidth: 48 + ((i * 29) % 60), minHeight: 40 + ((i * 17) % 50), padding: 8 } : { width: 64, height: 56 }}
+            >
+              {i + 1}
+            </div>
+          ))}
+        </div>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "css", label: "CSS", code: css },
+          { id: "tw", label: "Tailwind", code: tailwind },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

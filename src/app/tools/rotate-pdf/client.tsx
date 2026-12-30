@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { RotateCw } from "lucide-react";
 import { PDFDocument, degrees } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
-import { ChoiceGrid, PdfTool, downloadFile, suffixName, usePdfFile } from "@/components/tool";
+import { ChoiceGrid, downloadFile, PdfTool, suffixName, usePdfFile } from "@/components/tool";
 
 const ROTATION_OPTIONS = [
   { label: "90° clockwise", value: 90 },
@@ -25,23 +24,21 @@ export default function RotatePDF() {
     }, "Failed to rotate PDF.");
 
   return (
-    <ToolLayout toolId="rotate-pdf">
-      <PdfTool
-        pdf={pdf}
-        optionsTitle="Rotation"
-        options={
-          <ChoiceGrid
-            value={rotation}
-            onChange={setRotation}
-            options={ROTATION_OPTIONS.map((o) => ({
-              value: o.value,
-              label: o.label,
-              icon: <RotateCw className="w-5 h-5" style={{ transform: `rotate(${o.value === 270 ? -90 : o.value}deg)` }} />,
-            }))}
-          />
-        }
-        action={{ label: "Rotate all pages", busyLabel: "Rotating…", icon: <RotateCw />, onClick: rotate }}
-      />
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      optionsTitle="Rotation"
+      options={
+        <ChoiceGrid
+          value={rotation}
+          onChange={setRotation}
+          options={ROTATION_OPTIONS.map((o) => ({
+            value: o.value,
+            label: o.label,
+            icon: <RotateCw className="w-5 h-5" style={{ transform: `rotate(${o.value === 270 ? -90 : o.value}deg)` }} />,
+          }))}
+        />
+      }
+      action={{ label: "Rotate all pages", busyLabel: "Rotating…", icon: <RotateCw />, onClick: rotate }}
+    />
   );
 }

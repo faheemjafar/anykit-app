@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { CopyButton, Field, Segmented, TextTransform, ToolPanel } from "@/components/tool";
 
@@ -53,47 +52,45 @@ export default function HTMLEntities() {
   const output = useMemo(() => (!input ? "" : mode === "encode" ? encode(input, level, style) : decode(input)), [input, mode, level, style]);
 
   return (
-    <ToolLayout toolId="html-entities">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        minHeight={220}
-        sample={mode === "encode" ? `<a href="/café?x=1&y=2">Tom's “special” offer — 50% off → €9.99</a>` : "&lt;p&gt;Caf&eacute; &amp; cr&egrave;me &mdash; &#x1F600; &hearts;&lt;/p&gt;"}
-        inputLabel={mode === "encode" ? "Text / HTML" : "Encoded"}
-        outputLabel={mode === "encode" ? "Encoded" : "Decoded"}
-        filename="entities.txt"
-        options={
-          <>
-            <Segmented value={mode} onChange={(m) => { setMode(m); setInput(output); }} options={[{ value: "encode", label: "Encode" }, { value: "decode", label: "Decode" }]} />
-            <Button variant="ghost" size="icon" onClick={() => { setMode(mode === "encode" ? "decode" : "encode"); setInput(output); }} aria-label="Swap" title="Swap">
-              <ArrowLeftRight />
-            </Button>
-            {mode === "encode" && (
-              <>
-                <Field label="Encode">
-                  <Segmented size="sm" value={level} onChange={setLevel} options={[{ value: "essential", label: "& < > \" ' only" }, { value: "non-ascii", label: "+ non-ASCII" }, { value: "all", label: "+ all symbols" }]} />
-                </Field>
-                <Field label="Style">
-                  <Segmented size="sm" value={style} onChange={setStyle} options={[{ value: "named", label: "&name;" }, { value: "decimal", label: "&#123;" }, { value: "hex", label: "&#x7B;" }]} />
-                </Field>
-              </>
-            )}
-          </>
-        }
-      >
-        <ToolPanel title="Common entities">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-x divide-y divide-border">
-            {COMMON.map(([e, c]) => (
-              <div key={e} className="group flex items-center justify-between gap-1 px-2.5 py-1.5">
-                <span className="text-sm">{c.length === 1 ? c : "␣"}</span>
-                <code className="font-mono text-[11px] text-muted-foreground">{e}</code>
-                <CopyButton text={e} iconOnly className="reveal-on-hover size-6" />
-              </div>
-            ))}
-          </div>
-        </ToolPanel>
-      </TextTransform>
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      minHeight={220}
+      sample={mode === "encode" ? `<a href="/café?x=1&y=2">Tom's “special” offer — 50% off → €9.99</a>` : "&lt;p&gt;Caf&eacute; &amp; cr&egrave;me &mdash; &#x1F600; &hearts;&lt;/p&gt;"}
+      inputLabel={mode === "encode" ? "Text / HTML" : "Encoded"}
+      outputLabel={mode === "encode" ? "Encoded" : "Decoded"}
+      filename="entities.txt"
+      options={
+        <>
+          <Segmented value={mode} onChange={(m) => { setMode(m); setInput(output); }} options={[{ value: "encode", label: "Encode" }, { value: "decode", label: "Decode" }]} />
+          <Button variant="ghost" size="icon" onClick={() => { setMode(mode === "encode" ? "decode" : "encode"); setInput(output); }} aria-label="Swap" title="Swap">
+            <ArrowLeftRight />
+          </Button>
+          {mode === "encode" && (
+            <>
+              <Field label="Encode">
+                <Segmented size="sm" value={level} onChange={setLevel} options={[{ value: "essential", label: "& < > \" ' only" }, { value: "non-ascii", label: "+ non-ASCII" }, { value: "all", label: "+ all symbols" }]} />
+              </Field>
+              <Field label="Style">
+                <Segmented size="sm" value={style} onChange={setStyle} options={[{ value: "named", label: "&name;" }, { value: "decimal", label: "&#123;" }, { value: "hex", label: "&#x7B;" }]} />
+              </Field>
+            </>
+          )}
+        </>
+      }
+    >
+      <ToolPanel title="Common entities">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 divide-x divide-y divide-border">
+          {COMMON.map(([e, c]) => (
+            <div key={e} className="group flex items-center justify-between gap-1 px-2.5 py-1.5">
+              <span className="text-sm">{c.length === 1 ? c : "␣"}</span>
+              <code className="font-mono text-[11px] text-muted-foreground">{e}</code>
+              <CopyButton text={e} iconOnly className="reveal-on-hover size-6" />
+            </div>
+          ))}
+        </div>
+      </ToolPanel>
+    </TextTransform>
   );
 }

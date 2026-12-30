@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { VolumeX } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { EVEN_DIMS, FASTSTART, Field, MediaTool, Segmented, extOf, h264, stem, useMediaFile } from "@/components/tool";
+import { EVEN_DIMS, extOf, FASTSTART, Field, h264, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 export default function MuteVideo() {
   const [copy, setCopy] = useState(true);
@@ -22,23 +21,21 @@ export default function MuteVideo() {
   };
 
   return (
-    <ToolLayout toolId="mute-video">
-      <MediaTool
-        media={media}
-        options={
-          <Field label="Video" hint={copy ? "Fastest and lossless — the picture is untouched." : "Re-encodes to H.264 MP4 for maximum compatibility."}>
-            <Segmented
-              value={copy ? "copy" : "encode"}
-              onChange={(v) => setCopy(v === "copy")}
-              options={[
-                { value: "copy", label: "Keep as is" },
-                { value: "encode", label: "Re-encode MP4" },
-              ]}
-            />
-          </Field>
-        }
-        action={{ label: "Remove audio", busyLabel: "Removing", icon: <VolumeX />, onClick: mute }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <Field label="Video" hint={copy ? "Fastest and lossless — the picture is untouched." : "Re-encodes to H.264 MP4 for maximum compatibility."}>
+          <Segmented
+            value={copy ? "copy" : "encode"}
+            onChange={(v) => setCopy(v === "copy")}
+            options={[
+              { value: "copy", label: "Keep as is" },
+              { value: "encode", label: "Re-encode MP4" },
+            ]}
+          />
+        </Field>
+      }
+      action={{ label: "Remove audio", busyLabel: "Removing", icon: <VolumeX />, onClick: mute }}
+    />
   );
 }

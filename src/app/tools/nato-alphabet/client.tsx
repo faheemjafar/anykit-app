@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform } from "@/components/tool";
 
 const NATO: Record<string, string> = {
@@ -35,33 +34,31 @@ export default function TextToNATO() {
   }, [input, mode, layout]);
 
   return (
-    <ToolLayout toolId="nato-alphabet">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        minHeight={200}
-        sample={mode === "encode" ? "Booking ref KX7-42Q" : "Kilo X-ray Seven Dash Four Two Quebec"}
-        filename="nato.txt"
-        options={
-          <>
-            <Segmented
-              value={mode}
-              onChange={(m) => { setMode(m); setInput(output); }}
-              options={[
-                { value: "encode", label: "Text → NATO" },
-                { value: "decode", label: "NATO → Text" },
-              ]}
-            />
-            {mode === "encode" && (
-              <Field label="Layout">
-                <Segmented size="sm" value={layout} onChange={setLayout} options={[{ value: "inline", label: "One line" }, { value: "lines", label: "Letter per line" }]} />
-              </Field>
-            )}
-            <p className="text-[11px] text-muted-foreground">ICAO/ITU spelling alphabet. Words are separated by “/”.</p>
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      minHeight={200}
+      sample={mode === "encode" ? "Booking ref KX7-42Q" : "Kilo X-ray Seven Dash Four Two Quebec"}
+      filename="nato.txt"
+      options={
+        <>
+          <Segmented
+            value={mode}
+            onChange={(m) => { setMode(m); setInput(output); }}
+            options={[
+              { value: "encode", label: "Text → NATO" },
+              { value: "decode", label: "NATO → Text" },
+            ]}
+          />
+          {mode === "encode" && (
+            <Field label="Layout">
+              <Segmented size="sm" value={layout} onChange={setLayout} options={[{ value: "inline", label: "One line" }, { value: "lines", label: "Letter per line" }]} />
+            </Field>
+          )}
+          <p className="text-[11px] text-muted-foreground">ICAO/ITU spelling alphabet. Words are separated by “/”.</p>
+        </>
+      }
+    />
   );
 }

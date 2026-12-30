@@ -3,21 +3,20 @@
 import { useState } from "react";
 import { Minimize2 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import {
+  canvasToBytes,
   ChoiceGrid,
+  downloadFile,
   Field,
+  formatBytes,
   PdfProgress,
   PdfTool,
+  rasterizePages,
   Segmented,
   Stat,
-  ToolAlert,
-  canvasToBytes,
-  downloadFile,
-  formatBytes,
-  rasterizePages,
   suffixName,
+  ToolAlert,
   usePdfFile,
 } from "@/components/tool";
 
@@ -75,63 +74,61 @@ export default function CompressPDF() {
   const saved = result ? Math.round((1 - result.after / result.before) * 100) : 0;
 
   return (
-    <ToolLayout toolId="compress-pdf">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <>
-            <Field label="Method">
-              <Segmented
-                value={mode}
-                onChange={(m) => {
-                  setMode(m);
-                  setResult(null);
-                }}
-                options={[
-                  { value: "rasterize", label: "Re-encode pages" },
-                  { value: "structure", label: "Lossless clean-up" },
-                ]}
-              />
-            </Field>
-            {mode === "rasterize" ? (
-              <>
-                <Field label="Strength">
-                  <ChoiceGrid value={level} onChange={setLevel} cols={4} options={(Object.keys(PRESETS) as Level[]).map((k) => ({ value: k, label: PRESETS[k].label, hint: PRESETS[k].hint }))} />
-                </Field>
-                <p className="text-[11px] text-muted-foreground">
-                  Renders every page to an image and re-compresses it. Biggest savings on scans and image-heavy PDFs; text stops being selectable.
-                </p>
-              </>
-            ) : (
+    <PdfTool
+      pdf={pdf}
+      options={
+        <>
+          <Field label="Method">
+            <Segmented
+              value={mode}
+              onChange={(m) => {
+                setMode(m);
+                setResult(null);
+              }}
+              options={[
+                { value: "rasterize", label: "Re-encode pages" },
+                { value: "structure", label: "Lossless clean-up" },
+              ]}
+            />
+          </Field>
+          {mode === "rasterize" ? (
+            <>
+              <Field label="Strength">
+                <ChoiceGrid value={level} onChange={setLevel} cols={4} options={(Object.keys(PRESETS) as Level[]).map((k) => ({ value: k, label: PRESETS[k].label, hint: PRESETS[k].hint }))} />
+              </Field>
               <p className="text-[11px] text-muted-foreground">
-                Rewrites the file with object streams and strips metadata. Keeps text selectable; savings are usually modest.
+                Renders every page to an image and re-compresses it. Biggest savings on scans and image-heavy PDFs; text stops being selectable.
               </p>
-            )}
-          </>
-        }
-        action={{ label: "Compress PDF", busyLabel: "Compressing…", icon: <Minimize2 />, onClick: compress }}
-      >
-        {pdf.busy && <PdfProgress {...progress} label="Compressing pages" />}
-        {result && (
-          <>
-            <div className="grid grid-cols-3 gap-2">
-              <Stat label="Original" value={formatBytes(result.before)} />
-              <Stat label="Compressed" value={formatBytes(result.after)} />
-              <Stat label="Saved" value={saved > 0 ? `${saved}%` : "—"} />
-            </div>
-            {saved <= 0 && (
-              <ToolAlert tone="warning" title="This PDF is already well compressed">
-                The result was larger than the original, so nothing was downloaded. Try {mode === "structure" ? "“Re-encode pages”" : "a stronger preset"}.
-              </ToolAlert>
-            )}
-            {saved > 0 && (
-              <Button variant="link" size="inline" className="text-xs" onClick={() => downloadFile(result.bytes, suffixName(pdf.file, "compressed"))}>
-                Download again
-              </Button>
-            )}
-          </>
-        )}
-      </PdfTool>
-    </ToolLayout>
+            </>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">
+              Rewrites the file with object streams and strips metadata. Keeps text selectable; savings are usually modest.
+            </p>
+          )}
+        </>
+      }
+      action={{ label: "Compress PDF", busyLabel: "Compressing…", icon: <Minimize2 />, onClick: compress }}
+    >
+      {pdf.busy && <PdfProgress {...progress} label="Compressing pages" />}
+      {result && (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Original" value={formatBytes(result.before)} />
+            <Stat label="Compressed" value={formatBytes(result.after)} />
+            <Stat label="Saved" value={saved > 0 ? `${saved}%` : "—"} />
+          </div>
+          {saved <= 0 && (
+            <ToolAlert tone="warning" title="This PDF is already well compressed">
+              The result was larger than the original, so nothing was downloaded. Try {mode === "structure" ? "“Re-encode pages”" : "a stronger preset"}.
+            </ToolAlert>
+          )}
+          {saved > 0 && (
+            <Button variant="link" size="inline" className="text-xs" onClick={() => downloadFile(result.bytes, suffixName(pdf.file, "compressed"))}>
+              Download again
+            </Button>
+          )}
+        </>
+      )}
+    </PdfTool>
   );
 }

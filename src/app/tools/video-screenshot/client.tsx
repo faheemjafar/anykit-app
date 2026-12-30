@@ -2,9 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Download, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { Field, FileDropzone, FormatQuality, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, formatBytes, formatDuration, stem, useMediaFile, type ImageMime, Chip } from "@/components/tool";
+import { Chip, Field, FileDropzone, formatBytes, formatDuration, FormatQuality, OptionsLayout, StatusBadge, stem, ToolAlert, ToolPanel, useMediaFile, type ImageMime } from "@/components/tool";
 import { downloadUrl } from "@/lib/download";
 
 interface Shot {
@@ -62,12 +61,10 @@ export default function VideoScreenshot() {
 
   if (!media.file || !media.url) {
     return (
-      <ToolLayout toolId="video-screenshot">
-        <div className="space-y-3">
-          <FileDropzone onFiles={media.load} accept="video/*" icon={<Camera className="w-5 h-5" />} title="Drop a video here or click to browse" hint="Capture full-resolution frames as PNG, JPEG or WebP." className="min-h-72" />
-          {media.error && <ToolAlert tone="error">{media.error}</ToolAlert>}
-        </div>
-      </ToolLayout>
+      <div className="space-y-3">
+        <FileDropzone onFiles={media.load} accept="video/*" icon={<Camera className="w-5 h-5" />} title="Drop a video here or click to browse" hint="Capture full-resolution frames as PNG, JPEG or WebP." className="min-h-72" />
+        {media.error && <ToolAlert tone="error">{media.error}</ToolAlert>}
+      </div>
     );
   }
 
@@ -95,56 +92,53 @@ export default function VideoScreenshot() {
   );
 
   return (
-    <ToolLayout toolId="video-screenshot">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title={<span className="normal-case tracking-normal font-medium text-foreground truncate">{media.file.name}</span>}
-          actions={
-            <>
-              {media.info?.width ? <StatusBadge>{media.info.width} × {media.info.height}</StatusBadge> : null}
-              <Button variant="ghost" size="sm" onClick={media.clear} className="text-muted-foreground hover:text-destructive">
-                Remove
-              </Button>
-            </>
-          }
-          footer={
-            <>
-              <Button variant="outline" size="icon-sm" onClick={() => step(-1)} aria-label="Previous frame">
-                <ChevronLeft />
-              </Button>
-              <Button variant="outline" size="icon-sm" onClick={() => step(1)} aria-label="Next frame">
-                <ChevronRight />
-              </Button>
-              <span className="text-xs text-muted-foreground">Pause on the frame you want, then capture.</span>
-            </>
-          }
-        >
-          <video ref={videoRef} src={media.url} controls playsInline className="w-full max-h-[60vh] bg-stone-950" />
-        </ToolPanel>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={<span className="normal-case tracking-normal font-medium text-foreground truncate">{media.file.name}</span>}
+        actions={
+          <>
+            {media.info?.width ? <StatusBadge>{media.info.width} × {media.info.height}</StatusBadge> : null}
+            <Button variant="ghost" size="sm" onClick={media.clear} className="text-muted-foreground hover:text-destructive">
+              Remove
+            </Button>
+          </>
+        }
+        footer={
+          <>
+            <Button variant="outline" size="icon-sm" onClick={() => step(-1)} aria-label="Previous frame">
+              <ChevronLeft />
+            </Button>
+            <Button variant="outline" size="icon-sm" onClick={() => step(1)} aria-label="Next frame">
+              <ChevronRight />
+            </Button>
+            <span className="text-xs text-muted-foreground">Pause on the frame you want, then capture.</span>
+          </>
+        }
+      >
+        <video ref={videoRef} src={media.url} controls playsInline className="w-full max-h-[60vh] bg-stone-950" />
+      </ToolPanel>
 
-        {shots.length > 0 && (
-          <ToolPanel title={`Captures · ${shots.length}`} bodyClassName="p-3 grid grid-cols-2 md:grid-cols-3 gap-2">
-            {shots.map((s) => (
-              <figure key={s.id} className="group rounded-md border border-border overflow-hidden bg-card">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.url} alt={`Frame at ${formatDuration(s.time, true)}`} className="w-full aspect-video object-contain bg-stone-950" />
-                <figcaption className="flex items-center gap-1 px-2 h-9 text-xs">
-                  <span className="font-mono tabular-nums">{formatDuration(s.time, true)}</span>
-                  <span className="text-muted-foreground">· {formatBytes(s.blob.size)}</span>
-                  <span className="flex-1" />
-                  <Button variant="ghost" size="icon-sm" onClick={() => download(s)} aria-label="Download">
-                    <Download />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => removeShot(s.id)} aria-label="Delete" className="text-muted-foreground hover:text-destructive">
-                    <Trash2 />
-                  </Button>
-                </figcaption>
-              </figure>
-            ))}
-          </ToolPanel>
-        )}
-        {media.error && <ToolAlert tone="error">{media.error}</ToolAlert>}
-      </OptionsLayout>
-    </ToolLayout>
+      {shots.length > 0 && (
+        <ToolPanel title={`Captures · ${shots.length}`} bodyClassName="p-3 grid grid-cols-2 md:grid-cols-3 gap-2">
+          {shots.map((s) => (
+            <figure key={s.id} className="group rounded-md border border-border overflow-hidden bg-card">
+              <img src={s.url} alt={`Frame at ${formatDuration(s.time, true)}`} className="w-full aspect-video object-contain bg-stone-950" />
+              <figcaption className="flex items-center gap-1 px-2 h-9 text-xs">
+                <span className="font-mono tabular-nums">{formatDuration(s.time, true)}</span>
+                <span className="text-muted-foreground">· {formatBytes(s.blob.size)}</span>
+                <span className="flex-1" />
+                <Button variant="ghost" size="icon-sm" onClick={() => download(s)} aria-label="Download">
+                  <Download />
+                </Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => removeShot(s.id)} aria-label="Delete" className="text-muted-foreground hover:text-destructive">
+                  <Trash2 />
+                </Button>
+              </figcaption>
+            </figure>
+          ))}
+        </ToolPanel>
+      )}
+      {media.error && <ToolAlert tone="error">{media.error}</ToolAlert>}
+    </OptionsLayout>
   );
 }

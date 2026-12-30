@@ -2,26 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, Film, GitMerge, RefreshCw, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useFFmpeg, ffmpegLogTail } from "@/hooks/use-ffmpeg";
 import {
+  extOf,
   FASTSTART,
   Field,
   FileDropzone,
   FileList,
   FileListItem,
+  formatBytes,
+  formatDuration,
+  h264,
   OptionsLayout,
   PrivacyNote,
   Segmented,
   StatusBadge,
   ToolAlert,
   ToolPanel,
-  extOf,
-  formatBytes,
-  formatDuration,
-  h264,
 } from "@/components/tool";
 import { makeId } from "@/lib/random";
 import { downloadUrl } from "@/lib/download";
@@ -153,12 +152,10 @@ export default function VideoMerger() {
 
   if (!clips.length) {
     return (
-      <ToolLayout toolId="video-merger">
-        <div className="space-y-3">
-          <FileDropzone onFiles={add} accept="video/*" multiple icon={<Film className="w-5 h-5" />} title="Drop two or more videos" hint="They'll be joined in the order you arrange them." className="min-h-72" />
-          {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        </div>
-      </ToolLayout>
+      <div className="space-y-3">
+        <FileDropzone onFiles={add} accept="video/*" multiple icon={<Film className="w-5 h-5" />} title="Drop two or more videos" hint="They'll be joined in the order you arrange them." className="min-h-72" />
+        {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      </div>
     );
   }
 
@@ -215,59 +212,57 @@ export default function VideoMerger() {
   );
 
   return (
-    <ToolLayout toolId="video-merger">
-      <OptionsLayout options={options}>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={`${clips.length} clips · ${formatDuration(total)}`}
+        actions={
+          <Button variant="ghost" size="sm" onClick={() => setClips([])} disabled={busy} className="text-muted-foreground hover:text-destructive">
+            <Trash2 /> Clear
+          </Button>
+        }
+      >
+        <FileList className="border-0 rounded-none">
+          {clips.map((c, i) => (
+            <FileListItem
+              key={c.id}
+              index={i}
+              name={c.file.name}
+              meta={[Number.isFinite(c.duration) ? formatDuration(c.duration) : null, c.width ? `${c.width}×${c.height}` : null, formatBytes(c.file.size)].filter(Boolean).join(" · ")}
+              icon={<Film className="w-4 h-4" />}
+              onMoveUp={() => move(i, -1)}
+              onMoveDown={() => move(i, 1)}
+              canMoveUp={i > 0}
+              canMoveDown={i < clips.length - 1}
+              onRemove={() => setClips((x) => x.filter((y) => y.id !== c.id))}
+            />
+          ))}
+        </FileList>
+        <div className="p-2 border-t border-border">
+          <FileDropzone onFiles={add} accept="video/*" multiple size="sm" title="Add more clips" />
+        </div>
+      </ToolPanel>
+
+      {result && (
         <ToolPanel
-          title={`${clips.length} clips · ${formatDuration(total)}`}
-          actions={
-            <Button variant="ghost" size="sm" onClick={() => setClips([])} disabled={busy} className="text-muted-foreground hover:text-destructive">
-              <Trash2 /> Clear
-            </Button>
+          title="Merged"
+          actions={<StatusBadge>{formatBytes(result.blob.size)}</StatusBadge>}
+          footer={
+            <>
+              <span className="flex-1" />
+              <Button variant="outline" onClick={() => downloadUrl(result.url, "merged.mp4")}>
+                <Download /> Download MP4
+              </Button>
+            </>
           }
         >
-          <FileList className="border-0 rounded-none">
-            {clips.map((c, i) => (
-              <FileListItem
-                key={c.id}
-                index={i}
-                name={c.file.name}
-                meta={[Number.isFinite(c.duration) ? formatDuration(c.duration) : null, c.width ? `${c.width}×${c.height}` : null, formatBytes(c.file.size)].filter(Boolean).join(" · ")}
-                icon={<Film className="w-4 h-4" />}
-                onMoveUp={() => move(i, -1)}
-                onMoveDown={() => move(i, 1)}
-                canMoveUp={i > 0}
-                canMoveDown={i < clips.length - 1}
-                onRemove={() => setClips((x) => x.filter((y) => y.id !== c.id))}
-              />
-            ))}
-          </FileList>
-          <div className="p-2 border-t border-border">
-            <FileDropzone onFiles={add} accept="video/*" multiple size="sm" title="Add more clips" />
-          </div>
+          <video src={result.url} controls playsInline className="w-full max-h-[50vh] bg-stone-950" />
         </ToolPanel>
-
-        {result && (
-          <ToolPanel
-            title="Merged"
-            actions={<StatusBadge>{formatBytes(result.blob.size)}</StatusBadge>}
-            footer={
-              <>
-                <span className="flex-1" />
-                <Button variant="outline" onClick={() => downloadUrl(result.url, "merged.mp4")}>
-                  <Download /> Download MP4
-                </Button>
-              </>
-            }
-          >
-            <video src={result.url} controls playsInline className="w-full max-h-[50vh] bg-stone-950" />
-          </ToolPanel>
-        )}
-        {error && (
-          <ToolAlert tone="error" title="Merge failed">
-            <pre className="whitespace-pre-wrap font-mono text-[11px]">{error}</pre>
-          </ToolAlert>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+      {error && (
+        <ToolAlert tone="error" title="Merge failed">
+          <pre className="whitespace-pre-wrap font-mono text-[11px]">{error}</pre>
+        </ToolAlert>
+      )}
+    </OptionsLayout>
   );
 }

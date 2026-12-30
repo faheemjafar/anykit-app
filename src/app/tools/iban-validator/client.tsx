@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import * as ibantools from "ibantools";
 import { Check, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CopyButton, DownloadButton, OptionsLayout, Segmented, StatusBadge, ToolPanel, ListRow, DataRow, MenuButton } from "@/components/tool";
+import { CodeArea, CopyButton, DataRow, DownloadButton, ListRow, MenuButton, OptionsLayout, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 const E = ibantools.ValidationErrorsIBAN;
@@ -103,88 +102,86 @@ export default function IBANValidator() {
   );
 
   return (
-    <ToolLayout toolId="iban-validator">
-      <OptionsLayout options={options}>
-        {mode === "single" ? (
-          <>
-            <ToolPanel bodyClassName="p-3.5 space-y-2">
-              <div className="relative">
-                <Input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="DE89 3704 0044 0532 0130 00"
-                  spellCheck={false}
-                  autoFocus
-                  className={cn("h-12 text-lg font-mono tracking-wide pr-28 uppercase", r && (r.valid ? "border-success/60" : "border-destructive/60"))}
-                  aria-invalid={r ? !r.valid : undefined}
-                />
-                {r && (
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                    <StatusBadge tone={r.valid ? "success" : "error"}>{r.valid ? "Valid" : "Invalid"}</StatusBadge>
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-3 text-[11px] text-muted-foreground tabular-nums">
-                <span>{r?.clean.length ?? 0} characters{expected ? ` · ${expected} expected for ${r?.country}` : ""}</span>
-              </div>
-            </ToolPanel>
+    <OptionsLayout options={options}>
+      {mode === "single" ? (
+        <>
+          <ToolPanel bodyClassName="p-3.5 space-y-2">
+            <div className="relative">
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="DE89 3704 0044 0532 0130 00"
+                spellCheck={false}
+                autoFocus
+                className={cn("h-12 text-lg font-mono tracking-wide pr-28 uppercase", r && (r.valid ? "border-success/60" : "border-destructive/60"))}
+                aria-invalid={r ? !r.valid : undefined}
+              />
+              {r && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <StatusBadge tone={r.valid ? "success" : "error"}>{r.valid ? "Valid" : "Invalid"}</StatusBadge>
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-muted-foreground tabular-nums">
+              <span>{r?.clean.length ?? 0} characters{expected ? ` · ${expected} expected for ${r?.country}` : ""}</span>
+            </div>
+          </ToolPanel>
 
-            {r && !r.valid && (
-              <ToolPanel title="Problems">
-                <ul className="divide-y divide-border">
-                  {r.errors.map((e) => (
-                    <ListRow key={e} size="auto" className="items-start gap-2 text-sm">
-                      <X className="w-4 h-4 text-destructive shrink-0 mt-0.5" /> {e}
-                    </ListRow>
-                  ))}
-                </ul>
-              </ToolPanel>
-            )}
-
-            {r?.valid && (
-              <ToolPanel
-                title="Details"
-                actions={
-                  <>
-                    <code className="hidden sm:block font-mono text-xs mr-1">{ibantools.friendlyFormatIBAN(r.clean)}</code>
-                    <CopyButton text={ibantools.friendlyFormatIBAN(r.clean) ?? r.clean} label="Copy formatted" />
-                  </>
-                }
-              >
-                <dl className="divide-y divide-border">
-                  {rows
-                    .filter(([, v]) => v)
-                    .map(([k, v]) => (
-                      <DataRow key={k} label={k} value={v} />
-                    ))}
-                </dl>
-              </ToolPanel>
-            )}
-          </>
-        ) : (
-          <>
-            <ToolPanel title="IBANs">
-              <CodeArea value={batch} onChange={(e) => setBatch(e.target.value)} placeholder={"Paste IBANs, one per line…"} minHeight={180} />
+          {r && !r.valid && (
+            <ToolPanel title="Problems">
+              <ul className="divide-y divide-border">
+                {r.errors.map((e) => (
+                  <ListRow key={e} size="auto" className="items-start gap-2 text-sm">
+                    <X className="w-4 h-4 text-destructive shrink-0 mt-0.5" /> {e}
+                  </ListRow>
+                ))}
+              </ul>
             </ToolPanel>
-            {batchResults.length > 0 && (
-              <ToolPanel
-                title={`Results · ${validCount}/${batchResults.length} valid`}
-                actions={<DownloadButton content={csv} filename="iban-check.csv" mime="text/csv" label="CSV" />}
-              >
-                <ul className="divide-y divide-border max-h-[480px] overflow-y-auto custom-scrollbar">
-                  {batchResults.map((b, i) => (
-                    <ListRow key={i} size="auto" className="text-sm">
-                      {b.valid ? <Check className="w-4 h-4 text-success shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
-                      <code className="font-mono text-[13px] flex-1 truncate">{ibantools.friendlyFormatIBAN(b.clean) ?? b.raw}</code>
-                      <span className="text-xs text-muted-foreground truncate max-w-[45%]">{b.valid ? regionName(b.country ?? "") : b.errors[0]}</span>
-                    </ListRow>
+          )}
+
+          {r?.valid && (
+            <ToolPanel
+              title="Details"
+              actions={
+                <>
+                  <code className="hidden sm:block font-mono text-xs mr-1">{ibantools.friendlyFormatIBAN(r.clean)}</code>
+                  <CopyButton text={ibantools.friendlyFormatIBAN(r.clean) ?? r.clean} label="Copy formatted" />
+                </>
+              }
+            >
+              <dl className="divide-y divide-border">
+                {rows
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <DataRow key={k} label={k} value={v} />
                   ))}
-                </ul>
-              </ToolPanel>
-            )}
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+              </dl>
+            </ToolPanel>
+          )}
+        </>
+      ) : (
+        <>
+          <ToolPanel title="IBANs">
+            <CodeArea value={batch} onChange={(e) => setBatch(e.target.value)} placeholder={"Paste IBANs, one per line…"} minHeight={180} />
+          </ToolPanel>
+          {batchResults.length > 0 && (
+            <ToolPanel
+              title={`Results · ${validCount}/${batchResults.length} valid`}
+              actions={<DownloadButton content={csv} filename="iban-check.csv" mime="text/csv" label="CSV" />}
+            >
+              <ul className="divide-y divide-border max-h-[480px] overflow-y-auto custom-scrollbar">
+                {batchResults.map((b, i) => (
+                  <ListRow key={i} size="auto" className="text-sm">
+                    {b.valid ? <Check className="w-4 h-4 text-success shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
+                    <code className="font-mono text-[13px] flex-1 truncate">{ibantools.friendlyFormatIBAN(b.clean) ?? b.raw}</code>
+                    <span className="text-xs text-muted-foreground truncate max-w-[45%]">{b.valid ? regionName(b.country ?? "") : b.errors[0]}</span>
+                  </ListRow>
+                ))}
+              </ul>
+            </ToolPanel>
+          )}
+        </>
+      )}
+    </OptionsLayout>
   );
 }

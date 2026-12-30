@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { Check, FileMinus, ScanSearch } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Field, PdfProgress, PdfTool, StatusBadge, ToolAlert, ToolPanel, downloadFile, rasterizePages, suffixName, usePdfFile, Tile } from "@/components/tool";
+import { downloadFile, Field, PdfProgress, PdfTool, rasterizePages, StatusBadge, suffixName, Tile, ToolAlert, ToolPanel, usePdfFile } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 interface BlankPage {
@@ -61,75 +60,72 @@ export default function RemoveBlankPages() {
   const toggle = (index: number) => setBlankPages((prev) => prev?.map((p) => (p.index === index ? { ...p, selected: !p.selected } : p)) ?? null);
 
   return (
-    <ToolLayout toolId="remove-blank-pages">
-      <PdfTool
-        pdf={pdf}
-        optionsTitle="Detection"
-        options={
-          <Field label={`Sensitivity — ${sensitivity}%`} hint="Higher treats only truly empty pages as blank; lower also catches pages with a stray mark or scan noise.">
-            <Slider
-              min={0}
-              max={100}
-              step={5}
-              value={[sensitivity]}
-              onValueChange={(v) => {
-                setSensitivity(v[0]);
-                setBlankPages(null);
-              }}
-            />
-          </Field>
-        }
-        footerInfo={
-          scanned ? (
-            <StatusBadge tone={blankPages!.length ? "info" : "success"}>
-              {blankPages!.length ? `${blankPages!.length} blank page${blankPages!.length === 1 ? "" : "s"} found` : "No blank pages found"}
-            </StatusBadge>
-          ) : undefined
-        }
-        action={
-          scanned && blankPages!.length
-            ? { label: `Remove ${selected.length} page${selected.length === 1 ? "" : "s"}`, busyLabel: "Removing…", icon: <FileMinus />, onClick: removeSelected, disabled: !selected.length }
-            : { label: scanned ? "Scan again" : "Scan for blank pages", busyLabel: "Scanning…", icon: <ScanSearch />, onClick: detect }
-        }
-      >
-        {pdf.busy && !scanned && <PdfProgress {...progress} label="Scanning pages" />}
-        {scanned && blankPages!.length > 0 && (
-          <ToolPanel
-            title="Blank pages — click to keep"
-            actions={
-              <Button variant="ghost" size="sm" onClick={detect} disabled={pdf.busy}>
-                <ScanSearch /> Rescan
-              </Button>
-            }
-            bodyClassName="p-3"
-          >
-            <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2">
-              {blankPages!.map((p) => (
-                <Tile
-                  key={p.index}
-                  tone="destructive"
-                  active={p.selected}
-                  onClick={() => toggle(p.index)}
-                  className={cn("relative p-1.5 text-left", !p.selected && "opacity-60 hover:opacity-100")}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.thumbnail} alt={`Page ${p.index + 1}`} className="w-full aspect-[1/1.414] object-contain bg-white rounded-sm border border-border" />
-                  <span className="flex items-center justify-between mt-1 text-[11px]">
-                    <span className="font-medium">p.{p.index + 1}</span>
-                    <span className="text-muted-foreground tabular-nums">{p.ink.toFixed(1)}%</span>
+    <PdfTool
+      pdf={pdf}
+      optionsTitle="Detection"
+      options={
+        <Field label={`Sensitivity — ${sensitivity}%`} hint="Higher treats only truly empty pages as blank; lower also catches pages with a stray mark or scan noise.">
+          <Slider
+            min={0}
+            max={100}
+            step={5}
+            value={[sensitivity]}
+            onValueChange={(v) => {
+              setSensitivity(v[0]);
+              setBlankPages(null);
+            }}
+          />
+        </Field>
+      }
+      footerInfo={
+        scanned ? (
+          <StatusBadge tone={blankPages!.length ? "info" : "success"}>
+            {blankPages!.length ? `${blankPages!.length} blank page${blankPages!.length === 1 ? "" : "s"} found` : "No blank pages found"}
+          </StatusBadge>
+        ) : undefined
+      }
+      action={
+        scanned && blankPages!.length
+          ? { label: `Remove ${selected.length} page${selected.length === 1 ? "" : "s"}`, busyLabel: "Removing…", icon: <FileMinus />, onClick: removeSelected, disabled: !selected.length }
+          : { label: scanned ? "Scan again" : "Scan for blank pages", busyLabel: "Scanning…", icon: <ScanSearch />, onClick: detect }
+      }
+    >
+      {pdf.busy && !scanned && <PdfProgress {...progress} label="Scanning pages" />}
+      {scanned && blankPages!.length > 0 && (
+        <ToolPanel
+          title="Blank pages — click to keep"
+          actions={
+            <Button variant="ghost" size="sm" onClick={detect} disabled={pdf.busy}>
+              <ScanSearch /> Rescan
+            </Button>
+          }
+          bodyClassName="p-3"
+        >
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2">
+            {blankPages!.map((p) => (
+              <Tile
+                key={p.index}
+                tone="destructive"
+                active={p.selected}
+                onClick={() => toggle(p.index)}
+                className={cn("relative p-1.5 text-left", !p.selected && "opacity-60 hover:opacity-100")}
+              >
+                <img src={p.thumbnail} alt={`Page ${p.index + 1}`} className="w-full aspect-[1/1.414] object-contain bg-white rounded-sm border border-border" />
+                <span className="flex items-center justify-between mt-1 text-[11px]">
+                  <span className="font-medium">p.{p.index + 1}</span>
+                  <span className="text-muted-foreground tabular-nums">{p.ink.toFixed(1)}%</span>
+                </span>
+                {p.selected && (
+                  <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-destructive text-white flex items-center justify-center">
+                    <Check className="w-3 h-3" />
                   </span>
-                  {p.selected && (
-                    <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-destructive text-white flex items-center justify-center">
-                      <Check className="w-3 h-3" />
-                    </span>
-                  )}
-                </Tile>
-              ))}
-            </div>
-          </ToolPanel>
-        )}
-        {scanned && blankPages!.length === 0 && <ToolAlert tone="success">No blank pages at this sensitivity. Lower it to catch pages with scan noise.</ToolAlert>}
-      </PdfTool>
-    </ToolLayout>
+                )}
+              </Tile>
+            ))}
+          </div>
+        </ToolPanel>
+      )}
+      {scanned && blankPages!.length === 0 && <ToolAlert tone="success">No blank pages at this sensitivity. Lower it to catch pages with scan noise.</ToolAlert>}
+    </PdfTool>
   );
 }

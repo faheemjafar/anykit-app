@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { Clock } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { OptionsLayout, ToolPanel, DataRow } from "@/components/tool";
+import { DataRow, OptionsLayout, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
@@ -50,7 +49,7 @@ function parseInput(raw: string): Date | null {
 export default function ISOFormatter() {
   // Output depends on the viewer's locale/zone/clock, so render on the client only.
   const mounted = useMounted();
-  if (!mounted) return <ToolLayout toolId="iso-formatter"><div className="h-96 rounded-md border border-border bg-card" /></ToolLayout>;
+  if (!mounted) return <div className="h-96 rounded-md border border-border bg-card" />;
   return <Formatter />;
 }
 
@@ -84,25 +83,23 @@ function Formatter() {
   );
 
   return (
-    <ToolLayout toolId="iso-formatter">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5 flex gap-2">
-          <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="h-11 font-mono" aria-invalid={input.trim() && !d ? true : undefined} />
-          <Button variant="outline" onClick={() => setInput(new Date().toISOString())} className="h-11">
-            <Clock /> Now
-          </Button>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5 flex gap-2">
+        <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="h-11 font-mono" aria-invalid={input.trim() && !d ? true : undefined} />
+        <Button variant="outline" onClick={() => setInput(new Date().toISOString())} className="h-11">
+          <Clock /> Now
+        </Button>
+      </ToolPanel>
+      {input.trim() && !d && <p className="text-xs text-destructive px-0.5">Unrecognised date.</p>}
+      {d && (
+        <ToolPanel title="Formats">
+          <dl className="divide-y divide-border">
+            {rows.map(([k, v]) => (
+              <DataRow key={k} label={k} value={v} labelClassName="w-44" />
+            ))}
+          </dl>
         </ToolPanel>
-        {input.trim() && !d && <p className="text-xs text-destructive px-0.5">Unrecognised date.</p>}
-        {d && (
-          <ToolPanel title="Formats">
-            <dl className="divide-y divide-border">
-              {rows.map(([k, v]) => (
-                <DataRow key={k} label={k} value={v} labelClassName="w-44" />
-              ))}
-            </dl>
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+    </OptionsLayout>
   );
 }

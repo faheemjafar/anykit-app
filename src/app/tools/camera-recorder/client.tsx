@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Circle, Download, Monitor, Power, Square, Video } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Field, OptionsLayout, PrivacyNote, Segmented, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { Field, formatBytes, OptionsLayout, PrivacyNote, Segmented, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { downloadBlob, downloadUrl } from "@/lib/download";
 
 type Mode = "camera" | "screen";
@@ -162,42 +161,40 @@ export default function CameraRecorder() {
   );
 
   return (
-    <ToolLayout toolId="camera-recorder">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title="Live"
-          actions={recording ? <StatusBadge tone="error">● REC {fmtTime(elapsed)}</StatusBadge> : stream ? <StatusBadge tone="success">Live</StatusBadge> : null}
-        >
-          <div className="aspect-video bg-stone-950 flex items-center justify-center">
-            {stream ? (
-              <video ref={liveRef} autoPlay muted playsInline className="w-full h-full object-contain" style={mode === "camera" && mirror ? { transform: "scaleX(-1)" } : undefined} />
-            ) : (
-              <div className="text-center text-stone-400 space-y-2">
-                <Video className="w-8 h-8 mx-auto opacity-50" />
-                <p className="text-sm">Enable the {mode === "camera" ? "camera" : "screen share"} to start</p>
-              </div>
-            )}
-          </div>
-        </ToolPanel>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title="Live"
+        actions={recording ? <StatusBadge tone="error">● REC {fmtTime(elapsed)}</StatusBadge> : stream ? <StatusBadge tone="success">Live</StatusBadge> : null}
+      >
+        <div className="aspect-video bg-stone-950 flex items-center justify-center">
+          {stream ? (
+            <video ref={liveRef} autoPlay muted playsInline className="w-full h-full object-contain" style={mode === "camera" && mirror ? { transform: "scaleX(-1)" } : undefined} />
+          ) : (
+            <div className="text-center text-stone-400 space-y-2">
+              <Video className="w-8 h-8 mx-auto opacity-50" />
+              <p className="text-sm">Enable the {mode === "camera" ? "camera" : "screen share"} to start</p>
+            </div>
+          )}
+        </div>
+      </ToolPanel>
 
-        {clip && (
-          <ToolPanel
-            title="Recording"
-            actions={<StatusBadge>{formatBytes(clip.blob.size)} · {clip.blob.type.includes("mp4") ? "MP4" : "WebM"}</StatusBadge>}
-            footer={
-              <>
-                <span className="flex-1" />
-                <Button variant="outline" onClick={downloadClip}>
-                  <Download /> Download
-                </Button>
-              </>
-            }
-          >
-            <video src={clip.url} controls className="w-full aspect-video bg-stone-950" />
-          </ToolPanel>
-        )}
-        {error && <ToolAlert tone="error">{error}</ToolAlert>}
-      </OptionsLayout>
-    </ToolLayout>
+      {clip && (
+        <ToolPanel
+          title="Recording"
+          actions={<StatusBadge>{formatBytes(clip.blob.size)} · {clip.blob.type.includes("mp4") ? "MP4" : "WebM"}</StatusBadge>}
+          footer={
+            <>
+              <span className="flex-1" />
+              <Button variant="outline" onClick={downloadClip}>
+                <Download /> Download
+              </Button>
+            </>
+          }
+        >
+          <video src={clip.url} controls className="w-full aspect-video bg-stone-950" />
+        </ToolPanel>
+      )}
+      {error && <ToolAlert tone="error">{error}</ToolAlert>}
+    </OptionsLayout>
   );
 }

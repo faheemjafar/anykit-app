@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Keyboard } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { CodeOutput, CopyButton, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
+import { CodeOutput, CopyButton, ListRow, StatusBadge, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 interface KeyInfo {
@@ -62,61 +61,59 @@ export default function KeycodeInfo() {
     : [];
 
   return (
-    <ToolLayout toolId="keycode-info">
-      <div className="space-y-3">
-        <div
-          tabIndex={0}
-          role="textbox"
-          aria-label="Press any key"
-          onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          autoFocus
-          className={cn("flex flex-col items-center justify-center gap-2 min-h-56 rounded-md border-2 border-dashed bg-card outline-none cursor-text transition-colors", focused ? "border-primary bg-accent/30" : "border-border")}
-        >
-          {last ? (
-            <>
-              <span className="font-mono text-6xl font-semibold tabular-nums">{last.keyCode}</span>
-              <span className="text-lg font-medium">{combo}</span>
-              <span className="text-xs text-muted-foreground">{focused ? "Press another key" : "Click here to capture keys"}</span>
-            </>
-          ) : (
-            <>
-              <Keyboard className="w-8 h-8 text-muted-foreground" />
-              <span className="text-sm font-medium">{focused ? "Press any key…" : "Click here, then press a key"}</span>
-              <span className="text-xs text-muted-foreground">Keys are only captured inside this box. Tab moves focus away.</span>
-            </>
-          )}
-        </div>
-
-        {last && (
+    <div className="space-y-3">
+      <div
+        tabIndex={0}
+        role="textbox"
+        aria-label="Press any key"
+        onKeyDown={onKeyDown}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        autoFocus
+        className={cn("flex flex-col items-center justify-center gap-2 min-h-56 rounded-md border-2 border-dashed bg-card outline-none cursor-text transition-colors", focused ? "border-primary bg-accent/30" : "border-border")}
+      >
+        {last ? (
           <>
-            <ToolPanel title="Event properties">
-              <dl className="divide-y divide-border">
-                {rows.map(([k, v, hint]) => (
-                  <ListRow as="div" key={k} size="auto">
-                    <dt className="w-32 shrink-0 font-mono text-xs">{k}</dt>
-                    <dd className="w-40 shrink-0 font-mono text-[13px]">{v}</dd>
-                    <span className="flex-1 text-xs text-muted-foreground hidden sm:block">{hint}</span>
-                    <CopyButton text={v} reveal />
-                  </ListRow>
-                ))}
-              </dl>
-            </ToolPanel>
-            <CodeOutput title="Handle this key" tabs={[{ id: "js", label: "JavaScript", code: js }, { id: "react", label: "React", code: react }]} />
+            <span className="font-mono text-6xl font-semibold tabular-nums">{last.keyCode}</span>
+            <span className="text-lg font-medium">{combo}</span>
+            <span className="text-xs text-muted-foreground">{focused ? "Press another key" : "Click here to capture keys"}</span>
+          </>
+        ) : (
+          <>
+            <Keyboard className="w-8 h-8 text-muted-foreground" />
+            <span className="text-sm font-medium">{focused ? "Press any key…" : "Click here, then press a key"}</span>
+            <span className="text-xs text-muted-foreground">Keys are only captured inside this box. Tab moves focus away.</span>
           </>
         )}
-
-        {history.length > 1 && (
-          <ToolPanel title="Recent keys" bodyClassName="p-3 flex flex-wrap gap-1.5">
-            {history.map((h) => (
-              <StatusBadge key={h.id}>
-                {display(h.key)} <span className="text-muted-foreground font-mono ml-1">{h.code} · {h.keyCode}</span>
-              </StatusBadge>
-            ))}
-          </ToolPanel>
-        )}
       </div>
-    </ToolLayout>
+
+      {last && (
+        <>
+          <ToolPanel title="Event properties">
+            <dl className="divide-y divide-border">
+              {rows.map(([k, v, hint]) => (
+                <ListRow as="div" key={k} size="auto">
+                  <dt className="w-32 shrink-0 font-mono text-xs">{k}</dt>
+                  <dd className="w-40 shrink-0 font-mono text-[13px]">{v}</dd>
+                  <span className="flex-1 text-xs text-muted-foreground hidden sm:block">{hint}</span>
+                  <CopyButton text={v} reveal />
+                </ListRow>
+              ))}
+            </dl>
+          </ToolPanel>
+          <CodeOutput title="Handle this key" tabs={[{ id: "js", label: "JavaScript", code: js }, { id: "react", label: "React", code: react }]} />
+        </>
+      )}
+
+      {history.length > 1 && (
+        <ToolPanel title="Recent keys" bodyClassName="p-3 flex flex-wrap gap-1.5">
+          {history.map((h) => (
+            <StatusBadge key={h.id}>
+              {display(h.key)} <span className="text-muted-foreground font-mono ml-1">{h.code} · {h.keyCode}</span>
+            </StatusBadge>
+          ))}
+        </ToolPanel>
+      )}
+    </div>
   );
 }

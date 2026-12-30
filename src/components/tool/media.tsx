@@ -434,7 +434,6 @@ export function MediaTool({ media, options, action, preview, resultPreview, chil
             </div>
           ) : (
             <div className="p-4 flex justify-center bg-dots">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={result.url} alt="Result" className="max-h-[50vh] max-w-full" />
             </div>
           )}

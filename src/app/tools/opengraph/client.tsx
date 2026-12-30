@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, ToolPanel, ListRow } from "@/components/tool";
+import { CodeArea, CodeOutput, Field, ListRow, OptionsLayout, Segmented, ToolPanel } from "@/components/tool";
 import { attr } from "@/lib/html-escape";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +46,6 @@ function extract(html: string): { og: OG; raw: [string, string][] } {
 
 function Img({ src, className }: { src: string; className: string }) {
   // Only loads the image URL the user typed or pasted themselves.
-  // eslint-disable-next-line @next/next/no-img-element
   return src ? <img src={src} alt="" className={cn("object-cover bg-muted", className)} /> : <div className={cn("bg-muted flex items-center justify-center text-[11px] text-muted-foreground", className)}>No og:image</div>;
 }
 
@@ -176,39 +174,37 @@ export default function OpenGraphGenerator() {
     );
 
   return (
-    <ToolLayout toolId="opengraph">
-      <div className="space-y-3">
-        <Segmented value={mode} onChange={setMode} options={[{ value: "build", label: "Generate tags" }, { value: "audit", label: "Audit existing page" }]} />
-        <OptionsLayout options={options}>
-          <ToolPanel title="Previews">
-            <Previews og={shown} />
-          </ToolPanel>
-          {mode === "build" ? (
-            <CodeOutput title="Tags for <head>" tabs={[{ id: "html", label: "HTML", code: tags }]} />
-          ) : extracted ? (
-            <div className="grid gap-3 md:grid-cols-2">
-              <ToolPanel title="Checks">
-                <ul className="divide-y divide-border">
-                  {audit(extracted.og).map((c) => (
-                    <ListRow key={c.label} size="sm" className="gap-2">
-                      {c.ok ? <Check className="w-4 h-4 text-success" /> : <X className="w-4 h-4 text-destructive" />} {c.label}
-                    </ListRow>
-                  ))}
-                </ul>
-              </ToolPanel>
-              <ToolPanel title={`Found ${extracted.raw.length} tags`}>
-                <ul className="divide-y divide-border max-h-80 overflow-auto custom-scrollbar font-mono text-[12px]">
-                  {extracted.raw.map(([k, v], i) => (
-                    <li key={i} className="px-3.5 py-1.5"><span className="text-muted-foreground">{k}</span> <span className="break-all">{v}</span></li>
-                  ))}
-                </ul>
-              </ToolPanel>
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground px-0.5">Paste a page&apos;s HTML to see how it will look when shared. Nothing is fetched or uploaded — for a live URL, open it, choose View Source and copy the &lt;head&gt;.</p>
-          )}
-        </OptionsLayout>
-      </div>
-    </ToolLayout>
+    <div className="space-y-3">
+      <Segmented value={mode} onChange={setMode} options={[{ value: "build", label: "Generate tags" }, { value: "audit", label: "Audit existing page" }]} />
+      <OptionsLayout options={options}>
+        <ToolPanel title="Previews">
+          <Previews og={shown} />
+        </ToolPanel>
+        {mode === "build" ? (
+          <CodeOutput title="Tags for <head>" tabs={[{ id: "html", label: "HTML", code: tags }]} />
+        ) : extracted ? (
+          <div className="grid gap-3 md:grid-cols-2">
+            <ToolPanel title="Checks">
+              <ul className="divide-y divide-border">
+                {audit(extracted.og).map((c) => (
+                  <ListRow key={c.label} size="sm" className="gap-2">
+                    {c.ok ? <Check className="w-4 h-4 text-success" /> : <X className="w-4 h-4 text-destructive" />} {c.label}
+                  </ListRow>
+                ))}
+              </ul>
+            </ToolPanel>
+            <ToolPanel title={`Found ${extracted.raw.length} tags`}>
+              <ul className="divide-y divide-border max-h-80 overflow-auto custom-scrollbar font-mono text-[12px]">
+                {extracted.raw.map(([k, v], i) => (
+                  <li key={i} className="px-3.5 py-1.5"><span className="text-muted-foreground">{k}</span> <span className="break-all">{v}</span></li>
+                ))}
+              </ul>
+            </ToolPanel>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground px-0.5">Paste a page&apos;s HTML to see how it will look when shared. Nothing is fetched or uploaded — for a live URL, open it, choose View Source and copy the &lt;head&gt;.</p>
+        )}
+      </OptionsLayout>
+    </div>
   );
 }

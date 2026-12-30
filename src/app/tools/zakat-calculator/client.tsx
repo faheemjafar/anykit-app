@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, Stat, StatGrid, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
@@ -179,37 +178,35 @@ export default function ZakatCalculator() {
   );
 
   return (
-    <ToolLayout toolId="zakat-calculator">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-5 flex flex-wrap items-center gap-4">
-          <div className="flex-1 min-w-48">
-            <p className="text-xs text-muted-foreground">Zakat due (2.5%)</p>
-            <p className="text-4xl font-semibold tabular-nums">{money(zakat)}</p>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-5 flex flex-wrap items-center gap-4">
+        <div className="flex-1 min-w-48">
+          <p className="text-xs text-muted-foreground">Zakat due (2.5%)</p>
+          <p className="text-4xl font-semibold tabular-nums">{money(zakat)}</p>
+        </div>
+        {!priced ? <StatusBadge tone="warning">{loading ? "Loading prices…" : `${s.nisab} price unavailable`}</StatusBadge> : due ? <StatusBadge tone="success">Above nisab — zakat is due</StatusBadge> : <StatusBadge>Below nisab — no zakat due</StatusBadge>}
+      </ToolPanel>
+      <StatGrid>
+        <Stat label="Total assets" value={money(assets)} />
+        <Stat label="Deductions" value={money(liabilities)} />
+        <Stat label="Net zakatable" value={money(net)} hint={liabilities > assets ? "Deductions exceed assets" : undefined} />
+        <Stat label="Nisab" value={priced ? money(nisab) : "—"} hint={s.nisab} />
+      </StatGrid>
+      <ToolPanel title="Assets held for a lunar year" bodyClassName="p-3 grid gap-3 sm:grid-cols-2">
+        {ASSETS.map(([k, l, h]) => money$(k, l, h))}
+        <Field label="Gold owned (grams)" hint={goldValue ? `≈ ${money(goldValue)}` : "Jewellery, coins, bars"} htmlFor="z-gg">
+          <div className="flex gap-1.5">
+            <AmountInput id="z-gg" value={s.goldG} onChange={(v) => setS((x) => ({ ...x, goldG: v }))} />
+            <NativeSelect value={s.karat} onChange={set("karat")} aria-label="Karat">{Object.keys(KARAT).map((k) => <option key={k} value={k}>{k}k</option>)}</NativeSelect>
           </div>
-          {!priced ? <StatusBadge tone="warning">{loading ? "Loading prices…" : `${s.nisab} price unavailable`}</StatusBadge> : due ? <StatusBadge tone="success">Above nisab — zakat is due</StatusBadge> : <StatusBadge>Below nisab — no zakat due</StatusBadge>}
-        </ToolPanel>
-        <StatGrid>
-          <Stat label="Total assets" value={money(assets)} />
-          <Stat label="Deductions" value={money(liabilities)} />
-          <Stat label="Net zakatable" value={money(net)} hint={liabilities > assets ? "Deductions exceed assets" : undefined} />
-          <Stat label="Nisab" value={priced ? money(nisab) : "—"} hint={s.nisab} />
-        </StatGrid>
-        <ToolPanel title="Assets held for a lunar year" bodyClassName="p-3 grid gap-3 sm:grid-cols-2">
-          {ASSETS.map(([k, l, h]) => money$(k, l, h))}
-          <Field label="Gold owned (grams)" hint={goldValue ? `≈ ${money(goldValue)}` : "Jewellery, coins, bars"} htmlFor="z-gg">
-            <div className="flex gap-1.5">
-              <AmountInput id="z-gg" value={s.goldG} onChange={(v) => setS((x) => ({ ...x, goldG: v }))} />
-              <NativeSelect value={s.karat} onChange={set("karat")} aria-label="Karat">{Object.keys(KARAT).map((k) => <option key={k} value={k}>{k}k</option>)}</NativeSelect>
-            </div>
-          </Field>
-          <Field label="Silver owned (grams)" hint={silverValue ? `≈ ${money(silverValue)}` : undefined} htmlFor="z-sg"><AmountInput id="z-sg" value={s.silverG} onChange={(v) => setS((x) => ({ ...x, silverG: v }))} /></Field>
-        </ToolPanel>
-        <ToolPanel title="Deductions" bodyClassName="p-3 grid gap-3 sm:grid-cols-2">
-          {money$("debts", "Debts due now", "Loan instalments and money owed that are currently payable")}
-          {money$("bills", "Unpaid bills", "Rent, utilities, taxes and wages due")}
-        </ToolPanel>
-        <p className="text-[11px] text-muted-foreground">A general guide following common scholarly positions. Treatment of jewellery for personal use, pensions and long-term debts differs between schools — consult a scholar for your situation.</p>
-      </OptionsLayout>
-    </ToolLayout>
+        </Field>
+        <Field label="Silver owned (grams)" hint={silverValue ? `≈ ${money(silverValue)}` : undefined} htmlFor="z-sg"><AmountInput id="z-sg" value={s.silverG} onChange={(v) => setS((x) => ({ ...x, silverG: v }))} /></Field>
+      </ToolPanel>
+      <ToolPanel title="Deductions" bodyClassName="p-3 grid gap-3 sm:grid-cols-2">
+        {money$("debts", "Debts due now", "Loan instalments and money owed that are currently payable")}
+        {money$("bills", "Unpaid bills", "Rent, utilities, taxes and wages due")}
+      </ToolPanel>
+      <p className="text-[11px] text-muted-foreground">A general guide following common scholarly positions. Treatment of jewellery for personal use, pensions and long-term debts differs between schools — consult a scholar for your situation.</p>
+    </OptionsLayout>
   );
 }

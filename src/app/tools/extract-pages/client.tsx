@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Files } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
-import { PagePicker, PdfTool, StatusBadge, downloadFile, parsePageList, suffixName, usePdfFile } from "@/components/tool";
+import { downloadFile, PagePicker, parsePageList, PdfTool, StatusBadge, suffixName, usePdfFile } from "@/components/tool";
 
 export default function ExtractPages() {
   const [pagesToExtract, setPagesToExtract] = useState("");
@@ -25,14 +24,12 @@ export default function ExtractPages() {
     }, "Failed to extract pages.");
 
   return (
-    <ToolLayout toolId="extract-pages">
-      <PdfTool
-        pdf={pdf}
-        optionsTitle="Pages to extract"
-        options={<PagePicker value={pagesToExtract} onChange={setPagesToExtract} pageCount={pageCount} label="Pages to extract" />}
-        footerInfo={canRun ? <StatusBadge>{selected!.length} of {pageCount} pages</StatusBadge> : undefined}
-        action={{ label: "Extract pages", busyLabel: "Extracting…", icon: <Files />, onClick: extract, disabled: !canRun }}
-      />
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      optionsTitle="Pages to extract"
+      options={<PagePicker value={pagesToExtract} onChange={setPagesToExtract} pageCount={pageCount} label="Pages to extract" />}
+      footerInfo={canRun ? <StatusBadge>{selected!.length} of {pageCount} pages</StatusBadge> : undefined}
+      action={{ label: "Extract pages", busyLabel: "Extracting…", icon: <Files />, onClick: extract, disabled: !canRun }}
+    />
   );
 }

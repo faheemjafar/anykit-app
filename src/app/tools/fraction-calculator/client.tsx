@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { create, all, type Fraction } from "mathjs";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Stat, StatGrid, ToolAlert, ToolPanel, Chip } from "@/components/tool";
+import { Chip, CopyButton, Stat, StatGrid, ToolAlert, ToolPanel } from "@/components/tool";
 
 const m = create(all, { number: "Fraction" });
 
@@ -61,35 +60,33 @@ export default function FractionCalculator() {
   const dec = res && "f" in res ? Number(res.f!.valueOf()) : 0;
 
   return (
-    <ToolLayout toolId="fraction-calculator">
-      <div className="space-y-3 max-w-3xl">
-        <ToolPanel bodyClassName="p-3.5 space-y-2">
-          <Input value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="e.g. 2 1/3 + 5/6" className="h-12 text-xl font-mono" spellCheck={false} autoFocus />
-          <div className="flex flex-wrap gap-1">
-            {EXAMPLES.map((e) => <Chip key={e} onClick={() => setExpr(e)} size="sm" className="font-mono">{e}</Chip>)}
+    <div className="space-y-3 max-w-3xl">
+      <ToolPanel bodyClassName="p-3.5 space-y-2">
+        <Input value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="e.g. 2 1/3 + 5/6" className="h-12 text-xl font-mono" spellCheck={false} autoFocus />
+        <div className="flex flex-wrap gap-1">
+          {EXAMPLES.map((e) => <Chip key={e} onClick={() => setExpr(e)} size="sm" className="font-mono">{e}</Chip>)}
+        </div>
+        <p className="text-[11px] text-muted-foreground">Use / for fractions, a space for mixed numbers (2 1/3), and + − × ÷ or * /. Decimals are converted to exact fractions.</p>
+      </ToolPanel>
+      {res && "error" in res && <ToolAlert tone="error">{res.error}</ToolAlert>}
+      {p && (
+        <>
+          <ToolPanel bodyClassName="p-6 flex items-center justify-center gap-4">
+            <span className="text-muted-foreground text-2xl">=</span>
+            <Big f={p} />
+          </ToolPanel>
+          <StatGrid>
+            <Stat label="Simplified" value={p.improper} />
+            <Stat label="Mixed number" value={p.mixed} />
+            <Stat label="Decimal" value={Number.isInteger(dec) ? String(dec) : dec.toPrecision(12).replace(/0+$/, "")} />
+            <Stat label="Percent" value={`${Number((dec * 100).toPrecision(10))}%`} />
+          </StatGrid>
+          <div className="flex gap-2">
+            <CopyButton text={p.improper} label="Copy fraction" />
+            <CopyButton text={p.mixed} label="Copy mixed" />
           </div>
-          <p className="text-[11px] text-muted-foreground">Use / for fractions, a space for mixed numbers (2 1/3), and + − × ÷ or * /. Decimals are converted to exact fractions.</p>
-        </ToolPanel>
-        {res && "error" in res && <ToolAlert tone="error">{res.error}</ToolAlert>}
-        {p && (
-          <>
-            <ToolPanel bodyClassName="p-6 flex items-center justify-center gap-4">
-              <span className="text-muted-foreground text-2xl">=</span>
-              <Big f={p} />
-            </ToolPanel>
-            <StatGrid>
-              <Stat label="Simplified" value={p.improper} />
-              <Stat label="Mixed number" value={p.mixed} />
-              <Stat label="Decimal" value={Number.isInteger(dec) ? String(dec) : dec.toPrecision(12).replace(/0+$/, "")} />
-              <Stat label="Percent" value={`${Number((dec * 100).toPrecision(10))}%`} />
-            </StatGrid>
-            <div className="flex gap-2">
-              <CopyButton text={p.improper} label="Copy fraction" />
-              <CopyButton text={p.mixed} label="Copy mixed" />
-            </div>
-          </>
-        )}
-      </div>
-    </ToolLayout>
+        </>
+      )}
+    </div>
   );
 }

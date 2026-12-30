@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 import { Button } from "@/components/ui/button";
 
@@ -57,44 +56,42 @@ export default function TextSorter() {
   }, [input, by, desc, caseSensitive, unique, dropEmpty, trim, seed]);
 
   return (
-    <ToolLayout toolId="text-sorter">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        sample={SAMPLE}
-        filename="sorted.txt"
-        outputLabel={unique && removed ? `Sorted · ${removed} duplicate${removed === 1 ? "" : "s"} removed` : "Sorted"}
-        options={
-          <>
-            <Field label="Sort by">
-              <Segmented
-                size="sm"
-                value={by}
-                onChange={(v) => { setBy(v); if (v === "random") setSeed(Date.now() % 100000); }}
-                options={[
-                  { value: "natural", label: "Natural (2 < 10)" },
-                  { value: "alpha", label: "A–Z" },
-                  { value: "length", label: "Length" },
-                  { value: "numeric", label: "Number" },
-                  { value: "random", label: "Shuffle" },
-                ]}
-              />
-            </Field>
-            {by === "random" ? (
-              <Button variant="outline" onClick={() => setSeed((s) => s + 7919)}>
-                Reshuffle
-              </Button>
-            ) : (
-              <Toggle label="Descending" checked={desc} onChange={setDesc} />
-            )}
-            <Toggle label="Case-sensitive" checked={caseSensitive} onChange={setCaseSensitive} />
-            <Toggle label="Remove duplicates" checked={unique} onChange={setUnique} />
-            <Toggle label="Drop empty lines" checked={dropEmpty} onChange={setDropEmpty} />
-            <Toggle label="Trim lines" checked={trim} onChange={setTrim} />
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      sample={SAMPLE}
+      filename="sorted.txt"
+      outputLabel={unique && removed ? `Sorted · ${removed} duplicate${removed === 1 ? "" : "s"} removed` : "Sorted"}
+      options={
+        <>
+          <Field label="Sort by">
+            <Segmented
+              size="sm"
+              value={by}
+              onChange={(v) => { setBy(v); if (v === "random") setSeed(Date.now() % 100000); }}
+              options={[
+                { value: "natural", label: "Natural (2 < 10)" },
+                { value: "alpha", label: "A–Z" },
+                { value: "length", label: "Length" },
+                { value: "numeric", label: "Number" },
+                { value: "random", label: "Shuffle" },
+              ]}
+            />
+          </Field>
+          {by === "random" ? (
+            <Button variant="outline" onClick={() => setSeed((s) => s + 7919)}>
+              Reshuffle
+            </Button>
+          ) : (
+            <Toggle label="Descending" checked={desc} onChange={setDesc} />
+          )}
+          <Toggle label="Case-sensitive" checked={caseSensitive} onChange={setCaseSensitive} />
+          <Toggle label="Remove duplicates" checked={unique} onChange={setUnique} />
+          <Toggle label="Drop empty lines" checked={dropEmpty} onChange={setDropEmpty} />
+          <Toggle label="Trim lines" checked={trim} onChange={setTrim} />
+        </>
+      }
+    />
   );
 }

@@ -88,7 +88,7 @@ src/
 │   ├── tool/                    # Shared tool primitives (ToolPanel, CodeArea, FileDropzone, …)
 │   ├── ui/                      # shadcn/ui primitives
 │   ├── tool-page.tsx            # Metadata, JSON-LD and guide around every tool
-│   ├── tool-layout.tsx          # Header wrapper every tool renders inside
+│   ├── tool-layout.tsx          # Header and width around every tool (applied by tool-page)
 │   └── command-palette.tsx      # ⌘K
 ├── content/                     # Server-rendered guide text per tool / category
 ├── hooks/                       # use-settings, use-persistent-tools, use-toast, use-ffmpeg
@@ -114,7 +114,7 @@ Issues and pull requests are welcome.
    npm run new:tool -- <tool-id> <category> "<Name>" "<Group>"
    ```
 2. Fill in the description, `icon` and `tags` in `src/lib/tools/registry/<category>.ts`. Icons are typed; add new Lucide names to `src/components/tool-icons.ts`.
-3. Build the UI in `client.tsx` inside `<ToolLayout>` from `@/components/tool` (`ToolPanel`, `SplitLayout`, `OptionsLayout`, `CodeArea`, `FileDropzone`, `Field`, `Segmented`, `Chip`, `CopyButton`, …). See `json-formatter`, `merge-pdf`, `qr-generator` or `image-compressor` for reference.
+3. Build the UI in `client.tsx` from `@/components/tool` (`ToolPanel`, `SplitLayout`, `OptionsLayout`, `CodeArea`, `FileDropzone`, `Field`, `Segmented`, `Chip`, `CopyButton`, …). See `json-formatter`, `merge-pdf`, `qr-generator` or `image-compressor` for reference.
 4. Optionally add guide content in `src/content/tools/<tool-id>.ts` and pass it to `defineToolPage` in `page.tsx`. It renders under the tool and feeds the FAQ/HowTo schema.
 5. Keep processing client-side, use exactly one `<Button size="lg">` for the primary action, and check both themes.
 

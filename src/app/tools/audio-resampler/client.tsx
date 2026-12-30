@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { AudioLines } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { Field, MediaTool, Segmented, formatBytes, stem, useMediaFile } from "@/components/tool";
+import { Field, formatBytes, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 const RATES = ["8000", "16000", "22050", "32000", "44100", "48000", "88200", "96000"] as const;
 type Rate = (typeof RATES)[number];
@@ -38,47 +37,45 @@ export default function AudioResampler() {
   };
 
   return (
-    <ToolLayout toolId="audio-resampler">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Sample rate">
-              <Segmented size="sm" value={rate} onChange={setRate} options={RATES.map((r) => ({ value: r, label: `${Number(r) / 1000}k` }))} className="flex-wrap" />
-            </Field>
-            <Field label="Bit depth">
-              <Segmented size="sm" value={depth} onChange={setDepth} options={(Object.keys(DEPTHS) as Depth[]).map((k) => ({ value: k, label: DEPTHS[k].label }))} />
-            </Field>
-            <Field label="Container" hint={depth === "f32" ? "FLAC doesn't support float — WAV will be used." : "FLAC is lossless and about half the size of WAV."}>
-              <Segmented
-                size="sm"
-                value={container}
-                onChange={setContainer}
-                options={[
-                  { value: "wav", label: "WAV" },
-                  { value: "flac", label: "FLAC" },
-                ]}
-              />
-            </Field>
-            <Field label="Channels">
-              <Segmented
-                size="sm"
-                value={channels}
-                onChange={setChannels}
-                options={[
-                  { value: "keep", label: "Keep" },
-                  { value: "1", label: "Mono" },
-                  { value: "2", label: "Stereo" },
-                ]}
-              />
-            </Field>
-            {Number.isFinite(dur) && fmt === "wav" && (
-              <p className="text-[11px] text-muted-foreground tabular-nums">≈ {formatBytes(dur * Number(rate) * d.bytes * (channels === "1" ? 1 : 2))} WAV</p>
-            )}
-          </>
-        }
-        action={{ label: `Resample to ${Number(rate) / 1000} kHz`, busyLabel: "Resampling", icon: <AudioLines />, onClick: resample }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Sample rate">
+            <Segmented size="sm" value={rate} onChange={setRate} options={RATES.map((r) => ({ value: r, label: `${Number(r) / 1000}k` }))} className="flex-wrap" />
+          </Field>
+          <Field label="Bit depth">
+            <Segmented size="sm" value={depth} onChange={setDepth} options={(Object.keys(DEPTHS) as Depth[]).map((k) => ({ value: k, label: DEPTHS[k].label }))} />
+          </Field>
+          <Field label="Container" hint={depth === "f32" ? "FLAC doesn't support float — WAV will be used." : "FLAC is lossless and about half the size of WAV."}>
+            <Segmented
+              size="sm"
+              value={container}
+              onChange={setContainer}
+              options={[
+                { value: "wav", label: "WAV" },
+                { value: "flac", label: "FLAC" },
+              ]}
+            />
+          </Field>
+          <Field label="Channels">
+            <Segmented
+              size="sm"
+              value={channels}
+              onChange={setChannels}
+              options={[
+                { value: "keep", label: "Keep" },
+                { value: "1", label: "Mono" },
+                { value: "2", label: "Stereo" },
+              ]}
+            />
+          </Field>
+          {Number.isFinite(dur) && fmt === "wav" && (
+            <p className="text-[11px] text-muted-foreground tabular-nums">≈ {formatBytes(dur * Number(rate) * d.bytes * (channels === "1" ? 1 : 2))} WAV</p>
+          )}
+        </>
+      }
+      action={{ label: `Resample to ${Number(rate) / 1000} kHz`, busyLabel: "Resampling", icon: <AudioLines />, onClick: resample }}
+    />
   );
 }

@@ -3,10 +3,9 @@
 import { useMemo, useState } from "react";
 import { fromZonedTime, formatInTimeZone } from "date-fns-tz";
 import { Clock, Plus, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, OptionsLayout, Segmented, ToolPanel, ListRow } from "@/components/tool";
+import { CopyButton, Field, ListRow, OptionsLayout, Segmented, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const ALL_ZONES: string[] = (() => {
@@ -58,7 +57,7 @@ function ZoneInput({ value, onChange, id }: { value: string; onChange: (tz: stri
 export default function TimeZoneConverter() {
   // Depends on the browser's zone and clock, so render only on the client.
   const mounted = useMounted();
-  if (!mounted) return <ToolLayout toolId="time-zone-converter"><div className="h-96 rounded-md border border-border bg-card" /></ToolLayout>;
+  if (!mounted) return <div className="h-96 rounded-md border border-border bg-card" />;
   return <Converter />;
 }
 
@@ -121,59 +120,57 @@ function Converter() {
   );
 
   return (
-    <ToolLayout toolId="time-zone-converter">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title={instant ? `${formatInTimeZone(instant, fromTz, `EEE d MMM, ${fmt}`)} in ${pretty(fromTz)}` : "Enter a date and time"}
-          footer={
-            <div className="flex items-center gap-2 w-full">
-              <div className="flex-1">
-                <Input list="add-tz-list" value={adding} onChange={(e) => { setAdding(e.target.value); if (ALL_ZONES.includes(e.target.value)) add(e.target.value); }} placeholder="Add a time zone… (e.g. Europe/Berlin)" className="font-mono" />
-                <datalist id="add-tz-list">
-                  {ALL_ZONES.map((z) => (
-                    <option key={z} value={z} />
-                  ))}
-                </datalist>
-              </div>
-              <Button variant="outline" size="icon" onClick={() => add(adding)} disabled={!ALL_ZONES.includes(adding)} aria-label="Add zone">
-                <Plus />
-              </Button>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={instant ? `${formatInTimeZone(instant, fromTz, `EEE d MMM, ${fmt}`)} in ${pretty(fromTz)}` : "Enter a date and time"}
+        footer={
+          <div className="flex items-center gap-2 w-full">
+            <div className="flex-1">
+              <Input list="add-tz-list" value={adding} onChange={(e) => { setAdding(e.target.value); if (ALL_ZONES.includes(e.target.value)) add(e.target.value); }} placeholder="Add a time zone… (e.g. Europe/Berlin)" className="font-mono" />
+              <datalist id="add-tz-list">
+                {ALL_ZONES.map((z) => (
+                  <option key={z} value={z} />
+                ))}
+              </datalist>
             </div>
-          }
-        >
-          {instant && (
-            <ul className="divide-y divide-border">
-              {targets.map((tz) => {
-                const day = formatInTimeZone(instant, tz, "yyyy-MM-dd");
-                const diff = Math.round((Date.parse(day) - Date.parse(sourceDay)) / 86400000);
-                const hour = Number(formatInTimeZone(instant, tz, "H"));
-                const text = `${formatInTimeZone(instant, tz, `${fmt}, EEE d MMM yyyy`)} (${pretty(tz)})`;
-                return (
-                  <ListRow key={tz} className="h-14">
-                    <span className={"w-2 h-2 rounded-full shrink-0 " + (hour >= 8 && hour < 18 ? "bg-emerald-500" : hour >= 6 && hour < 22 ? "bg-amber-500" : "bg-stone-400")} title={hour >= 8 && hour < 18 ? "Working hours" : hour >= 6 && hour < 22 ? "Evening / morning" : "Night"} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium truncate">{pretty(tz)}</p>
-                      <p className="text-[11px] text-muted-foreground">{offsetLabel(instant, tz)} · {formatInTimeZone(instant, tz, "zzz")}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-mono text-lg tabular-nums leading-tight">{formatInTimeZone(instant, tz, fmt)}</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {formatInTimeZone(instant, tz, "EEE d MMM")}
-                        {diff !== 0 && <span className="ml-1 font-medium text-foreground">{diff > 0 ? `+${diff}` : diff} day</span>}
-                      </p>
-                    </div>
-                    <CopyButton text={text} reveal />
-                    <Button variant="ghost" size="icon-sm" onClick={() => setTargets((t) => t.filter((x) => x !== tz))} aria-label={`Remove ${tz}`} className="reveal-on-hover text-muted-foreground">
-                      <X />
-                    </Button>
-                  </ListRow>
-                );
-              })}
-            </ul>
-          )}
-        </ToolPanel>
-        <p className="text-[11px] text-muted-foreground px-0.5">Daylight-saving changes are applied automatically for the chosen date. Green = 08:00–18:00 local.</p>
-      </OptionsLayout>
-    </ToolLayout>
+            <Button variant="outline" size="icon" onClick={() => add(adding)} disabled={!ALL_ZONES.includes(adding)} aria-label="Add zone">
+              <Plus />
+            </Button>
+          </div>
+        }
+      >
+        {instant && (
+          <ul className="divide-y divide-border">
+            {targets.map((tz) => {
+              const day = formatInTimeZone(instant, tz, "yyyy-MM-dd");
+              const diff = Math.round((Date.parse(day) - Date.parse(sourceDay)) / 86400000);
+              const hour = Number(formatInTimeZone(instant, tz, "H"));
+              const text = `${formatInTimeZone(instant, tz, `${fmt}, EEE d MMM yyyy`)} (${pretty(tz)})`;
+              return (
+                <ListRow key={tz} className="h-14">
+                  <span className={"w-2 h-2 rounded-full shrink-0 " + (hour >= 8 && hour < 18 ? "bg-emerald-500" : hour >= 6 && hour < 22 ? "bg-amber-500" : "bg-stone-400")} title={hour >= 8 && hour < 18 ? "Working hours" : hour >= 6 && hour < 22 ? "Evening / morning" : "Night"} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-medium truncate">{pretty(tz)}</p>
+                    <p className="text-[11px] text-muted-foreground">{offsetLabel(instant, tz)} · {formatInTimeZone(instant, tz, "zzz")}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-lg tabular-nums leading-tight">{formatInTimeZone(instant, tz, fmt)}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {formatInTimeZone(instant, tz, "EEE d MMM")}
+                      {diff !== 0 && <span className="ml-1 font-medium text-foreground">{diff > 0 ? `+${diff}` : diff} day</span>}
+                    </p>
+                  </div>
+                  <CopyButton text={text} reveal />
+                  <Button variant="ghost" size="icon-sm" onClick={() => setTargets((t) => t.filter((x) => x !== tz))} aria-label={`Remove ${tz}`} className="reveal-on-hover text-muted-foreground">
+                    <X />
+                  </Button>
+                </ListRow>
+              );
+            })}
+          </ul>
+        )}
+      </ToolPanel>
+      <p className="text-[11px] text-muted-foreground px-0.5">Daylight-saving changes are applied automatically for the chosen date. Green = 08:00–18:00 local.</p>
+    </OptionsLayout>
   );
 }

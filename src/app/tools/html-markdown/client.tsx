@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import TurndownService from "turndown";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform } from "@/components/tool";
 
 const SAMPLE = `<h1>Release notes</h1>
@@ -35,34 +34,32 @@ export default function HTMLToMarkdown() {
   }, [input, heading, bullet, code, links]);
 
   return (
-    <ToolLayout toolId="html-markdown">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        inputLabel="HTML"
-        outputLabel="Markdown"
-        filename="converted.md"
-        placeholder="Paste HTML…"
-        options={
-          <>
-            <Field label="Headings">
-              <Segmented size="sm" value={heading} onChange={setHeading} options={[{ value: "atx", label: "# ATX" }, { value: "setext", label: "Underline" }]} />
-            </Field>
-            <Field label="Bullets">
-              <Segmented size="sm" value={bullet} onChange={setBullet} options={[{ value: "-", label: "-" }, { value: "*", label: "*" }, { value: "+", label: "+" }]} />
-            </Field>
-            <Field label="Code blocks">
-              <Segmented size="sm" value={code} onChange={setCode} options={[{ value: "fenced", label: "``` Fenced" }, { value: "indented", label: "Indented" }]} />
-            </Field>
-            <Field label="Links">
-              <Segmented size="sm" value={links} onChange={setLinks} options={[{ value: "inlined", label: "Inline" }, { value: "referenced", label: "Reference" }]} />
-            </Field>
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      inputLabel="HTML"
+      outputLabel="Markdown"
+      filename="converted.md"
+      placeholder="Paste HTML…"
+      options={
+        <>
+          <Field label="Headings">
+            <Segmented size="sm" value={heading} onChange={setHeading} options={[{ value: "atx", label: "# ATX" }, { value: "setext", label: "Underline" }]} />
+          </Field>
+          <Field label="Bullets">
+            <Segmented size="sm" value={bullet} onChange={setBullet} options={[{ value: "-", label: "-" }, { value: "*", label: "*" }, { value: "+", label: "+" }]} />
+          </Field>
+          <Field label="Code blocks">
+            <Segmented size="sm" value={code} onChange={setCode} options={[{ value: "fenced", label: "``` Fenced" }, { value: "indented", label: "Indented" }]} />
+          </Field>
+          <Field label="Links">
+            <Segmented size="sm" value={links} onChange={setLinks} options={[{ value: "inlined", label: "Inline" }, { value: "referenced", label: "Reference" }]} />
+          </Field>
+        </>
+      }
+    />
   );
 }

@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { ClearButton, CodeArea, CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 
@@ -45,57 +44,55 @@ export default function TextBinaryConverter() {
   };
 
   return (
-    <ToolLayout toolId="text-binary">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3 flex flex-wrap items-end gap-4">
-          <Field label="Direction">
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3 flex flex-wrap items-end gap-4">
+        <Field label="Direction">
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "encode", label: "Text → code" },
+              { value: "decode", label: "Code → text" },
+            ]}
+          />
+        </Field>
+        <Field label="Format">
+          <Segmented
+            value={base}
+            onChange={setBase}
+            options={[
+              { value: "2", label: "Binary" },
+              { value: "16", label: "Hex" },
+              { value: "8", label: "Octal" },
+              { value: "10", label: "Decimal" },
+            ]}
+          />
+        </Field>
+        {mode === "encode" && (
+          <Field label="Separator">
             <Segmented
-              value={mode}
-              onChange={setMode}
+              value={spaced ? "space" : "none"}
+              onChange={(v) => setSpaced(v === "space")}
               options={[
-                { value: "encode", label: "Text → code" },
-                { value: "decode", label: "Code → text" },
+                { value: "space", label: "Space" },
+                { value: "none", label: "None" },
               ]}
             />
           </Field>
-          <Field label="Format">
-            <Segmented
-              value={base}
-              onChange={setBase}
-              options={[
-                { value: "2", label: "Binary" },
-                { value: "16", label: "Hex" },
-                { value: "8", label: "Octal" },
-                { value: "10", label: "Decimal" },
-              ]}
-            />
-          </Field>
-          {mode === "encode" && (
-            <Field label="Separator">
-              <Segmented
-                value={spaced ? "space" : "none"}
-                onChange={(v) => setSpaced(v === "space")}
-                options={[
-                  { value: "space", label: "Space" },
-                  { value: "none", label: "None" },
-                ]}
-              />
-            </Field>
-          )}
-          <Button variant="outline" onClick={swap} disabled={!result.text} className="ml-auto">
-            <ArrowUpDown /> Swap
-          </Button>
+        )}
+        <Button variant="outline" onClick={swap} disabled={!result.text} className="ml-auto">
+          <ArrowUpDown /> Swap
+        </Button>
+      </ToolPanel>
+      <SplitLayout>
+        <ToolPanel title={mode === "encode" ? "Text" : "Code"} actions={<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />}>
+          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={260} placeholder={mode === "encode" ? "Type text…" : "01001000 01101001"} />
         </ToolPanel>
-        <SplitLayout>
-          <ToolPanel title={mode === "encode" ? "Text" : "Code"} actions={<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />}>
-            <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={260} placeholder={mode === "encode" ? "Type text…" : "01001000 01101001"} />
-          </ToolPanel>
-          <ToolPanel title={mode === "encode" ? "Code" : "Text"} actions={<><StatusBadge>{new TextEncoder().encode(mode === "encode" ? input : result.text).length} bytes</StatusBadge><CopyButton text={result.text} iconOnly /></>}>
-            <CodeArea value={result.text} readOnly minHeight={260} />
-          </ToolPanel>
-        </SplitLayout>
-        {result.error && <ToolAlert tone="warning">{result.error}</ToolAlert>}
-      </div>
-    </ToolLayout>
+        <ToolPanel title={mode === "encode" ? "Code" : "Text"} actions={<><StatusBadge>{new TextEncoder().encode(mode === "encode" ? input : result.text).length} bytes</StatusBadge><CopyButton text={result.text} iconOnly /></>}>
+          <CodeArea value={result.text} readOnly minHeight={260} />
+        </ToolPanel>
+      </SplitLayout>
+      {result.error && <ToolAlert tone="warning">{result.error}</ToolAlert>}
+    </div>
   );
 }

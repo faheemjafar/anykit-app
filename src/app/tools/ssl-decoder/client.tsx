@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
-import { ClearButton, CodeArea, CopyButton, StatusBadge, ToolAlert, ToolPanel, ListRow } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, ListRow, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 import { decodePem, type Decoded } from "@/lib/x509";
 
@@ -63,15 +62,13 @@ export default function SSLDecoder() {
   }, [input]);
 
   return (
-    <ToolLayout toolId="ssl-decoder">
-      <div className="space-y-3">
-        <ToolPanel title="PEM certificate(s) or CSR" actions={<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />} footer={<span className="text-[11px] text-muted-foreground">Paste a full chain to decode every certificate. Get one with <code className="font-mono">openssl s_client -connect host:443 -showcerts</code>. Private keys are never needed.</span>}>
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={180} placeholder={"-----BEGIN CERTIFICATE-----\nMIIF…\n-----END CERTIFICATE-----"} />
-        </ToolPanel>
-        {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
-        {result && "certs" in result && result.certs.map((d, i) => <Cert key={d.sha256} d={d} index={i} total={result.certs.length} now={mounted ? now : 0} />)}
-        {/PRIVATE KEY/.test(input) && <ToolAlert tone="warning">This text contains a private key. It isn&apos;t sent anywhere, but avoid pasting private keys into websites in general.</ToolAlert>}
-      </div>
-    </ToolLayout>
+    <div className="space-y-3">
+      <ToolPanel title="PEM certificate(s) or CSR" actions={<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />} footer={<span className="text-[11px] text-muted-foreground">Paste a full chain to decode every certificate. Get one with <code className="font-mono">openssl s_client -connect host:443 -showcerts</code>. Private keys are never needed.</span>}>
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={180} placeholder={"-----BEGIN CERTIFICATE-----\nMIIF…\n-----END CERTIFICATE-----"} />
+      </ToolPanel>
+      {result && "error" in result && <ToolAlert tone="error">{result.error}</ToolAlert>}
+      {result && "certs" in result && result.certs.map((d, i) => <Cert key={d.sha256} d={d} index={i} total={result.certs.length} now={mounted ? now : 0} />)}
+      {/PRIVATE KEY/.test(input) && <ToolAlert tone="warning">This text contains a private key. It isn&apos;t sent anywhere, but avoid pasting private keys into websites in general.</ToolAlert>}
+    </div>
   );
 }

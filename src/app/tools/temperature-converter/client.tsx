@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, ToolPanel, RowButton } from "@/components/tool";
+import { CopyButton, RowButton, ToolPanel } from "@/components/tool";
 
 const SCALES = {
   c: { name: "Celsius", symbol: "°C", toC: (v: number) => v, fromC: (c: number) => c },
@@ -32,42 +31,40 @@ export default function TemperatureConverter() {
   const belowZero = Number.isFinite(celsius) && celsius < -273.15;
 
   return (
-    <ToolLayout toolId="temperature-converter">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {(Object.keys(SCALES) as Scale[]).map((s) => {
-            const value = s === source.scale ? source.text : fmt(SCALES[s].fromC(celsius));
-            return (
-              <label key={s} className="space-y-1.5">
-                <span className="flex items-center justify-between text-xs font-medium">
-                  {SCALES[s].name}
-                  <CopyButton text={value} iconOnly />
-                </span>
-                <div className="relative">
-                  <Input value={value} onChange={(e) => setSource({ scale: s, text: e.target.value })} inputMode="decimal" className="h-12 pr-10 text-xl font-mono tabular-nums" />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">{SCALES[s].symbol}</span>
-                </div>
-              </label>
-            );
-          })}
-        </ToolPanel>
-        {belowZero && <p className="text-xs text-destructive px-0.5">That&apos;s below absolute zero (−273.15 °C) — physically impossible.</p>}
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {(Object.keys(SCALES) as Scale[]).map((s) => {
+          const value = s === source.scale ? source.text : fmt(SCALES[s].fromC(celsius));
+          return (
+            <label key={s} className="space-y-1.5">
+              <span className="flex items-center justify-between text-xs font-medium">
+                {SCALES[s].name}
+                <CopyButton text={value} iconOnly />
+              </span>
+              <div className="relative">
+                <Input value={value} onChange={(e) => setSource({ scale: s, text: e.target.value })} inputMode="decimal" className="h-12 pr-10 text-xl font-mono tabular-nums" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">{SCALES[s].symbol}</span>
+              </div>
+            </label>
+          );
+        })}
+      </ToolPanel>
+      {belowZero && <p className="text-xs text-destructive px-0.5">That&apos;s below absolute zero (−273.15 °C) — physically impossible.</p>}
 
-        <ToolPanel title="Reference points">
-          <ul className="divide-y divide-border">
-            {REFERENCES.map(([label, c]) => (
-              <li key={label}>
-                <RowButton onClick={() => setSource({ scale: "c", text: String(c) })}>
-                  <span className="flex-1">{label}</span>
-                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                    {fmt(c)} °C · {fmt(SCALES.f.fromC(c))} °F · {fmt(SCALES.k.fromC(c))} K
-                  </span>
-                </RowButton>
-              </li>
-            ))}
-          </ul>
-        </ToolPanel>
-      </div>
-    </ToolLayout>
+      <ToolPanel title="Reference points">
+        <ul className="divide-y divide-border">
+          {REFERENCES.map(([label, c]) => (
+            <li key={label}>
+              <RowButton onClick={() => setSource({ scale: "c", text: String(c) })}>
+                <span className="flex-1">{label}</span>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                  {fmt(c)} °C · {fmt(SCALES.f.fromC(c))} °F · {fmt(SCALES.k.fromC(c))} K
+                </span>
+              </RowButton>
+            </li>
+          ))}
+        </ul>
+      </ToolPanel>
+    </div>
   );
 }

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { FlipHorizontal, FlipVertical, RotateCcw, RotateCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { ChoiceGrid, FASTSTART, Field, MediaTool, h264, stem, useMediaFile } from "@/components/tool";
+import { ChoiceGrid, FASTSTART, Field, h264, MediaTool, stem, useMediaFile } from "@/components/tool";
 
 const ACTIONS = {
   rotate90cw: { label: "90° right", vf: "transpose=1", icon: <RotateCw className="w-5 h-5" />, css: "rotate(90deg)" },
@@ -30,23 +29,21 @@ export default function VideoRotator() {
   };
 
   return (
-    <ToolLayout toolId="video-rotator">
-      <MediaTool
-        media={media}
-        preview={
-          media.url ? (
-            <div className="flex items-center justify-center bg-stone-950 h-[50vh] overflow-hidden">
-              <video src={media.url} controls playsInline className="max-w-[70%] max-h-[70%] transition-transform duration-300" style={{ transform: ACTIONS[action].css }} />
-            </div>
-          ) : undefined
-        }
-        options={
-          <Field label="Transform" hint="The preview shows the result before processing.">
-            <ChoiceGrid cols={2} value={action} onChange={setAction} options={(Object.keys(ACTIONS) as Action[]).map((k) => ({ value: k, label: ACTIONS[k].label, icon: ACTIONS[k].icon }))} />
-          </Field>
-        }
-        action={{ label: "Apply", busyLabel: "Rotating", icon: ACTIONS[action].icon, onClick: rotate }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      preview={
+        media.url ? (
+          <div className="flex items-center justify-center bg-stone-950 h-[50vh] overflow-hidden">
+            <video src={media.url} controls playsInline className="max-w-[70%] max-h-[70%] transition-transform duration-300" style={{ transform: ACTIONS[action].css }} />
+          </div>
+        ) : undefined
+      }
+      options={
+        <Field label="Transform" hint="The preview shows the result before processing.">
+          <ChoiceGrid cols={2} value={action} onChange={setAction} options={(Object.keys(ACTIONS) as Action[]).map((k) => ({ value: k, label: ACTIONS[k].label, icon: ACTIONS[k].icon }))} />
+        </Field>
+      }
+      action={{ label: "Apply", busyLabel: "Rotating", icon: ACTIONS[action].icon, onClick: rotate }}
+    />
   );
 }

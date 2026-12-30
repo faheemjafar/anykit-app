@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import figlet from "figlet";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, DownloadButton, Field, OptionsLayout, Segmented, SliderField, StatusBadge, ToolPanel, Tile } from "@/components/tool";
+import { CopyButton, DownloadButton, Field, OptionsLayout, Segmented, SliderField, StatusBadge, Tile, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -108,27 +107,25 @@ export default function ASCIITextDrawer() {
   );
 
   return (
-    <ToolLayout toolId="ascii-text-drawer">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title={font}
-          actions={<>{widest > 0 && <StatusBadge>{widest} × {out.split("\n").length}</StatusBadge>}<CopyButton text={out} label="Copy" /><DownloadButton content={out} filename="ascii-art.txt" iconOnly /></>}
-        >
-          <pre className="p-4 font-mono text-[12px] leading-[1.15] overflow-x-auto custom-scrollbar min-h-40 whitespace-pre">{out || " "}</pre>
-        </ToolPanel>
-        <ToolPanel title="All fonts" actions={<Button variant="ghost" size="sm" onClick={() => setShowGallery((s) => !s)} className="text-muted-foreground">{showGallery ? "Hide" : "Preview every font"}</Button>}>
-          {showGallery && (
-            <div className="grid gap-px bg-border lg:grid-cols-2">
-              {Object.keys(FONTS).map((f) => (
-                <Tile key={f} variant="flat" active={f === font} onClick={() => setFont(f as FontName)} className={cn("text-left p-3 overflow-hidden", f !== font && "bg-card")}>
-                  <p className="text-[11px] text-muted-foreground mb-1">{f}</p>
-                  <pre className="font-mono text-[9px] leading-[1.1] overflow-hidden whitespace-pre">{gallery[f] ?? "…"}</pre>
-                </Tile>
-              ))}
-            </div>
-          )}
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={font}
+        actions={<>{widest > 0 && <StatusBadge>{widest} × {out.split("\n").length}</StatusBadge>}<CopyButton text={out} label="Copy" /><DownloadButton content={out} filename="ascii-art.txt" iconOnly /></>}
+      >
+        <pre className="p-4 font-mono text-[12px] leading-[1.15] overflow-x-auto custom-scrollbar min-h-40 whitespace-pre">{out || " "}</pre>
+      </ToolPanel>
+      <ToolPanel title="All fonts" actions={<Button variant="ghost" size="sm" onClick={() => setShowGallery((s) => !s)} className="text-muted-foreground">{showGallery ? "Hide" : "Preview every font"}</Button>}>
+        {showGallery && (
+          <div className="grid gap-px bg-border lg:grid-cols-2">
+            {Object.keys(FONTS).map((f) => (
+              <Tile key={f} variant="flat" active={f === font} onClick={() => setFont(f as FontName)} className={cn("text-left p-3 overflow-hidden", f !== font && "bg-card")}>
+                <p className="text-[11px] text-muted-foreground mb-1">{f}</p>
+                <pre className="font-mono text-[9px] leading-[1.1] overflow-hidden whitespace-pre">{gallery[f] ?? "…"}</pre>
+              </Tile>
+            ))}
+          </div>
+        )}
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

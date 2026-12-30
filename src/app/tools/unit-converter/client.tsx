@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, ToolPanel, MenuButton, RowAction, ListRow } from "@/components/tool";
+import { CopyButton, ListRow, MenuButton, OptionsLayout, RowAction, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -209,50 +208,48 @@ export default function UnitConverter() {
   );
 
   return (
-    <ToolLayout toolId="unit-converter">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5">
-          <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] items-end">
-            <div className="space-y-1.5">
-              <label htmlFor="uv" className="text-xs font-medium">From</label>
-              <Input id="uv" value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" className="h-12 text-xl font-mono tabular-nums" autoFocus />
-              {select(from, setFrom, "uf")}
-            </div>
-            <Button variant="outline" size="icon" onClick={() => { setFrom(to); setTo(from); }} aria-label="Swap units" className="justify-self-center mb-11">
-              <ArrowLeftRight />
-            </Button>
-            <div className="space-y-1.5">
-              <span className="text-xs font-medium">To</span>
-              <div className="flex items-center h-12 px-3 rounded-md border border-border bg-muted/40 text-xl font-mono tabular-nums">
-                <span className="flex-1 truncate">{fmt(result)}</span>
-                <CopyButton text={Number.isFinite(result) ? String(Number(result.toPrecision(12))) : ""} iconOnly />
-              </div>
-              {select(to, setTo, "ut")}
-            </div>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5">
+        <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] items-end">
+          <div className="space-y-1.5">
+            <label htmlFor="uv" className="text-xs font-medium">From</label>
+            <Input id="uv" value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" className="h-12 text-xl font-mono tabular-nums" autoFocus />
+            {select(from, setFrom, "uf")}
           </div>
-          {Number.isFinite(result) && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              <span className="font-mono text-foreground">{fmt(num)} {units[from].symbol}</span> = <span className="font-mono text-foreground">{fmt(result)} {units[to].symbol}</span>
-            </p>
-          )}
-        </ToolPanel>
-
-        {all.length > 0 && (
-          <ToolPanel title={`${fmt(num)} ${units[from].symbol} in every unit`}>
-            <ul className="grid sm:grid-cols-2 divide-y divide-border sm:[&>li:nth-child(odd)]:border-r sm:[&>li]:border-border">
-              {all.map(({ k, u, v }) => (
-                <ListRow key={k} className={cn(k === to && "bg-accent/40")}>
-                  <RowAction onClick={() => setTo(k)}>
-                    <span className="block font-mono text-[13px] tabular-nums truncate">{fmt(v)}</span>
-                  </RowAction>
-                  <span className="text-xs text-muted-foreground truncate">{u.name}</span>
-                  <CopyButton text={String(Number(v.toPrecision(12)))} reveal />
-                </ListRow>
-              ))}
-            </ul>
-          </ToolPanel>
+          <Button variant="outline" size="icon" onClick={() => { setFrom(to); setTo(from); }} aria-label="Swap units" className="justify-self-center mb-11">
+            <ArrowLeftRight />
+          </Button>
+          <div className="space-y-1.5">
+            <span className="text-xs font-medium">To</span>
+            <div className="flex items-center h-12 px-3 rounded-md border border-border bg-muted/40 text-xl font-mono tabular-nums">
+              <span className="flex-1 truncate">{fmt(result)}</span>
+              <CopyButton text={Number.isFinite(result) ? String(Number(result.toPrecision(12))) : ""} iconOnly />
+            </div>
+            {select(to, setTo, "ut")}
+          </div>
+        </div>
+        {Number.isFinite(result) && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            <span className="font-mono text-foreground">{fmt(num)} {units[from].symbol}</span> = <span className="font-mono text-foreground">{fmt(result)} {units[to].symbol}</span>
+          </p>
         )}
-      </OptionsLayout>
-    </ToolLayout>
+      </ToolPanel>
+
+      {all.length > 0 && (
+        <ToolPanel title={`${fmt(num)} ${units[from].symbol} in every unit`}>
+          <ul className="grid sm:grid-cols-2 divide-y divide-border sm:[&>li:nth-child(odd)]:border-r sm:[&>li]:border-border">
+            {all.map(({ k, u, v }) => (
+              <ListRow key={k} className={cn(k === to && "bg-accent/40")}>
+                <RowAction onClick={() => setTo(k)}>
+                  <span className="block font-mono text-[13px] tabular-nums truncate">{fmt(v)}</span>
+                </RowAction>
+                <span className="text-xs text-muted-foreground truncate">{u.name}</span>
+                <CopyButton text={String(Number(v.toPrecision(12)))} reveal />
+              </ListRow>
+            ))}
+          </ul>
+        </ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

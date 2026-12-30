@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, ToolPanel, Toggle, RowButton, Tile } from "@/components/tool";
+import { CopyButton, Field, RowButton, Tile, Toggle, ToolPanel } from "@/components/tool";
 
 const WHO = [
   { key: "u", label: "Owner" },
@@ -72,103 +71,101 @@ export default function ChmodCalculator() {
   const cmd = `chmod ${recursive ? "-R " : ""}${octal} ${path || "file"}`;
 
   return (
-    <ToolLayout toolId="chmod-calculator">
-      <div className="space-y-3">
-        <div className="grid gap-3 md:grid-cols-[1fr_320px]">
-          <ToolPanel title="Permissions">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-[11px] text-muted-foreground">
-                  <th className="text-left font-medium px-3.5 py-2" />
-                  {BITS.map((b) => <th key={b.key} className="font-medium px-2 py-2">{b.label} <span className="font-mono">({b.v})</span></th>)}
-                  <th className="font-medium px-3.5 py-2 text-right">Octal</th>
+    <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-[1fr_320px]">
+        <ToolPanel title="Permissions">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-[11px] text-muted-foreground">
+                <th className="text-left font-medium px-3.5 py-2" />
+                {BITS.map((b) => <th key={b.key} className="font-medium px-2 py-2">{b.label} <span className="font-mono">({b.v})</span></th>)}
+                <th className="font-medium px-3.5 py-2 text-right">Octal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {WHO.map((w, i) => (
+                <tr key={w.key}>
+                  <td className="px-3.5 py-2 font-medium">{w.label}</td>
+                  {BITS.map((b) => (
+                    <td key={b.key} className="text-center py-2">
+                      <Tile
+                        variant="solid"
+                        role="checkbox"
+                        active={!!(mode[i + 1] & b.v)}
+                        aria-checked={!!(mode[i + 1] & b.v)}
+                        aria-label={`${w.label} ${b.label}`}
+                        onClick={() => toggle(i + 1, b.v)}
+                        className="size-8 font-mono text-sm"
+                      >
+                        {mode[i + 1] & b.v ? b.key : "–"}
+                      </Tile>
+                    </td>
+                  ))}
+                  <td className="px-3.5 py-2 text-right font-mono text-lg">{mode[i + 1]}</td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {WHO.map((w, i) => (
-                  <tr key={w.key}>
-                    <td className="px-3.5 py-2 font-medium">{w.label}</td>
-                    {BITS.map((b) => (
-                      <td key={b.key} className="text-center py-2">
-                        <Tile
-                          variant="solid"
-                          role="checkbox"
-                          active={!!(mode[i + 1] & b.v)}
-                          aria-checked={!!(mode[i + 1] & b.v)}
-                          aria-label={`${w.label} ${b.label}`}
-                          onClick={() => toggle(i + 1, b.v)}
-                          className="size-8 font-mono text-sm"
-                        >
-                          {mode[i + 1] & b.v ? b.key : "–"}
-                        </Tile>
-                      </td>
-                    ))}
-                    <td className="px-3.5 py-2 text-right font-mono text-lg">{mode[i + 1]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 px-3.5 py-3 border-t border-border">
-              {SPECIAL.map((sp) => (
-                <Toggle key={sp.label} label={sp.label} hint={sp.hint} checked={!!(mode[0] & sp.v)} onChange={() => toggle(0, sp.v)} />
               ))}
-              <Toggle label="Directory" checked={dir} onChange={setDir} hint="Shows a leading d; x on directories means 'can enter'" />
-            </div>
-          </ToolPanel>
-
-          <ToolPanel title="Notation" bodyClassName="p-3.5 space-y-3">
-            <Field label="Octal" htmlFor="oct">
-              <div className="flex gap-1.5">
-                <Input
-                  id="oct"
-                  value={text?.which === "oct" ? text.v : octal}
-                  onChange={(e) => { setText({ which: "oct", v: e.target.value }); const m = parseOctal(e.target.value.trim()); if (m) setMode(m); }}
-                  onBlur={() => setText(null)}
-                  className="h-11 text-2xl font-mono text-center tracking-widest"
-                  aria-invalid={text?.which === "oct" && !parseOctal(text.v.trim()) ? true : undefined}
-                />
-                <CopyButton text={octal} iconOnly className="h-11 w-11" />
-              </div>
-            </Field>
-            <Field label="Symbolic" htmlFor="sym">
-              <div className="flex gap-1.5">
-                <Input
-                  id="sym"
-                  value={text?.which === "sym" ? text.v : sym}
-                  onChange={(e) => { setText({ which: "sym", v: e.target.value }); const m = parseSymbolic(e.target.value); if (m) { setMode(m); setDir(e.target.value.trim().startsWith("d")); } }}
-                  onBlur={() => setText(null)}
-                  className="h-11 text-lg font-mono text-center"
-                />
-                <CopyButton text={sym} iconOnly className="h-11 w-11" />
-              </div>
-            </Field>
-            <p className="text-[11px] text-muted-foreground">Same as <code className="font-mono">chmod {symCmd} {path || "file"}</code></p>
-          </ToolPanel>
-        </div>
-
-        <ToolPanel title="Command" actions={<CopyButton text={cmd} />} bodyClassName="p-3.5 space-y-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <Input value={path} onChange={(e) => setPath(e.target.value)} placeholder="path" className="w-56 font-mono" aria-label="Path" />
-            <Toggle label="Recursive (-R)" checked={recursive} onChange={setRecursive} />
+            </tbody>
+          </table>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 px-3.5 py-3 border-t border-border">
+            {SPECIAL.map((sp) => (
+              <Toggle key={sp.label} label={sp.label} hint={sp.hint} checked={!!(mode[0] & sp.v)} onChange={() => toggle(0, sp.v)} />
+            ))}
+            <Toggle label="Directory" checked={dir} onChange={setDir} hint="Shows a leading d; x on directories means 'can enter'" />
           </div>
-          <pre className="font-mono text-[13px] bg-muted/50 rounded-md px-3 py-2">{cmd}</pre>
-          {mode[3] & 2 ? <p className="text-xs text-warning">Warning: “others” can write — anyone on the system can modify this.</p> : null}
         </ToolPanel>
 
-        <ToolPanel title="Common modes">
-          <ul className="grid sm:grid-cols-2 divide-y divide-border">
-            {PRESETS.map(([o, desc]) => (
-              <li key={o}>
-                <RowButton active={octal === o} onClick={() => setMode(parseOctal(o)!)}>
-                  <code className="font-mono w-12">{o}</code>
-                  <code className="font-mono text-xs text-muted-foreground w-24">{symbolic(parseOctal(o)!, false)}</code>
-                  <span className="text-xs text-muted-foreground truncate">{desc}</span>
-                </RowButton>
-              </li>
-            ))}
-          </ul>
+        <ToolPanel title="Notation" bodyClassName="p-3.5 space-y-3">
+          <Field label="Octal" htmlFor="oct">
+            <div className="flex gap-1.5">
+              <Input
+                id="oct"
+                value={text?.which === "oct" ? text.v : octal}
+                onChange={(e) => { setText({ which: "oct", v: e.target.value }); const m = parseOctal(e.target.value.trim()); if (m) setMode(m); }}
+                onBlur={() => setText(null)}
+                className="h-11 text-2xl font-mono text-center tracking-widest"
+                aria-invalid={text?.which === "oct" && !parseOctal(text.v.trim()) ? true : undefined}
+              />
+              <CopyButton text={octal} iconOnly className="h-11 w-11" />
+            </div>
+          </Field>
+          <Field label="Symbolic" htmlFor="sym">
+            <div className="flex gap-1.5">
+              <Input
+                id="sym"
+                value={text?.which === "sym" ? text.v : sym}
+                onChange={(e) => { setText({ which: "sym", v: e.target.value }); const m = parseSymbolic(e.target.value); if (m) { setMode(m); setDir(e.target.value.trim().startsWith("d")); } }}
+                onBlur={() => setText(null)}
+                className="h-11 text-lg font-mono text-center"
+              />
+              <CopyButton text={sym} iconOnly className="h-11 w-11" />
+            </div>
+          </Field>
+          <p className="text-[11px] text-muted-foreground">Same as <code className="font-mono">chmod {symCmd} {path || "file"}</code></p>
         </ToolPanel>
       </div>
-    </ToolLayout>
+
+      <ToolPanel title="Command" actions={<CopyButton text={cmd} />} bodyClassName="p-3.5 space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <Input value={path} onChange={(e) => setPath(e.target.value)} placeholder="path" className="w-56 font-mono" aria-label="Path" />
+          <Toggle label="Recursive (-R)" checked={recursive} onChange={setRecursive} />
+        </div>
+        <pre className="font-mono text-[13px] bg-muted/50 rounded-md px-3 py-2">{cmd}</pre>
+        {mode[3] & 2 ? <p className="text-xs text-warning">Warning: “others” can write — anyone on the system can modify this.</p> : null}
+      </ToolPanel>
+
+      <ToolPanel title="Common modes">
+        <ul className="grid sm:grid-cols-2 divide-y divide-border">
+          {PRESETS.map(([o, desc]) => (
+            <li key={o}>
+              <RowButton active={octal === o} onClick={() => setMode(parseOctal(o)!)}>
+                <code className="font-mono w-12">{o}</code>
+                <code className="font-mono text-xs text-muted-foreground w-24">{symbolic(parseOctal(o)!, false)}</code>
+                <span className="text-xs text-muted-foreground truncate">{desc}</span>
+              </RowButton>
+            </li>
+          ))}
+        </ul>
+      </ToolPanel>
+    </div>
   );
 }

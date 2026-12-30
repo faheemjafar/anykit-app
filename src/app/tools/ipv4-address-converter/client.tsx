@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { OptionsLayout, StatusBadge, ToolPanel, DataRow } from "@/components/tool";
+import { DataRow, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
 
 /** Accepts dotted-quad, a 32-bit integer, 0x hex, or dotted binary. */
 function parseIPv4(raw: string): number | null {
@@ -74,22 +73,20 @@ export default function IPv4AddressConverter() {
   );
 
   return (
-    <ToolLayout toolId="ipv4-address-converter">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5 space-y-1.5">
-          <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} autoFocus className="h-12 text-lg font-mono" aria-invalid={input.trim() !== "" && n === null ? true : undefined} />
-          {input.trim() && n === null && <p className="text-xs text-destructive">Not a valid IPv4 address.</p>}
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5 space-y-1.5">
+        <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} autoFocus className="h-12 text-lg font-mono" aria-invalid={input.trim() !== "" && n === null ? true : undefined} />
+        {input.trim() && n === null && <p className="text-xs text-destructive">Not a valid IPv4 address.</p>}
+      </ToolPanel>
+      {rows.length > 0 && (
+        <ToolPanel title="Representations">
+          <dl className="divide-y divide-border">
+            {rows.map(([k, v]) => (
+              <DataRow key={k} label={k} value={v} labelClassName="w-40" />
+            ))}
+          </dl>
         </ToolPanel>
-        {rows.length > 0 && (
-          <ToolPanel title="Representations">
-            <dl className="divide-y divide-border">
-              {rows.map(([k, v]) => (
-                <DataRow key={k} label={k} value={v} labelClassName="w-40" />
-              ))}
-            </dl>
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+    </OptionsLayout>
   );
 }

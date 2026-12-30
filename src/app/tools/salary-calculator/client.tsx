@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, SliderField, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
@@ -44,20 +43,18 @@ export default function SalaryCalculator() {
   );
 
   return (
-    <ToolLayout toolId="salary-calculator">
-      <OptionsLayout options={options}>
-        <ToolPanel title={raise ? `With ${raise > 0 ? "+" : ""}${raise}%` : "Equivalent pay"}>
-          <dl className="divide-y divide-border">
-            {(Object.keys(LABEL) as Period[]).map((p) => (
-              <div key={p} className={`flex items-center justify-between px-3.5 h-12 ${p === period ? "bg-accent/40" : ""}`}>
-                <dt className="text-[13px]">{LABEL[p]}</dt>
-                <dd className="font-mono text-lg tabular-nums">{money(annual / perYear[p])}</dd>
-              </div>
-            ))}
-          </dl>
-        </ToolPanel>
-        <p className="text-[11px] text-muted-foreground px-0.5">{Math.round(hoursYear).toLocaleString()} paid hours · {weeks.toFixed(1)} paid weeks per year.</p>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title={raise ? `With ${raise > 0 ? "+" : ""}${raise}%` : "Equivalent pay"}>
+        <dl className="divide-y divide-border">
+          {(Object.keys(LABEL) as Period[]).map((p) => (
+            <div key={p} className={`flex items-center justify-between px-3.5 h-12 ${p === period ? "bg-accent/40" : ""}`}>
+              <dt className="text-[13px]">{LABEL[p]}</dt>
+              <dd className="font-mono text-lg tabular-nums">{money(annual / perYear[p])}</dd>
+            </div>
+          ))}
+        </dl>
+      </ToolPanel>
+      <p className="text-[11px] text-muted-foreground px-0.5">{Math.round(hoursYear).toLocaleString()} paid hours · {weeks.toFixed(1)} paid weeks per year.</p>
+    </OptionsLayout>
   );
 }

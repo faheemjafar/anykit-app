@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Circle, Download, Mic, Monitor, Pause, Play, Square } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Field, OptionsLayout, PrivacyNote, Segmented, Stat, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { Field, formatBytes, OptionsLayout, PrivacyNote, Segmented, Stat, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { downloadUrl } from "@/lib/download";
 
 type Quality = "720" | "1080" | "native";
@@ -138,37 +137,35 @@ export default function ScreenRecorder() {
   );
 
   return (
-    <ToolLayout toolId="screen-recorder">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview" actions={state !== "idle" ? <StatusBadge tone={state === "paused" ? "warning" : "error"}>{state === "paused" ? "Paused" : "● REC"} {fmtTime(elapsed)}</StatusBadge> : stream ? <StatusBadge tone="success">Sharing</StatusBadge> : null}>
-          <div className="aspect-video bg-stone-950 flex items-center justify-center">
-            {stream ? (
-              <video ref={liveRef} autoPlay muted playsInline className="w-full h-full object-contain" />
-            ) : (
-              <div className="text-center text-stone-400 space-y-2">
-                <Monitor className="w-8 h-8 mx-auto opacity-50" />
-                <p className="text-sm">Choose a screen, window or tab to begin</p>
-              </div>
-            )}
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview" actions={state !== "idle" ? <StatusBadge tone={state === "paused" ? "warning" : "error"}>{state === "paused" ? "Paused" : "● REC"} {fmtTime(elapsed)}</StatusBadge> : stream ? <StatusBadge tone="success">Sharing</StatusBadge> : null}>
+        <div className="aspect-video bg-stone-950 flex items-center justify-center">
+          {stream ? (
+            <video ref={liveRef} autoPlay muted playsInline className="w-full h-full object-contain" />
+          ) : (
+            <div className="text-center text-stone-400 space-y-2">
+              <Monitor className="w-8 h-8 mx-auto opacity-50" />
+              <p className="text-sm">Choose a screen, window or tab to begin</p>
+            </div>
+          )}
+        </div>
+      </ToolPanel>
+
+      {clip && (
+        <ToolPanel
+          title="Your recording"
+          actions={<StatusBadge>{clip.blob.type.includes("mp4") ? "MP4" : "WebM"}</StatusBadge>}
+          footer={<><span className="flex-1" /><Button variant="outline" onClick={download}><Download /> Download</Button></>}
+        >
+          <video src={clip.url} controls className="w-full aspect-video bg-stone-950" />
+          <div className="grid grid-cols-2 gap-2 p-3">
+            <Stat label="Duration" value={fmtTime(clip.seconds)} />
+            <Stat label="Size" value={formatBytes(clip.blob.size)} />
           </div>
         </ToolPanel>
-
-        {clip && (
-          <ToolPanel
-            title="Your recording"
-            actions={<StatusBadge>{clip.blob.type.includes("mp4") ? "MP4" : "WebM"}</StatusBadge>}
-            footer={<><span className="flex-1" /><Button variant="outline" onClick={download}><Download /> Download</Button></>}
-          >
-            <video src={clip.url} controls className="w-full aspect-video bg-stone-950" />
-            <div className="grid grid-cols-2 gap-2 p-3">
-              <Stat label="Duration" value={fmtTime(clip.seconds)} />
-              <Stat label="Size" value={formatBytes(clip.blob.size)} />
-            </div>
-          </ToolPanel>
-        )}
-        {error && <ToolAlert tone={stream ? "warning" : "error"}>{error}</ToolAlert>}
-        <ToolAlert tone="info">Switching to another tab or window while recording is fine — the recorder keeps going until you press Stop or end sharing from the browser bar.</ToolAlert>
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+      {error && <ToolAlert tone={stream ? "warning" : "error"}>{error}</ToolAlert>}
+      <ToolAlert tone="info">Switching to another tab or window while recording is fine — the recorder keeps going until you press Stop or end sharing from the browser bar.</ToolAlert>
+    </OptionsLayout>
   );
 }

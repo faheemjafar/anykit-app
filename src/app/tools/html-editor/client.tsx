@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bold, Code, Heading1, Heading2, Italic, Link, List, ListOrdered, Quote, RemoveFormatting, Underline } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CodeArea, CopyButton, DownloadButton, Segmented, SplitLayout, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, CopyButton, DownloadButton, Segmented, SplitLayout, Toggle, ToolPanel } from "@/components/tool";
 
 const START_HTML = `<h1>Hello, world</h1>
 <p>Edit the <strong>HTML</strong> on the left, or switch to <em>Visual</em> mode to format it like a document.</p>
@@ -70,57 +69,55 @@ export default function HtmlEditor() {
   const doc = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${html}</body></html>`;
 
   return (
-    <ToolLayout toolId="html-editor">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Segmented value={mode} onChange={setMode} options={[{ value: "code", label: "Code" }, { value: "visual", label: "Visual (WYSIWYG)" }]} />
-          {mode === "code" && <Toggle label="Run scripts in preview" checked={scripts} onChange={setScripts} />}
-          <span className="flex-1" />
-          <CopyButton text={html} label="Copy HTML" />
-          <DownloadButton content={doc} filename="page.html" mime="text/html" label="Download page" />
-        </ToolPanel>
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Segmented value={mode} onChange={setMode} options={[{ value: "code", label: "Code" }, { value: "visual", label: "Visual (WYSIWYG)" }]} />
+        {mode === "code" && <Toggle label="Run scripts in preview" checked={scripts} onChange={setScripts} />}
+        <span className="flex-1" />
+        <CopyButton text={html} label="Copy HTML" />
+        <DownloadButton content={doc} filename="page.html" mime="text/html" label="Download page" />
+      </ToolPanel>
 
-        {mode === "code" ? (
-          <SplitLayout>
-            <ToolPanel title={<Segmented size="sm" value={tab} onChange={setTab} options={[{ value: "html", label: "HTML" }, { value: "css", label: "CSS" }]} />}>
-              {tab === "html" ? <CodeArea value={html} onChange={(e) => setHtml(e.target.value)} minHeight={460} /> : <CodeArea value={css} onChange={(e) => setCss(e.target.value)} minHeight={460} />}
-            </ToolPanel>
-            <ToolPanel title="Preview">
-              {/* No allow-same-origin: scripts run isolated from this page. */}
-              <iframe title="Preview" srcDoc={doc} sandbox={scripts ? "allow-scripts allow-modals" : ""} className="w-full h-[500px] bg-white" />
-            </ToolPanel>
-          </SplitLayout>
-        ) : (
-          <SplitLayout>
-            <ToolPanel
-              title="Visual editor"
-              actions={
-                <div className="flex flex-wrap gap-0.5">
-                  {TOOLS.map((t) => (
-                    <Button key={t.label} variant="ghost" size="icon-sm" title={t.label} aria-label={t.label} onMouseDown={(e) => e.preventDefault()} onClick={() => exec(t.cmd, t.arg ? `<${t.arg}>` : undefined)}>
-                      <t.icon />
-                    </Button>
-                  ))}
-                  <Button variant="ghost" size="icon-sm" title="Link" aria-label="Link" onMouseDown={(e) => e.preventDefault()} onClick={addLink}>
-                    <Link />
+      {mode === "code" ? (
+        <SplitLayout>
+          <ToolPanel title={<Segmented size="sm" value={tab} onChange={setTab} options={[{ value: "html", label: "HTML" }, { value: "css", label: "CSS" }]} />}>
+            {tab === "html" ? <CodeArea value={html} onChange={(e) => setHtml(e.target.value)} minHeight={460} /> : <CodeArea value={css} onChange={(e) => setCss(e.target.value)} minHeight={460} />}
+          </ToolPanel>
+          <ToolPanel title="Preview">
+            {/* No allow-same-origin: scripts run isolated from this page. */}
+            <iframe title="Preview" srcDoc={doc} sandbox={scripts ? "allow-scripts allow-modals" : ""} className="w-full h-[500px] bg-white" />
+          </ToolPanel>
+        </SplitLayout>
+      ) : (
+        <SplitLayout>
+          <ToolPanel
+            title="Visual editor"
+            actions={
+              <div className="flex flex-wrap gap-0.5">
+                {TOOLS.map((t) => (
+                  <Button key={t.label} variant="ghost" size="icon-sm" title={t.label} aria-label={t.label} onMouseDown={(e) => e.preventDefault()} onClick={() => exec(t.cmd, t.arg ? `<${t.arg}>` : undefined)}>
+                    <t.icon />
                   </Button>
-                </div>
-              }
-            >
-              <div
-                ref={visualRef}
-                contentEditable
-                suppressContentEditableWarning
-                onInput={(e) => setHtml(tidy(e.currentTarget.innerHTML))}
-                className="md-preview min-h-[460px] px-4 py-3 outline-none"
-              />
-            </ToolPanel>
-            <ToolPanel title="HTML source">
-              <CodeArea value={html} readOnly minHeight={460} />
-            </ToolPanel>
-          </SplitLayout>
-        )}
-      </div>
-    </ToolLayout>
+                ))}
+                <Button variant="ghost" size="icon-sm" title="Link" aria-label="Link" onMouseDown={(e) => e.preventDefault()} onClick={addLink}>
+                  <Link />
+                </Button>
+              </div>
+            }
+          >
+            <div
+              ref={visualRef}
+              contentEditable
+              suppressContentEditableWarning
+              onInput={(e) => setHtml(tidy(e.currentTarget.innerHTML))}
+              className="md-preview min-h-[460px] px-4 py-3 outline-none"
+            />
+          </ToolPanel>
+          <ToolPanel title="HTML source">
+            <CodeArea value={html} readOnly minHeight={460} />
+          </ToolPanel>
+        </SplitLayout>
+      )}
+    </div>
   );
 }

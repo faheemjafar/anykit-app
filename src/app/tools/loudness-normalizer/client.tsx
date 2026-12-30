@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Gauge } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, ChoiceGrid, Field, MediaTool, Stat, StatGrid, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, ChoiceGrid, Field, MediaTool, Stat, StatGrid, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const TARGETS = {
   streaming: { I: -14, TP: -1, LRA: 11, label: "Streaming", hint: "−14 LUFS · Spotify, YouTube" },
@@ -62,31 +61,29 @@ export default function LoudnessNormalizer() {
   const t = TARGETS[target];
 
   return (
-    <ToolLayout toolId="loudness-normalizer">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Target">
-              <ChoiceGrid cols={2} value={target} onChange={setTarget} options={(Object.keys(TARGETS) as Target[]).map((k) => ({ value: k, label: TARGETS[k].label, hint: TARGETS[k].hint }))} />
-            </Field>
-            <AudioFormatField value={format} onChange={setFormat} />
-            <p className="text-[11px] text-muted-foreground">
-              Two-pass EBU R128: measures first, then applies an exact gain with a true-peak ceiling of {t.TP} dBTP.
-            </p>
-          </>
-        }
-        action={{ label: `Normalize to ${t.I} LUFS`, busyLabel: "Normalizing", icon: <Gauge />, onClick: normalize }}
-      >
-        {measured && (
-          <StatGrid>
-            <Stat label="Before" value={`${Number(measured.before.input_i).toFixed(1)} LUFS`} hint={`peak ${Number(measured.before.input_tp).toFixed(1)} dBTP`} />
-            <Stat label="After" value={measured.after?.output_i ? `${Number(measured.after.output_i).toFixed(1)} LUFS` : `≈ ${t.I} LUFS`} hint={measured.after?.output_tp ? `peak ${Number(measured.after.output_tp).toFixed(1)} dBTP` : undefined} />
-            <Stat label="Loudness range" value={`${Number(measured.before.input_lra).toFixed(1)} LU`} />
-            <Stat label="Gain applied" value={`${(t.I - Number(measured.before.input_i) >= 0 ? "+" : "")}${(t.I - Number(measured.before.input_i)).toFixed(1)} dB`} />
-          </StatGrid>
-        )}
-      </MediaTool>
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Target">
+            <ChoiceGrid cols={2} value={target} onChange={setTarget} options={(Object.keys(TARGETS) as Target[]).map((k) => ({ value: k, label: TARGETS[k].label, hint: TARGETS[k].hint }))} />
+          </Field>
+          <AudioFormatField value={format} onChange={setFormat} />
+          <p className="text-[11px] text-muted-foreground">
+            Two-pass EBU R128: measures first, then applies an exact gain with a true-peak ceiling of {t.TP} dBTP.
+          </p>
+        </>
+      }
+      action={{ label: `Normalize to ${t.I} LUFS`, busyLabel: "Normalizing", icon: <Gauge />, onClick: normalize }}
+    >
+      {measured && (
+        <StatGrid>
+          <Stat label="Before" value={`${Number(measured.before.input_i).toFixed(1)} LUFS`} hint={`peak ${Number(measured.before.input_tp).toFixed(1)} dBTP`} />
+          <Stat label="After" value={measured.after?.output_i ? `${Number(measured.after.output_i).toFixed(1)} LUFS` : `≈ ${t.I} LUFS`} hint={measured.after?.output_tp ? `peak ${Number(measured.after.output_tp).toFixed(1)} dBTP` : undefined} />
+          <Stat label="Loudness range" value={`${Number(measured.before.input_lra).toFixed(1)} LU`} />
+          <Stat label="Gain applied" value={`${(t.I - Number(measured.before.input_i) >= 0 ? "+" : "")}${(t.I - Number(measured.before.input_i)).toFixed(1)} dB`} />
+        </StatGrid>
+      )}
+    </MediaTool>
   );
 }

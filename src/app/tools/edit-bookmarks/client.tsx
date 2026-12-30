@@ -3,10 +3,9 @@
 import { useRef, useState } from "react";
 import { Bookmark, Download, Plus, Trash2, Upload } from "lucide-react";
 import { PDFDocument, PDFHexString, PDFName, type PDFDict, type PDFRef } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PdfTool, StatusBadge, ToolPanel, downloadFile, loadPdfJs, suffixName, usePdfFile } from "@/components/tool";
+import { downloadFile, loadPdfJs, PdfTool, StatusBadge, suffixName, ToolPanel, usePdfFile } from "@/components/tool";
 import { makeId } from "@/lib/random";
 
 interface BookmarkItem {
@@ -123,67 +122,65 @@ export default function EditBookmarks() {
     }, "Failed to save bookmarks.");
 
   return (
-    <ToolLayout toolId="edit-bookmarks">
-      <PdfTool
-        pdf={pdf}
-        footerInfo={<StatusBadge>{original ? `${original} existing bookmark${original === 1 ? "" : "s"} loaded` : "No existing bookmarks"}</StatusBadge>}
-        action={{ label: bookmarks.length ? `Save ${bookmarks.length} bookmark${bookmarks.length === 1 ? "" : "s"}` : "Save without bookmarks", busyLabel: "Saving…", icon: <Bookmark />, onClick: save }}
-      >
-        <ToolPanel
-          title="Bookmarks"
-          actions={
-            <>
-              <Button variant="ghost" size="sm" onClick={sortByPage} disabled={bookmarks.length < 2}>
-                Sort by page
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => importRef.current?.click()}>
-                <Upload /> Import
-              </Button>
-              <Button variant="ghost" size="sm" onClick={exportJson} disabled={!bookmarks.length}>
-                <Download /> Export
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => setBookmarks([])} disabled={!bookmarks.length} className="text-muted-foreground hover:text-destructive">
-                <Trash2 /> Clear
-              </Button>
-              <input ref={importRef} type="file" accept="application/json" className="hidden" onChange={(e) => { if (e.target.files?.[0]) importJson(e.target.files[0]); e.target.value = ""; }} />
-            </>
-          }
-          footer={
-            <Button variant="outline" size="sm" onClick={add}>
-              <Plus /> Add bookmark
+    <PdfTool
+      pdf={pdf}
+      footerInfo={<StatusBadge>{original ? `${original} existing bookmark${original === 1 ? "" : "s"} loaded` : "No existing bookmarks"}</StatusBadge>}
+      action={{ label: bookmarks.length ? `Save ${bookmarks.length} bookmark${bookmarks.length === 1 ? "" : "s"}` : "Save without bookmarks", busyLabel: "Saving…", icon: <Bookmark />, onClick: save }}
+    >
+      <ToolPanel
+        title="Bookmarks"
+        actions={
+          <>
+            <Button variant="ghost" size="sm" onClick={sortByPage} disabled={bookmarks.length < 2}>
+              Sort by page
             </Button>
-          }
-        >
-          {bookmarks.length === 0 ? (
-            <p className="px-3.5 py-8 text-center text-sm text-muted-foreground bg-dots">No bookmarks. Add one, or import a JSON list.</p>
-          ) : (
-            <ul className="divide-y divide-border max-h-[520px] overflow-y-auto custom-scrollbar">
-              {bookmarks.map((b, i) => (
-                <li key={b.id} className="flex items-center gap-2 px-3 py-1.5">
-                  <span className="w-5 text-[11px] text-muted-foreground tabular-nums text-right shrink-0">{i + 1}</span>
-                  <Input value={b.title} onChange={(e) => update(b.id, { title: e.target.value })} aria-label="Title" className="flex-1 min-w-0" />
-                  <span className="text-[11px] text-muted-foreground shrink-0">p.</span>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={pageCount || undefined}
-                    value={b.page}
-                    onChange={(e) => update(b.id, { page: Math.max(1, Math.min(pageCount || Infinity, Number(e.target.value) || 1)) })}
-                    aria-label="Page"
-                    className="w-16 shrink-0"
-                  />
-                  <Button variant="ghost" size="icon-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => move(i, 1)} disabled={i === bookmarks.length - 1} aria-label="Move down">↓</Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setBookmarks((prev) => prev.filter((x) => x.id !== b.id))} aria-label="Remove" className="text-muted-foreground hover:text-destructive">
-                    <Trash2 />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </ToolPanel>
-        <p className="text-[11px] text-muted-foreground px-0.5">Saved bookmarks are written as a single level; nested outlines are flattened (indented titles are kept).</p>
-      </PdfTool>
-    </ToolLayout>
+            <Button variant="ghost" size="sm" onClick={() => importRef.current?.click()}>
+              <Upload /> Import
+            </Button>
+            <Button variant="ghost" size="sm" onClick={exportJson} disabled={!bookmarks.length}>
+              <Download /> Export
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setBookmarks([])} disabled={!bookmarks.length} className="text-muted-foreground hover:text-destructive">
+              <Trash2 /> Clear
+            </Button>
+            <input ref={importRef} type="file" accept="application/json" className="hidden" onChange={(e) => { if (e.target.files?.[0]) importJson(e.target.files[0]); e.target.value = ""; }} />
+          </>
+        }
+        footer={
+          <Button variant="outline" size="sm" onClick={add}>
+            <Plus /> Add bookmark
+          </Button>
+        }
+      >
+        {bookmarks.length === 0 ? (
+          <p className="px-3.5 py-8 text-center text-sm text-muted-foreground bg-dots">No bookmarks. Add one, or import a JSON list.</p>
+        ) : (
+          <ul className="divide-y divide-border max-h-[520px] overflow-y-auto custom-scrollbar">
+            {bookmarks.map((b, i) => (
+              <li key={b.id} className="flex items-center gap-2 px-3 py-1.5">
+                <span className="w-5 text-[11px] text-muted-foreground tabular-nums text-right shrink-0">{i + 1}</span>
+                <Input value={b.title} onChange={(e) => update(b.id, { title: e.target.value })} aria-label="Title" className="flex-1 min-w-0" />
+                <span className="text-[11px] text-muted-foreground shrink-0">p.</span>
+                <Input
+                  type="number"
+                  min={1}
+                  max={pageCount || undefined}
+                  value={b.page}
+                  onChange={(e) => update(b.id, { page: Math.max(1, Math.min(pageCount || Infinity, Number(e.target.value) || 1)) })}
+                  aria-label="Page"
+                  className="w-16 shrink-0"
+                />
+                <Button variant="ghost" size="icon-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">↑</Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => move(i, 1)} disabled={i === bookmarks.length - 1} aria-label="Move down">↓</Button>
+                <Button variant="ghost" size="icon-sm" onClick={() => setBookmarks((prev) => prev.filter((x) => x.id !== b.id))} aria-label="Remove" className="text-muted-foreground hover:text-destructive">
+                  <Trash2 />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </ToolPanel>
+      <p className="text-[11px] text-muted-foreground px-0.5">Saved bookmarks are written as a single level; nested outlines are flattened (indented titles are kept).</p>
+    </PdfTool>
   );
 }

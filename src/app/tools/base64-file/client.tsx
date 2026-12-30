@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { FileUp } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { CodeOutput, CopyButton, DownloadButton, FileDropzone, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { CodeOutput, CopyButton, DownloadButton, FileDropzone, formatBytes, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { Button } from "@/components/ui/button";
 
 const MAX = 25 * 1024 * 1024;
@@ -35,12 +34,10 @@ export default function Base64FileConverter() {
 
   if (!file) {
     return (
-      <ToolLayout toolId="base64-file">
-        <div className="space-y-3">
-          <FileDropzone onFiles={load} icon={<FileUp className="w-5 h-5" />} title="Drop any file to encode as Base64" hint="Images, fonts, PDFs, audio… up to 25 MB. Encoded on your device." className="min-h-72" />
-          {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        </div>
-      </ToolLayout>
+      <div className="space-y-3">
+        <FileDropzone onFiles={load} icon={<FileUp className="w-5 h-5" />} title="Drop any file to encode as Base64" hint="Images, fonts, PDFs, audio… up to 25 MB. Encoded on your device." className="min-h-72" />
+        {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      </div>
     );
   }
 
@@ -55,7 +52,6 @@ export default function Base64FileConverter() {
   const options = (
     <ToolPanel title="File" bodyClassName="p-3 space-y-3">
       {preview && (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="" className="w-full max-h-40 object-contain rounded-sm border border-border bg-muted/40" />
       )}
       <dl className="text-xs space-y-1">
@@ -87,11 +83,9 @@ export default function Base64FileConverter() {
   );
 
   return (
-    <ToolLayout toolId="base64-file">
-      <OptionsLayout options={options}>
-        {raw.length > 2_000_000 && <StatusBadge tone="warning">Large output — copying may take a moment.</StatusBadge>}
-        <CodeOutput title="Output" tabs={tabs} />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      {raw.length > 2_000_000 && <StatusBadge tone="warning">Large output — copying may take a moment.</StatusBadge>}
+      <CodeOutput title="Output" tabs={tabs} />
+    </OptionsLayout>
   );
 }

@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import CryptoJS from "crypto-js";
 import { Check, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CopyButton, Field, OptionsLayout, Segmented, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
+import { CodeArea, CopyButton, Field, ListRow, OptionsLayout, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
 
 const ALGOS = { SHA256: CryptoJS.HmacSHA256, SHA512: CryptoJS.HmacSHA512, SHA384: CryptoJS.HmacSHA384, SHA224: CryptoJS.HmacSHA224, SHA1: CryptoJS.HmacSHA1, MD5: CryptoJS.HmacMD5, "SHA3-512": CryptoJS.HmacSHA3 } as const;
 type Algo = keyof typeof ALGOS;
@@ -44,36 +43,34 @@ export default function HMACGenerator() {
   );
 
   return (
-    <ToolLayout toolId="hmac-generator">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Message">
-          <CodeArea value={message} onChange={(e) => setMessage(e.target.value)} minHeight={160} placeholder='{"event":"payment.succeeded"}' />
-        </ToolPanel>
-        <ToolPanel title={`HMAC-${algo}`}>
-          {out ? (
-            <dl className="divide-y divide-border">
-              {[["Hex", out.hex], ["Base64", out.b64]].map(([k, v]) => (
-                <ListRow as="div" key={k} size="auto">
-                  <dt className="w-16 text-xs text-muted-foreground">{k}</dt>
-                  <dd className="flex-1 font-mono text-[13px] break-all">{v}</dd>
-                  <CopyButton text={v} iconOnly />
-                </ListRow>
-              ))}
-            </dl>
-          ) : (
-            <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">Enter a secret key to compute the HMAC.</p>
-          )}
-        </ToolPanel>
-        <ToolPanel title="Verify a signature" bodyClassName="p-3 space-y-1.5">
-          <Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="Paste the signature header value (e.g. sha256=…)" className="font-mono" />
-          {match !== null && (
-            <p className={match ? "flex items-center gap-1.5 text-xs font-medium text-success" : "flex items-center gap-1.5 text-xs font-medium text-destructive"}>
-              {match ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />} {match ? "Signature matches" : "Signature does not match — check the secret, algorithm and exact body"}
-            </p>
-          )}
-          {out && <StatusBadge>{out.hex.length * 4}-bit MAC</StatusBadge>}
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Message">
+        <CodeArea value={message} onChange={(e) => setMessage(e.target.value)} minHeight={160} placeholder='{"event":"payment.succeeded"}' />
+      </ToolPanel>
+      <ToolPanel title={`HMAC-${algo}`}>
+        {out ? (
+          <dl className="divide-y divide-border">
+            {[["Hex", out.hex], ["Base64", out.b64]].map(([k, v]) => (
+              <ListRow as="div" key={k} size="auto">
+                <dt className="w-16 text-xs text-muted-foreground">{k}</dt>
+                <dd className="flex-1 font-mono text-[13px] break-all">{v}</dd>
+                <CopyButton text={v} iconOnly />
+              </ListRow>
+            ))}
+          </dl>
+        ) : (
+          <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">Enter a secret key to compute the HMAC.</p>
+        )}
+      </ToolPanel>
+      <ToolPanel title="Verify a signature" bodyClassName="p-3 space-y-1.5">
+        <Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="Paste the signature header value (e.g. sha256=…)" className="font-mono" />
+        {match !== null && (
+          <p className={match ? "flex items-center gap-1.5 text-xs font-medium text-success" : "flex items-center gap-1.5 text-xs font-medium text-destructive"}>
+            {match ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />} {match ? "Signature matches" : "Signature does not match — check the secret, algorithm and exact body"}
+          </p>
+        )}
+        {out && <StatusBadge>{out.hex.length * 4}-bit MAC</StatusBadge>}
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

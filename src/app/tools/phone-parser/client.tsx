@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import { AsYouType, findPhoneNumbersInText, getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js";
 import { Check, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CopyButton, DownloadButton, Field, OptionsLayout, Segmented, StatusBadge, ToolPanel, ListRow, DataRow } from "@/components/tool";
+import { CodeArea, CopyButton, DataRow, DownloadButton, Field, ListRow, OptionsLayout, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -43,7 +42,7 @@ function guessCountry(): CountryCode {
 
 export default function PhoneParser() {
   const mounted = useMounted();
-  if (!mounted) return <ToolLayout toolId="phone-parser"><div className="h-96 rounded-md border border-border bg-card" /></ToolLayout>;
+  if (!mounted) return <div className="h-96 rounded-md border border-border bg-card" />;
   return <Parser />;
 }
 
@@ -89,55 +88,53 @@ function Parser() {
   );
 
   return (
-    <ToolLayout toolId="phone-parser">
-      <OptionsLayout options={options}>
-        {mode === "single" ? (
-          <>
-            <ToolPanel bodyClassName="p-3.5 space-y-1.5">
-              <div className="relative">
-                <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="+44 20 7946 0958 or 020 7946 0958" inputMode="tel" autoFocus className="h-12 text-lg font-mono pr-24" />
-                {p && (
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                    <StatusBadge tone={p.isValid() ? "success" : p.isPossible() ? "warning" : "error"}>{p.isValid() ? "Valid" : p.isPossible() ? "Possible" : "Invalid"}</StatusBadge>
-                  </span>
-                )}
-              </div>
-              {typed && typed !== input && <p className="text-xs text-muted-foreground font-mono">{typed}</p>}
-              {input.trim() && !p && <p className="text-xs text-destructive">Couldn&apos;t read a phone number from that.</p>}
-              {p && !p.isValid() && <p className="text-xs text-muted-foreground">{p.isPossible() ? "The length is plausible, but this isn't a valid number range for the country." : "Wrong length for this country."}</p>}
+    <OptionsLayout options={options}>
+      {mode === "single" ? (
+        <>
+          <ToolPanel bodyClassName="p-3.5 space-y-1.5">
+            <div className="relative">
+              <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="+44 20 7946 0958 or 020 7946 0958" inputMode="tel" autoFocus className="h-12 text-lg font-mono pr-24" />
+              {p && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <StatusBadge tone={p.isValid() ? "success" : p.isPossible() ? "warning" : "error"}>{p.isValid() ? "Valid" : p.isPossible() ? "Possible" : "Invalid"}</StatusBadge>
+                </span>
+              )}
+            </div>
+            {typed && typed !== input && <p className="text-xs text-muted-foreground font-mono">{typed}</p>}
+            {input.trim() && !p && <p className="text-xs text-destructive">Couldn&apos;t read a phone number from that.</p>}
+            {p && !p.isValid() && <p className="text-xs text-muted-foreground">{p.isPossible() ? "The length is plausible, but this isn't a valid number range for the country." : "Wrong length for this country."}</p>}
+          </ToolPanel>
+          {p && (
+            <ToolPanel title="Details">
+              <dl className="divide-y divide-border">
+                {rows.map(([k, v]) => (
+                  <DataRow key={k} label={k} value={v} labelClassName="w-40" />
+                ))}
+              </dl>
             </ToolPanel>
-            {p && (
-              <ToolPanel title="Details">
-                <dl className="divide-y divide-border">
-                  {rows.map(([k, v]) => (
-                    <DataRow key={k} label={k} value={v} labelClassName="w-40" />
-                  ))}
-                </dl>
-              </ToolPanel>
-            )}
-          </>
-        ) : (
-          <>
-            <ToolPanel title="Text">
-              <CodeArea value={text} onChange={(e) => setText(e.target.value)} minHeight={180} placeholder={"Paste an email, CSV or notes — e.g. \"Call John on 07700 900123 or the office +1 (415) 555-2671\""} />
+          )}
+        </>
+      ) : (
+        <>
+          <ToolPanel title="Text">
+            <CodeArea value={text} onChange={(e) => setText(e.target.value)} minHeight={180} placeholder={"Paste an email, CSV or notes — e.g. \"Call John on 07700 900123 or the office +1 (415) 555-2671\""} />
+          </ToolPanel>
+          {found.length > 0 && (
+            <ToolPanel title={`${found.length} number${found.length === 1 ? "" : "s"} found`} actions={<DownloadButton content={csv} filename="phone-numbers.csv" mime="text/csv" label="CSV" />}>
+              <ul className="divide-y divide-border">
+                {found.map((f, i) => (
+                  <ListRow key={i} className="text-sm">
+                    {f.number.isValid() ? <Check className="w-4 h-4 text-success shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
+                    <code className="font-mono text-[13px] flex-1 truncate">{f.number.formatInternational()}</code>
+                    <span className="text-xs text-muted-foreground">{f.number.country ?? ""} · {TYPE_LABEL[f.number.getType() ?? ""] ?? "—"}</span>
+                    <CopyButton text={f.number.number} reveal />
+                  </ListRow>
+                ))}
+              </ul>
             </ToolPanel>
-            {found.length > 0 && (
-              <ToolPanel title={`${found.length} number${found.length === 1 ? "" : "s"} found`} actions={<DownloadButton content={csv} filename="phone-numbers.csv" mime="text/csv" label="CSV" />}>
-                <ul className="divide-y divide-border">
-                  {found.map((f, i) => (
-                    <ListRow key={i} className="text-sm">
-                      {f.number.isValid() ? <Check className="w-4 h-4 text-success shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
-                      <code className="font-mono text-[13px] flex-1 truncate">{f.number.formatInternational()}</code>
-                      <span className="text-xs text-muted-foreground">{f.number.country ?? ""} · {TYPE_LABEL[f.number.getType() ?? ""] ?? "—"}</span>
-                      <CopyButton text={f.number.number} reveal />
-                    </ListRow>
-                  ))}
-                </ul>
-              </ToolPanel>
-            )}
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          )}
+        </>
+      )}
+    </OptionsLayout>
   );
 }

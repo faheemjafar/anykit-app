@@ -277,7 +277,6 @@ export function ImageTool({ image, options, action, preview, children, dropHint,
       >
         {preview ?? (
           <div className="flex items-center justify-center p-4 min-h-[360px] bg-[conic-gradient(#0000000a_25%,transparent_0_50%,#0000000a_0_75%,transparent_0)] bg-[length:16px_16px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={showAfter ? result!.url : url} alt={showAfter ? "Result" : "Original"} className="max-w-full max-h-[60vh] object-contain rounded-xs border border-border" />
           </div>
         )}

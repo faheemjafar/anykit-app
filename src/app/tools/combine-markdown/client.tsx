@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { FileText } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { CodeArea, CopyButton, DownloadButton, Field, FileDropzone, FileList, FileListItem, OptionsLayout, Segmented, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, CopyButton, DownloadButton, Field, FileDropzone, FileList, FileListItem, OptionsLayout, Segmented, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 
 interface MdFile { id: number; name: string; content: string }
 type Sep = "rule" | "blank" | "pagebreak";
@@ -57,22 +56,20 @@ export default function CombineMarkdown() {
   );
 
   return (
-    <ToolLayout toolId="combine-markdown">
-      <OptionsLayout options={options}>
-        <FileDropzone onFiles={add} accept=".md,.markdown,.mdx,.txt,text/markdown,text/plain" multiple size={files.length ? "sm" : "lg"} title={files.length ? "Add more files" : "Drop Markdown files here or click to browse"} hint="Files are sorted by name (01-, 02-…); reorder below." />
-        {files.length > 0 && (
-          <FileList>
-            {files.map((f, i) => (
-              <FileListItem key={f.id} index={i} name={f.name} icon={<FileText />} meta={`${f.content.split(/\s+/).filter(Boolean).length} words`} onMoveUp={i ? () => move(i, -1) : undefined} onMoveDown={i < files.length - 1 ? () => move(i, 1) : undefined} onRemove={() => setFiles((x) => x.filter((y) => y.id !== f.id))} />
-            ))}
-          </FileList>
-        )}
-        {out && (
-          <ToolPanel title="Combined" actions={<><StatusBadge>{files.length} files · {out.split(/\s+/).filter(Boolean).length} words</StatusBadge><CopyButton text={out} iconOnly /><DownloadButton content={out} filename="combined.md" mime="text/markdown" /></>}>
-            <CodeArea value={out} readOnly minHeight={320} />
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <FileDropzone onFiles={add} accept=".md,.markdown,.mdx,.txt,text/markdown,text/plain" multiple size={files.length ? "sm" : "lg"} title={files.length ? "Add more files" : "Drop Markdown files here or click to browse"} hint="Files are sorted by name (01-, 02-…); reorder below." />
+      {files.length > 0 && (
+        <FileList>
+          {files.map((f, i) => (
+            <FileListItem key={f.id} index={i} name={f.name} icon={<FileText />} meta={`${f.content.split(/\s+/).filter(Boolean).length} words`} onMoveUp={i ? () => move(i, -1) : undefined} onMoveDown={i < files.length - 1 ? () => move(i, 1) : undefined} onRemove={() => setFiles((x) => x.filter((y) => y.id !== f.id))} />
+          ))}
+        </FileList>
+      )}
+      {out && (
+        <ToolPanel title="Combined" actions={<><StatusBadge>{files.length} files · {out.split(/\s+/).filter(Boolean).length} words</StatusBadge><CopyButton text={out} iconOnly /><DownloadButton content={out} filename="combined.md" mime="text/markdown" /></>}>
+          <CodeArea value={out} readOnly minHeight={320} />
+        </ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

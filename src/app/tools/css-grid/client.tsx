@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { CodeOutput, Field, FieldGrid, OptionsLayout, SliderField, ToolPanel } from "@/components/tool";
 
@@ -52,25 +51,23 @@ export default function CSSGridGenerator() {
   );
 
   return (
-    <ToolLayout toolId="css-grid">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview" bodyClassName="p-4 bg-dots">
-          <div className="min-h-80" style={{ display: "grid", gridTemplateColumns: cols, gridTemplateRows: rowsT, columnGap, rowGap }}>
-            {Array.from({ length: Math.min(count, 144) }, (_, i) => (
-              <div key={i} className="min-h-12 rounded-md border border-primary/30 bg-accent text-accent-foreground text-xs font-medium flex items-center justify-center tabular-nums">
-                {i + 1}
-              </div>
-            ))}
-          </div>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "css", label: "CSS", code: css },
-            { id: "tw", label: "Tailwind", code: tailwind },
-            { id: "html", label: "HTML", code: html },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview" bodyClassName="p-4 bg-dots">
+        <div className="min-h-80" style={{ display: "grid", gridTemplateColumns: cols, gridTemplateRows: rowsT, columnGap, rowGap }}>
+          {Array.from({ length: Math.min(count, 144) }, (_, i) => (
+            <div key={i} className="min-h-12 rounded-md border border-primary/30 bg-accent text-accent-foreground text-xs font-medium flex items-center justify-center tabular-nums">
+              {i + 1}
+            </div>
+          ))}
+        </div>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "css", label: "CSS", code: css },
+          { id: "tw", label: "Tailwind", code: tailwind },
+          { id: "html", label: "HTML", code: html },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

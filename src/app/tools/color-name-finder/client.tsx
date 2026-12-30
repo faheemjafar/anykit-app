@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import { colorsNamed, parse } from "culori";
 import tailwind from "tailwindcss/colors";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, StatusBadge, ToolPanel, ColorSwatch, ListRow } from "@/components/tool";
+import { ColorSwatch, CopyButton, ListRow, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
 import { deltaE, hex, parseColor, readableText, toOklch } from "@/lib/color";
 import type { Color } from "culori";
 
@@ -72,23 +71,21 @@ export default function ColorNameFinder() {
   );
 
   return (
-    <ToolLayout toolId="color-name-finder">
-      <OptionsLayout options={options}>
-        {c && (
-          <>
-            <ToolPanel bodyClassName="p-0">
-              <div className="h-36 flex flex-col justify-end p-4" style={{ background: h, color: readableText(c) }}>
-                <p className="text-3xl font-semibold capitalize">{css[0]?.name}</p>
-                <p className="text-sm opacity-80">{describe(c)} · {h}</p>
-              </div>
-            </ToolPanel>
-            <div className="grid gap-3 lg:grid-cols-2">
-              {list("CSS named colours", css)}
-              {list("Tailwind CSS palette", tw, "")}
+    <OptionsLayout options={options}>
+      {c && (
+        <>
+          <ToolPanel bodyClassName="p-0">
+            <div className="h-36 flex flex-col justify-end p-4" style={{ background: h, color: readableText(c) }}>
+              <p className="text-3xl font-semibold capitalize">{css[0]?.name}</p>
+              <p className="text-sm opacity-80">{describe(c)} · {h}</p>
             </div>
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          </ToolPanel>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {list("CSS named colours", css)}
+            {list("Tailwind CSS palette", tw, "")}
+          </div>
+        </>
+      )}
+    </OptionsLayout>
   );
 }

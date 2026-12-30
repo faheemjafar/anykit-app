@@ -3,10 +3,9 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import byGroup from "unicode-emoji-json/data-by-group.json";
 import { X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Segmented, ToolPanel, Tile } from "@/components/tool";
+import { CopyButton, Segmented, Tile, ToolPanel } from "@/components/tool";
 
 type E = { emoji: string; name: string; slug: string; skin_tone_support: boolean; emoji_version: string };
 const GROUPS = (byGroup as unknown as { name: string; slug: string; emojis: E[] }[]).map((g) => ({ name: g.name, slug: g.slug, emojis: g.emojis }));
@@ -52,61 +51,59 @@ export default function EmojiPicker() {
   const selEmoji = sel ? withTone(sel, tone) : "";
 
   return (
-    <ToolLayout toolId="emoji-picker">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${ALL.length.toLocaleString()} emoji — e.g. heart, cat, party`} className="flex-1 min-w-56 h-10" autoFocus />
-            <div className="flex rounded-md border border-border overflow-hidden" role="radiogroup" aria-label="Skin tone">
-              {TONES.map((t) => (
-                <Tile key={t.name} variant="flat" role="radio" active={tone === t.id} aria-checked={tone === t.id} title={t.name} onClick={() => setTone(t.id)} className="w-9 h-10 text-lg">{t.label}</Tile>
-              ))}
-            </div>
-          </div>
-          {!dq && <Segmented size="sm" value={group} onChange={setGroup} options={GROUPS.map((g) => ({ value: g.slug, label: `${g.emojis[0].emoji} ${g.name.split(" & ")[0]}` }))} className="flex-wrap" />}
-        </ToolPanel>
-
-        <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
-          <ToolPanel title={dq ? `${list.length} results` : GROUPS.find((g) => g.slug === group)!.name}>
-            <div className="p-2 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] max-h-[520px] overflow-y-auto custom-scrollbar">
-              {list.map((e) => (
-                <Tile key={e.emoji} variant="flat" active={sel?.emoji === e.emoji} onClick={() => pick(e as E & { group: string })} title={e.name} aria-label={e.name} className="h-11 text-[26px] rounded-md transition-transform active:scale-90">
-                  {withTone(e, tone)}
-                </Tile>
-              ))}
-              {!list.length && <p className="col-span-full py-10 text-center text-xs text-muted-foreground">No emoji match “{q}”.</p>}
-            </div>
-          </ToolPanel>
-
-          <div className="space-y-3">
-            <ToolPanel title="Selected" bodyClassName="p-3">
-              {sel ? (
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-5xl">{selEmoji}</span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium capitalize">{sel.name}</p>
-                      <p className="text-[11px] text-muted-foreground">Emoji {sel.emoji_version}</p>
-                    </div>
-                  </div>
-                  {[["Emoji", selEmoji], ["Shortcode", `:${sel.slug}:`], ["Code points", codepoints(selEmoji)], ["HTML", entities(selEmoji)]].map(([k, v]) => (
-                    <div key={k} className="flex items-center gap-2 text-xs">
-                      <span className="w-20 text-muted-foreground">{k}</span>
-                      <code className="flex-1 font-mono truncate">{v}</code>
-                      <CopyButton text={v} iconOnly className="size-6" />
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">Click an emoji to add it to the tray below and see its details.</p>
-              )}
-            </ToolPanel>
-            <ToolPanel title="Tray" actions={<>{tray && <Button variant="ghost" size="icon-sm" onClick={() => setTray("")} aria-label="Clear tray"><X /></Button>}<CopyButton text={tray} label="Copy" /></>}>
-              <textarea value={tray} onChange={(e) => setTray(e.target.value)} placeholder="Picked emoji collect here…" className="w-full min-h-24 resize-y bg-transparent p-3 text-2xl outline-none" />
-            </ToolPanel>
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${ALL.length.toLocaleString()} emoji — e.g. heart, cat, party`} className="flex-1 min-w-56 h-10" autoFocus />
+          <div className="flex rounded-md border border-border overflow-hidden" role="radiogroup" aria-label="Skin tone">
+            {TONES.map((t) => (
+              <Tile key={t.name} variant="flat" role="radio" active={tone === t.id} aria-checked={tone === t.id} title={t.name} onClick={() => setTone(t.id)} className="w-9 h-10 text-lg">{t.label}</Tile>
+            ))}
           </div>
         </div>
+        {!dq && <Segmented size="sm" value={group} onChange={setGroup} options={GROUPS.map((g) => ({ value: g.slug, label: `${g.emojis[0].emoji} ${g.name.split(" & ")[0]}` }))} className="flex-wrap" />}
+      </ToolPanel>
+
+      <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
+        <ToolPanel title={dq ? `${list.length} results` : GROUPS.find((g) => g.slug === group)!.name}>
+          <div className="p-2 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] max-h-[520px] overflow-y-auto custom-scrollbar">
+            {list.map((e) => (
+              <Tile key={e.emoji} variant="flat" active={sel?.emoji === e.emoji} onClick={() => pick(e as E & { group: string })} title={e.name} aria-label={e.name} className="h-11 text-[26px] rounded-md transition-transform active:scale-90">
+                {withTone(e, tone)}
+              </Tile>
+            ))}
+            {!list.length && <p className="col-span-full py-10 text-center text-xs text-muted-foreground">No emoji match “{q}”.</p>}
+          </div>
+        </ToolPanel>
+
+        <div className="space-y-3">
+          <ToolPanel title="Selected" bodyClassName="p-3">
+            {sel ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <span className="text-5xl">{selEmoji}</span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium capitalize">{sel.name}</p>
+                    <p className="text-[11px] text-muted-foreground">Emoji {sel.emoji_version}</p>
+                  </div>
+                </div>
+                {[["Emoji", selEmoji], ["Shortcode", `:${sel.slug}:`], ["Code points", codepoints(selEmoji)], ["HTML", entities(selEmoji)]].map(([k, v]) => (
+                  <div key={k} className="flex items-center gap-2 text-xs">
+                    <span className="w-20 text-muted-foreground">{k}</span>
+                    <code className="flex-1 font-mono truncate">{v}</code>
+                    <CopyButton text={v} iconOnly className="size-6" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">Click an emoji to add it to the tray below and see its details.</p>
+            )}
+          </ToolPanel>
+          <ToolPanel title="Tray" actions={<>{tray && <Button variant="ghost" size="icon-sm" onClick={() => setTray("")} aria-label="Clear tray"><X /></Button>}<CopyButton text={tray} label="Copy" /></>}>
+            <textarea value={tray} onChange={(e) => setTray(e.target.value)} placeholder="Picked emoji collect here…" className="w-full min-h-24 resize-y bg-transparent p-3 text-2xl outline-none" />
+          </ToolPanel>
+        </div>
       </div>
-    </ToolLayout>
+    </div>
   );
 }

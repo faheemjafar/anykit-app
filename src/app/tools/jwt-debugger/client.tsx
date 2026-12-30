@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { SignJWT, decodeJwt, decodeProtectedHeader, importJWK, importPKCS8, importSPKI, importX509, jwtVerify, type JWTPayload } from "jose";
 import { Check, ShieldAlert, X } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { ClearButton, CodeArea, CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolAlert, ToolPanel, Toggle, ListRow } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, Field, ListRow, Segmented, SplitLayout, StatusBadge, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -252,11 +251,9 @@ export default function JWTDebugger() {
   const [tab, setTab] = useState<"decode" | "encode">("decode");
   const [seed, setSeed] = useState<{ token: string; n: number }>({ token: "", n: 0 });
   return (
-    <ToolLayout toolId="jwt-debugger">
-      <div className="space-y-3">
-        <Segmented value={tab} onChange={setTab} options={[{ value: "decode", label: "Decode & verify" }, { value: "encode", label: "Encode & sign" }]} />
-        {tab === "decode" ? <Decoder key={seed.n} initialToken={seed.token} /> : <Encoder onDecode={(t) => { setSeed((s) => ({ token: t, n: s.n + 1 })); setTab("decode"); }} />}
-      </div>
-    </ToolLayout>
+    <div className="space-y-3">
+      <Segmented value={tab} onChange={setTab} options={[{ value: "decode", label: "Decode & verify" }, { value: "encode", label: "Encode & sign" }]} />
+      {tab === "decode" ? <Decoder key={seed.n} initialToken={seed.token} /> : <Encoder onDecode={(t) => { setSeed((s) => ({ token: t, n: s.n + 1 })); setTab("decode"); }} />}
+    </div>
   );
 }

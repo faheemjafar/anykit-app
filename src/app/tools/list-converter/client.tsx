@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
@@ -49,67 +48,65 @@ export default function ListConverter() {
   }, [input, split, format, join, custom, wrap, trim, dropEmpty, unique, sort]);
 
   return (
-    <ToolLayout toolId="list-converter">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        sample={"apple\nbanana\ncherry\nbanana\ndate\n\nelderberry"}
-        filename="list.txt"
-        outputLabel={input ? `Output · ${count} items` : "Output"}
-        options={
-          <>
-            <Field label="Input separated by">
-              <Segmented size="sm" value={split} onChange={setSplit} options={(["auto", "newline", "comma", "semicolon", "tab", "space"] as Split[]).map((v) => ({ value: v, label: v === "auto" ? "Auto" : v[0].toUpperCase() + v.slice(1) }))} />
-            </Field>
-            <Field label="Output as">
-              <Segmented
-                size="sm"
-                value={format}
-                onChange={setFormat}
-                options={[
-                  { value: "plain", label: "Joined" },
-                  { value: "bullets", label: "• Bullets" },
-                  { value: "numbered", label: "1. Numbered" },
-                  { value: "markdown", label: "Markdown" },
-                  { value: "html", label: "HTML" },
-                  { value: "json", label: "JSON" },
-                  { value: "sql", label: "SQL IN" },
-                ]}
-              />
-            </Field>
-            {format === "plain" && (
-              <>
-                <Field label="Join with">
-                  <Segmented
-                    size="sm"
-                    value={join}
-                    onChange={setJoin}
-                    options={[
-                      { value: "comma-space", label: ", " },
-                      { value: "comma", label: "," },
-                      { value: "newline", label: "↵" },
-                      { value: "semicolon", label: ";" },
-                      { value: "tab", label: "Tab" },
-                      { value: "space", label: "␣" },
-                      { value: "pipe", label: "|" },
-                      { value: "custom", label: "…" },
-                    ]}
-                  />
-                </Field>
-                {join === "custom" && <Input value={custom} onChange={(e) => setCustom(e.target.value)} className="w-24 font-mono" aria-label="Custom separator" />}
-                <Field label="Quote">
-                  <Segmented size="sm" value={wrap} onChange={setWrap} options={[{ value: "none", label: "None" }, { value: "single", label: "'a'" }, { value: "double", label: '"a"' }, { value: "backtick", label: "`a`" }]} />
-                </Field>
-              </>
-            )}
-            <Toggle label="Trim" checked={trim} onChange={setTrim} />
-            <Toggle label="Drop empty" checked={dropEmpty} onChange={setDropEmpty} />
-            <Toggle label="Unique" checked={unique} onChange={setUnique} />
-            <Toggle label="Sort" checked={sort} onChange={setSort} />
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      sample={"apple\nbanana\ncherry\nbanana\ndate\n\nelderberry"}
+      filename="list.txt"
+      outputLabel={input ? `Output · ${count} items` : "Output"}
+      options={
+        <>
+          <Field label="Input separated by">
+            <Segmented size="sm" value={split} onChange={setSplit} options={(["auto", "newline", "comma", "semicolon", "tab", "space"] as Split[]).map((v) => ({ value: v, label: v === "auto" ? "Auto" : v[0].toUpperCase() + v.slice(1) }))} />
+          </Field>
+          <Field label="Output as">
+            <Segmented
+              size="sm"
+              value={format}
+              onChange={setFormat}
+              options={[
+                { value: "plain", label: "Joined" },
+                { value: "bullets", label: "• Bullets" },
+                { value: "numbered", label: "1. Numbered" },
+                { value: "markdown", label: "Markdown" },
+                { value: "html", label: "HTML" },
+                { value: "json", label: "JSON" },
+                { value: "sql", label: "SQL IN" },
+              ]}
+            />
+          </Field>
+          {format === "plain" && (
+            <>
+              <Field label="Join with">
+                <Segmented
+                  size="sm"
+                  value={join}
+                  onChange={setJoin}
+                  options={[
+                    { value: "comma-space", label: ", " },
+                    { value: "comma", label: "," },
+                    { value: "newline", label: "↵" },
+                    { value: "semicolon", label: ";" },
+                    { value: "tab", label: "Tab" },
+                    { value: "space", label: "␣" },
+                    { value: "pipe", label: "|" },
+                    { value: "custom", label: "…" },
+                  ]}
+                />
+              </Field>
+              {join === "custom" && <Input value={custom} onChange={(e) => setCustom(e.target.value)} className="w-24 font-mono" aria-label="Custom separator" />}
+              <Field label="Quote">
+                <Segmented size="sm" value={wrap} onChange={setWrap} options={[{ value: "none", label: "None" }, { value: "single", label: "'a'" }, { value: "double", label: '"a"' }, { value: "backtick", label: "`a`" }]} />
+              </Field>
+            </>
+          )}
+          <Toggle label="Trim" checked={trim} onChange={setTrim} />
+          <Toggle label="Drop empty" checked={dropEmpty} onChange={setDropEmpty} />
+          <Toggle label="Unique" checked={unique} onChange={setUnique} />
+          <Toggle label="Sort" checked={sort} onChange={setSort} />
+        </>
+      }
+    />
   );
 }

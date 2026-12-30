@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { CopyButton, ToolPanel } from "@/components/tool";
 import { cn } from "@/lib/utils";
@@ -26,42 +25,40 @@ export default function PercentageCalculator() {
   const [vals, setVals] = useState<Record<string, [string, string]>>({ of: ["15", "80"], "what-pct": ["", ""], "of-what": ["", ""], change: ["", ""], inc: ["", ""], dec: ["", ""], diff: ["", ""], reverse: ["", ""] });
 
   return (
-    <ToolLayout toolId="percentage-calculator">
-      <div className="grid gap-3 lg:grid-cols-2">
-        {CALCS.map((c) => {
-          const [sa, sb] = vals[c.id];
-          const a = num(sa);
-          const b = num(sb);
-          const r = Number.isFinite(a) && Number.isFinite(b) ? c.compute(a, b) : null;
-          const ok = r && Number.isFinite(r.value);
-          const text = ok ? `${show(c.id === "change" ? Math.abs(r.value) : r.value)}${r.suffix ?? ""}` : "";
-          return (
-            <ToolPanel key={c.id} bodyClassName="p-3.5 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-[14px]">
-                {c.parts.map((p, i) =>
-                  typeof p === "string" ? (
-                    <span key={i}>{p}</span>
-                  ) : (
-                    <Input
-                      key={i}
-                      value={vals[c.id][p]}
-                      onChange={(e) => setVals((v) => ({ ...v, [c.id]: (p === 0 ? [e.target.value, v[c.id][1]] : [v[c.id][0], e.target.value]) as [string, string] }))}
-                      inputMode="decimal"
-                      className="w-24 text-right font-mono"
-                      aria-label={`${c.parts.filter((x) => typeof x === "string").join(" … ")} — value ${p + 1}`}
-                    />
-                  )
-                )}
-              </div>
-              <div className={cn("flex items-center gap-2 rounded-md px-3 h-11", ok ? "bg-accent/40" : "bg-muted/40")}>
-                <span className={cn("flex-1 font-mono text-lg tabular-nums", !ok && "text-muted-foreground text-sm")}>{ok ? `= ${text}` : r ? "Can't divide by zero" : "Enter both values"}</span>
-                {ok && <CopyButton text={show(r.value)} iconOnly />}
-              </div>
-              {ok && <p className="text-[11px] text-muted-foreground font-mono">{r.work}</p>}
-            </ToolPanel>
-          );
-        })}
-      </div>
-    </ToolLayout>
+    <div className="grid gap-3 lg:grid-cols-2">
+      {CALCS.map((c) => {
+        const [sa, sb] = vals[c.id];
+        const a = num(sa);
+        const b = num(sb);
+        const r = Number.isFinite(a) && Number.isFinite(b) ? c.compute(a, b) : null;
+        const ok = r && Number.isFinite(r.value);
+        const text = ok ? `${show(c.id === "change" ? Math.abs(r.value) : r.value)}${r.suffix ?? ""}` : "";
+        return (
+          <ToolPanel key={c.id} bodyClassName="p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2 text-[14px]">
+              {c.parts.map((p, i) =>
+                typeof p === "string" ? (
+                  <span key={i}>{p}</span>
+                ) : (
+                  <Input
+                    key={i}
+                    value={vals[c.id][p]}
+                    onChange={(e) => setVals((v) => ({ ...v, [c.id]: (p === 0 ? [e.target.value, v[c.id][1]] : [v[c.id][0], e.target.value]) as [string, string] }))}
+                    inputMode="decimal"
+                    className="w-24 text-right font-mono"
+                    aria-label={`${c.parts.filter((x) => typeof x === "string").join(" … ")} — value ${p + 1}`}
+                  />
+                )
+              )}
+            </div>
+            <div className={cn("flex items-center gap-2 rounded-md px-3 h-11", ok ? "bg-accent/40" : "bg-muted/40")}>
+              <span className={cn("flex-1 font-mono text-lg tabular-nums", !ok && "text-muted-foreground text-sm")}>{ok ? `= ${text}` : r ? "Can't divide by zero" : "Enter both values"}</span>
+              {ok && <CopyButton text={show(r.value)} iconOnly />}
+            </div>
+            {ok && <p className="text-[11px] text-muted-foreground font-mono">{r.work}</p>}
+          </ToolPanel>
+        );
+      })}
+    </div>
   );
 }

@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Plus, Shuffle, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CodeOutput, ColorField, Field, OptionsLayout, PreviewStage, Segmented, SliderField, ToolPanel, SwatchButton } from "@/components/tool";
+import { CodeOutput, ColorField, Field, OptionsLayout, PreviewStage, Segmented, SliderField, SwatchButton, ToolPanel } from "@/components/tool";
 
 interface ColorStop {
   id: number;
@@ -106,26 +105,24 @@ export default function GradientStudio() {
   );
 
   return (
-    <ToolLayout toolId="gradient-studio">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview">
-          <PreviewStage background={value} className="min-h-[420px]">
-            <span />
-          </PreviewStage>
-          {/* Stop positions bar */}
-          <div className="relative h-6 mx-3 my-3 rounded-sm border border-border" style={{ background: `linear-gradient(90deg, ${list})` }}>
-            {sorted.map((s) => (
-              <span key={s.id} className="absolute -top-1 w-3 h-8 -ml-1.5 rounded-xs border-2 border-white shadow-float" style={{ left: `${s.position}%`, background: s.color }} />
-            ))}
-          </div>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "css", label: "CSS", code: `background: ${value};` },
-            { id: "tw", label: "Tailwind", code: tailwind },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview">
+        <PreviewStage background={value} className="min-h-[420px]">
+          <span />
+        </PreviewStage>
+        {/* Stop positions bar */}
+        <div className="relative h-6 mx-3 my-3 rounded-sm border border-border" style={{ background: `linear-gradient(90deg, ${list})` }}>
+          {sorted.map((s) => (
+            <span key={s.id} className="absolute -top-1 w-3 h-8 -ml-1.5 rounded-xs border-2 border-white shadow-float" style={{ left: `${s.position}%`, background: s.color }} />
+          ))}
+        </div>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "css", label: "CSS", code: `background: ${value};` },
+          { id: "tw", label: "Tailwind", code: tailwind },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

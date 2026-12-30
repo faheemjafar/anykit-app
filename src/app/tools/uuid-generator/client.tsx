@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Fingerprint, RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ClearButton, CopyButton, DownloadButton, Field, OptionsLayout, PrivacyNote, Segmented, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { ClearButton, CopyButton, DownloadButton, Field, OptionsLayout, PrivacyNote, Segmented, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 
 type Kind = "v4" | "v7" | "ulid" | "nil";
 type Format = "plain" | "upper" | "braces" | "nodash" | "urn";
@@ -145,40 +144,38 @@ export default function UuidGenerator() {
   );
 
   return (
-    <ToolLayout toolId="uuid-generator">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title={`${KINDS[kind].label} · ${ids.length}`}
-          actions={
-            <>
-              <CopyButton text={joined} label="Copy all" />
-              <DownloadButton content={joined} filename={`${kind}.txt`} iconOnly />
-              <ClearButton onClick={() => setIds([])} iconOnly disabled={!ids.length} />
-            </>
-          }
-        >
-          {ids.length ? (
-            <ul className="divide-y divide-border max-h-[520px] overflow-y-auto custom-scrollbar">
-              {rendered.map((u, i) => (
-                <li key={i} className="group flex items-center gap-3 px-3 h-9">
-                  <span className="w-8 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
-                  <code className="flex-1 font-mono text-[13px] truncate">{u}</code>
-                  <CopyButton text={u} reveal />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex flex-col items-center justify-center gap-2 py-20 text-muted-foreground bg-dots">
-              <Fingerprint className="w-8 h-8 opacity-40" />
-              <p className="text-sm">Nothing generated yet</p>
-            </div>
-          )}
-        </ToolPanel>
-        <ToolPanel title="Inspect a UUID / ULID" bodyClassName="p-3 space-y-1.5">
-          <Input value={check} onChange={(e) => setCheck(e.target.value)} placeholder="Paste a UUID or ULID to see its version and timestamp" className="font-mono" />
-          {check.trim() && (info ? <p className="text-xs"><StatusBadge tone="success">{info.type}</StatusBadge> <span className="text-muted-foreground font-mono">{info.detail}</span></p> : <p className="text-xs text-destructive">Not a valid UUID or ULID.</p>)}
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title={`${KINDS[kind].label} · ${ids.length}`}
+        actions={
+          <>
+            <CopyButton text={joined} label="Copy all" />
+            <DownloadButton content={joined} filename={`${kind}.txt`} iconOnly />
+            <ClearButton onClick={() => setIds([])} iconOnly disabled={!ids.length} />
+          </>
+        }
+      >
+        {ids.length ? (
+          <ul className="divide-y divide-border max-h-[520px] overflow-y-auto custom-scrollbar">
+            {rendered.map((u, i) => (
+              <li key={i} className="group flex items-center gap-3 px-3 h-9">
+                <span className="w-8 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
+                <code className="flex-1 font-mono text-[13px] truncate">{u}</code>
+                <CopyButton text={u} reveal />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex flex-col items-center justify-center gap-2 py-20 text-muted-foreground bg-dots">
+            <Fingerprint className="w-8 h-8 opacity-40" />
+            <p className="text-sm">Nothing generated yet</p>
+          </div>
+        )}
+      </ToolPanel>
+      <ToolPanel title="Inspect a UUID / ULID" bodyClassName="p-3 space-y-1.5">
+        <Input value={check} onChange={(e) => setCheck(e.target.value)} placeholder="Paste a UUID or ULID to see its version and timestamp" className="font-mono" />
+        {check.trim() && (info ? <p className="text-xs"><StatusBadge tone="success">{info.type}</StatusBadge> <span className="text-muted-foreground font-mono">{info.detail}</span></p> : <p className="text-xs text-destructive">Not a valid UUID or ULID.</p>)}
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

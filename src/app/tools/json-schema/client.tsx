@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { Field, JsonCodegen, Toggle, parseJsonInput } from "@/components/tool";
+import { Field, JsonCodegen, parseJsonInput, Toggle } from "@/components/tool";
 import { inferRoot, toJsonSchema } from "@/lib/json-types";
 
 const SAMPLE = `[
@@ -24,26 +23,24 @@ export default function JSONSchemaGenerator() {
   }, [input, title, additional, formats]);
 
   return (
-    <ToolLayout toolId="json-schema">
-      <JsonCodegen
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        outputLabel="JSON Schema (2020-12)"
-        filename="schema.json"
-        options={
-          <>
-            <Field label="Title" htmlFor="st">
-              <Input id="st" value={title} onChange={(e) => setTitle(e.target.value)} className="w-36" />
-            </Field>
-            <Toggle label="Detect formats (email, uri, uuid, date-time)" checked={formats} onChange={setFormats} />
-            <Toggle label="Allow additional properties" checked={additional} onChange={setAdditional} />
-            <p className="text-[11px] text-muted-foreground">Fields missing from some samples are left out of “required”.</p>
-          </>
-        }
-      />
-    </ToolLayout>
+    <JsonCodegen
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      outputLabel="JSON Schema (2020-12)"
+      filename="schema.json"
+      options={
+        <>
+          <Field label="Title" htmlFor="st">
+            <Input id="st" value={title} onChange={(e) => setTitle(e.target.value)} className="w-36" />
+          </Field>
+          <Toggle label="Detect formats (email, uri, uuid, date-time)" checked={formats} onChange={setFormats} />
+          <Toggle label="Allow additional properties" checked={additional} onChange={setAdditional} />
+          <p className="text-[11px] text-muted-foreground">Fields missing from some samples are left out of “required”.</p>
+        </>
+      }
+    />
   );
 }

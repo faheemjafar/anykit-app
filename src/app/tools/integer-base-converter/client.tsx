@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { CopyButton, OptionsLayout, SliderField, ToolPanel } from "@/components/tool";
 
@@ -81,15 +80,13 @@ export default function IntegerBaseConverter() {
   );
 
   return (
-    <ToolLayout toolId="integer-base-converter">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5 grid gap-4 sm:grid-cols-2">{BASES.map((b) => row(b.base, b.name, b.prefix))}</ToolPanel>
-        {invalid && <p className="text-xs text-destructive px-0.5">Not a valid base-{source.base} integer.</p>}
-        <ToolPanel title="Custom base" bodyClassName="p-3.5 grid gap-4 sm:grid-cols-2 items-end">
-          <SliderField label="Base" value={custom} onChange={setCustom} min={2} max={36} />
-          {row(custom, "Custom")}
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5 grid gap-4 sm:grid-cols-2">{BASES.map((b) => row(b.base, b.name, b.prefix))}</ToolPanel>
+      {invalid && <p className="text-xs text-destructive px-0.5">Not a valid base-{source.base} integer.</p>}
+      <ToolPanel title="Custom base" bodyClassName="p-3.5 grid gap-4 sm:grid-cols-2 items-end">
+        <SliderField label="Base" value={custom} onChange={setCustom} min={2} max={36} />
+        {row(custom, "Custom")}
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRightLeft, Download, ImageIcon, RefreshCw } from "lucide-react";
 import JSZip from "jszip";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { FileDropzone, FileList, FileListItem, FormatQuality, IMAGE_FORMATS, PrivacyNote, StatusBadge, ToolAlert, ToolPanel, downloadFile, extFor, formatBytes, type ImageMime } from "@/components/tool";
+import { downloadFile, extFor, FileDropzone, FileList, FileListItem, formatBytes, FormatQuality, IMAGE_FORMATS, PrivacyNote, StatusBadge, ToolAlert, ToolPanel, type ImageMime } from "@/components/tool";
 
 interface Item { id: number; file: File; status: "pending" | "working" | "done" | "error"; url?: string; blob?: Blob; error?: string }
 
@@ -58,49 +57,47 @@ export default function HeicToJpg() {
   const pending = items.filter((i) => i.status !== "done").length;
 
   return (
-    <ToolLayout toolId="heic-to-jpg">
-      <div className="space-y-3">
-        {items.length === 0 ? (
-          <FileDropzone onFiles={add} accept=".heic,.heif,.hif,image/heic,image/heif" multiple icon={<ImageIcon className="w-5 h-5" />} title="Drop HEIC photos here or click to browse" hint="iPhone / iPad photos (.heic, .heif) — converted locally, nothing is uploaded." />
-        ) : (
-          <>
-            <FileList>
-              {items.map((it, i) => (
-                <FileListItem
-                  key={it.id}
-                  index={i}
-                  name={it.file.name}
-                  meta={`${formatBytes(it.file.size)}${it.blob ? ` → ${formatBytes(it.blob.size)}` : ""}`}
-                  thumbnail={it.url}
-                  icon={it.status === "working" ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-                  actions={
-                    it.status === "done" ? <Button size="sm" variant="ghost" onClick={() => downloadFile(it.blob!, outName(it.file), format)} aria-label={`Download ${outName(it.file)}`}><Download /></Button>
-                    : it.status === "error" ? <StatusBadge tone="error">{it.error}</StatusBadge>
-                    : it.status === "working" ? <StatusBadge tone="info">Converting</StatusBadge> : null
-                  }
-                  onRemove={busy ? undefined : () => remove(it.id)}
-                />
-              ))}
-            </FileList>
-            <FileDropzone onFiles={add} accept=".heic,.heif,.hif,image/heic,image/heif" multiple size="sm" title="Add more HEIC files" disabled={busy} />
-            <ToolPanel
-              title="Output"
-              bodyClassName="p-3.5"
-              footer={
-                <>
-                  <PrivacyNote />
-                  <span className="flex-1" />
-                  {done.length > 0 && <Button variant="outline" onClick={downloadAll}><Download /> {done.length === 1 ? "Download" : `Download all (${done.length})`}</Button>}
-                  <Button size="lg" onClick={convert} disabled={busy || pending === 0}>{busy ? <RefreshCw className="animate-spin" /> : <ArrowRightLeft />}{busy ? "Converting…" : `Convert ${pending} to ${extFor(format).toUpperCase()}`}</Button>
-                </>
-              }
-            >
-              <FormatQuality format={format} onFormat={(f) => { setFormat(f); resetResults(); }} quality={quality} onQuality={setQuality} formats={FORMATS} />
-            </ToolPanel>
-          </>
-        )}
-        {items.length === 0 && <ToolAlert tone="info">HEIC is the default photo format on iPhones since iOS 11. Windows and many websites can&apos;t open it — convert to JPG for universal compatibility, or PNG to keep transparency.</ToolAlert>}
-      </div>
-    </ToolLayout>
+    <div className="space-y-3">
+      {items.length === 0 ? (
+        <FileDropzone onFiles={add} accept=".heic,.heif,.hif,image/heic,image/heif" multiple icon={<ImageIcon className="w-5 h-5" />} title="Drop HEIC photos here or click to browse" hint="iPhone / iPad photos (.heic, .heif) — converted locally, nothing is uploaded." />
+      ) : (
+        <>
+          <FileList>
+            {items.map((it, i) => (
+              <FileListItem
+                key={it.id}
+                index={i}
+                name={it.file.name}
+                meta={`${formatBytes(it.file.size)}${it.blob ? ` → ${formatBytes(it.blob.size)}` : ""}`}
+                thumbnail={it.url}
+                icon={it.status === "working" ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                actions={
+                  it.status === "done" ? <Button size="sm" variant="ghost" onClick={() => downloadFile(it.blob!, outName(it.file), format)} aria-label={`Download ${outName(it.file)}`}><Download /></Button>
+                  : it.status === "error" ? <StatusBadge tone="error">{it.error}</StatusBadge>
+                  : it.status === "working" ? <StatusBadge tone="info">Converting</StatusBadge> : null
+                }
+                onRemove={busy ? undefined : () => remove(it.id)}
+              />
+            ))}
+          </FileList>
+          <FileDropzone onFiles={add} accept=".heic,.heif,.hif,image/heic,image/heif" multiple size="sm" title="Add more HEIC files" disabled={busy} />
+          <ToolPanel
+            title="Output"
+            bodyClassName="p-3.5"
+            footer={
+              <>
+                <PrivacyNote />
+                <span className="flex-1" />
+                {done.length > 0 && <Button variant="outline" onClick={downloadAll}><Download /> {done.length === 1 ? "Download" : `Download all (${done.length})`}</Button>}
+                <Button size="lg" onClick={convert} disabled={busy || pending === 0}>{busy ? <RefreshCw className="animate-spin" /> : <ArrowRightLeft />}{busy ? "Converting…" : `Convert ${pending} to ${extFor(format).toUpperCase()}`}</Button>
+              </>
+            }
+          >
+            <FormatQuality format={format} onFormat={(f) => { setFormat(f); resetResults(); }} quality={quality} onQuality={setQuality} formats={FORMATS} />
+          </ToolPanel>
+        </>
+      )}
+      {items.length === 0 && <ToolAlert tone="info">HEIC is the default photo format on iPhones since iOS 11. Windows and many websites can&apos;t open it — convert to JPG for universal compatibility, or PNG to keep transparency.</ToolAlert>}
+    </div>
   );
 }

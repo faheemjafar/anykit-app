@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
-import { ClearButton, CodeArea, DownloadButton, Segmented, Stat, StatGrid, StatusBadge, ToolPanel, Toggle, ListRow } from "@/components/tool";
+import { ClearButton, CodeArea, DownloadButton, ListRow, Segmented, Stat, StatGrid, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 
 const STOP = new Set(
   "a an and are as at be but by for from has have he her his i in is it its of on or our she that the their them they this to was we were will with you your not no so if then than there what which who when where how all any can do does did just about into over out up more most some such only also very been being would could should may might must shall".split(" ")
@@ -63,68 +62,66 @@ export default function TextStatistics() {
   const csv = s ? ["term,count,percent", ...s.top.map(([k, v]) => `"${k}",${v},${((v / s.words) * 100).toFixed(2)}`)].join("\n") : "";
 
   return (
-    <ToolLayout toolId="text-statistics">
-      <div className="space-y-3">
-        <ToolPanel title="Text" actions={<><StatusBadge>{s?.words ?? 0} words</StatusBadge><ClearButton onClick={() => setInput("")} iconOnly disabled={!input} /></>}>
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={200} placeholder="Paste an article, essay or transcript…" className="font-sans text-[14px]" />
-        </ToolPanel>
+    <div className="space-y-3">
+      <ToolPanel title="Text" actions={<><StatusBadge>{s?.words ?? 0} words</StatusBadge><ClearButton onClick={() => setInput("")} iconOnly disabled={!input} /></>}>
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={200} placeholder="Paste an article, essay or transcript…" className="font-sans text-[14px]" />
+      </ToolPanel>
 
-        {s && (
-          <>
-            <StatGrid>
-              <Stat label="Words" value={s.words.toLocaleString()} hint={`${s.unique.toLocaleString()} unique`} />
-              <Stat label="Characters" value={s.chars.toLocaleString()} hint={`${s.charsNoSpace.toLocaleString()} without spaces`} />
-              <Stat label="Sentences" value={s.sentences} hint={`${s.paragraphs} paragraphs · ${s.lines} lines`} />
-              <Stat label="Reading time" value={fmtTime(s.reading)} hint={`Speaking ${fmtTime(s.speaking)}`} />
-              <Stat label="Avg word length" value={`${s.avgWord.toFixed(1)} chars`} />
-              <Stat label="Avg sentence" value={`${s.avgSentence.toFixed(1)} words`} />
-              <Stat label="Lexical diversity" value={`${Math.round(s.diversity * 100)}%`} hint="Unique ÷ total words" />
-              <Stat label="Longest sentence" value={`${s.longestSentenceLen} words`} />
-            </StatGrid>
+      {s && (
+        <>
+          <StatGrid>
+            <Stat label="Words" value={s.words.toLocaleString()} hint={`${s.unique.toLocaleString()} unique`} />
+            <Stat label="Characters" value={s.chars.toLocaleString()} hint={`${s.charsNoSpace.toLocaleString()} without spaces`} />
+            <Stat label="Sentences" value={s.sentences} hint={`${s.paragraphs} paragraphs · ${s.lines} lines`} />
+            <Stat label="Reading time" value={fmtTime(s.reading)} hint={`Speaking ${fmtTime(s.speaking)}`} />
+            <Stat label="Avg word length" value={`${s.avgWord.toFixed(1)} chars`} />
+            <Stat label="Avg sentence" value={`${s.avgSentence.toFixed(1)} words`} />
+            <Stat label="Lexical diversity" value={`${Math.round(s.diversity * 100)}%`} hint="Unique ÷ total words" />
+            <Stat label="Longest sentence" value={`${s.longestSentenceLen} words`} />
+          </StatGrid>
 
-            <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
-              <ToolPanel
-                title="Most frequent"
-                actions={
-                  <>
-                    <Segmented size="sm" value={gram} onChange={setGram} options={[{ value: "1", label: "Words" }, { value: "2", label: "2-word" }, { value: "3", label: "3-word" }]} />
-                    <Toggle label="Skip common words" checked={ignoreStop} onChange={setIgnoreStop} />
-                    <DownloadButton content={csv} filename="word-frequency.csv" mime="text/csv" iconOnly />
-                  </>
-                }
-              >
-                {s.top.length ? (
-                  <ol className="divide-y divide-border">
-                    {s.top.map(([k, v], i) => (
-                      <ListRow key={k} className="relative h-8 text-[13px]">
-                        <span className="absolute inset-y-1 left-0 bg-accent/60 rounded-r-sm" style={{ width: `${(v / s.maxCount) * 100}%` }} />
-                        <span className="relative w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
-                        <span className="relative flex-1 truncate">{k}</span>
-                        <span className="relative font-mono text-xs tabular-nums">{v}</span>
-                        <span className="relative w-12 text-right text-[11px] text-muted-foreground tabular-nums">{((v / s.words) * 100).toFixed(1)}%</span>
-                      </ListRow>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">Not enough text for {gram}-word phrases.</p>
-                )}
-              </ToolPanel>
-              <div className="space-y-3">
-                <ToolPanel title="Longest words" bodyClassName="p-3 flex flex-wrap gap-1.5">
-                  {s.longestWords.map((w) => (
-                    <span key={w} className="inline-flex items-center h-6 px-2 rounded-sm border border-border text-xs">
-                      {w} <span className="ml-1.5 text-muted-foreground tabular-nums">{Array.from(w).length}</span>
-                    </span>
+          <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
+            <ToolPanel
+              title="Most frequent"
+              actions={
+                <>
+                  <Segmented size="sm" value={gram} onChange={setGram} options={[{ value: "1", label: "Words" }, { value: "2", label: "2-word" }, { value: "3", label: "3-word" }]} />
+                  <Toggle label="Skip common words" checked={ignoreStop} onChange={setIgnoreStop} />
+                  <DownloadButton content={csv} filename="word-frequency.csv" mime="text/csv" iconOnly />
+                </>
+              }
+            >
+              {s.top.length ? (
+                <ol className="divide-y divide-border">
+                  {s.top.map(([k, v], i) => (
+                    <ListRow key={k} className="relative h-8 text-[13px]">
+                      <span className="absolute inset-y-1 left-0 bg-accent/60 rounded-r-sm" style={{ width: `${(v / s.maxCount) * 100}%` }} />
+                      <span className="relative w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
+                      <span className="relative flex-1 truncate">{k}</span>
+                      <span className="relative font-mono text-xs tabular-nums">{v}</span>
+                      <span className="relative w-12 text-right text-[11px] text-muted-foreground tabular-nums">{((v / s.words) * 100).toFixed(1)}%</span>
+                    </ListRow>
                   ))}
-                </ToolPanel>
-                <ToolPanel title="Longest sentence">
-                  <p className="px-3.5 py-2.5 text-[13px] leading-relaxed">{s.longestSentence}</p>
-                </ToolPanel>
-              </div>
+                </ol>
+              ) : (
+                <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">Not enough text for {gram}-word phrases.</p>
+              )}
+            </ToolPanel>
+            <div className="space-y-3">
+              <ToolPanel title="Longest words" bodyClassName="p-3 flex flex-wrap gap-1.5">
+                {s.longestWords.map((w) => (
+                  <span key={w} className="inline-flex items-center h-6 px-2 rounded-sm border border-border text-xs">
+                    {w} <span className="ml-1.5 text-muted-foreground tabular-nums">{Array.from(w).length}</span>
+                  </span>
+                ))}
+              </ToolPanel>
+              <ToolPanel title="Longest sentence">
+                <p className="px-3.5 py-2.5 text-[13px] leading-relaxed">{s.longestSentence}</p>
+              </ToolPanel>
             </div>
-          </>
-        )}
-      </div>
-    </ToolLayout>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

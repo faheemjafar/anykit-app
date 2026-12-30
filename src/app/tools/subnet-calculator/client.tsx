@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, SliderField, StatusBadge, ToolPanel, DataRow } from "@/components/tool";
+import { CopyButton, DataRow, OptionsLayout, SliderField, StatusBadge, ToolPanel } from "@/components/tool";
 import { classify, intToIp, ipToInt, parsePrefix, subnet, toBin } from "@/lib/ipv4";
 
 export default function SubnetCalculator() {
@@ -57,39 +56,37 @@ export default function SubnetCalculator() {
   );
 
   return (
-    <ToolLayout toolId="subnet-calculator">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-3.5 space-y-1.5">
-          <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="h-12 text-lg font-mono" aria-invalid={!parsed && input.trim() ? true : undefined} autoFocus />
-          {!parsed && input.trim() && <p className="text-xs text-destructive">Enter an IPv4 address with a prefix (/24) or dotted mask.</p>}
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-3.5 space-y-1.5">
+        <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="h-12 text-lg font-mono" aria-invalid={!parsed && input.trim() ? true : undefined} autoFocus />
+        {!parsed && input.trim() && <p className="text-xs text-destructive">Enter an IPv4 address with a prefix (/24) or dotted mask.</p>}
+      </ToolPanel>
+      {s && (
+        <ToolPanel title="Subnet" actions={<StatusBadge>{classify(parsed!.ip)}</StatusBadge>}>
+          <dl className="divide-y divide-border">
+            {rows.map(([k, v]) => (
+              <DataRow key={k} label={k} value={v} labelClassName="w-40" />
+            ))}
+          </dl>
         </ToolPanel>
-        {s && (
-          <ToolPanel title="Subnet" actions={<StatusBadge>{classify(parsed!.ip)}</StatusBadge>}>
-            <dl className="divide-y divide-border">
-              {rows.map(([k, v]) => (
-                <DataRow key={k} label={k} value={v} labelClassName="w-40" />
-              ))}
-            </dl>
-          </ToolPanel>
-        )}
-        {subnets.length > 0 && (
-          <ToolPanel title={`${2 ** split} subnets of /${newPrefix}`} actions={<CopyButton getText={() => subnets.map((x) => `${intToIp(x.network)}/${x.prefix}`).join("\n")} label="Copy list" />}>
-            <div className="max-h-80 overflow-y-auto custom-scrollbar">
-              <table className="w-full text-[12.5px] font-mono">
-                <thead className="sticky top-0 bg-muted text-left text-[11px] text-muted-foreground font-sans">
-                  <tr><th className="px-3.5 py-1.5 font-medium">Network</th><th className="px-3.5 py-1.5 font-medium">Usable range</th><th className="px-3.5 py-1.5 font-medium">Broadcast</th></tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {subnets.map((x) => (
-                    <tr key={x.network}><td className="px-3.5 py-1.5">{intToIp(x.network)}/{x.prefix}</td><td className="px-3.5 py-1.5">{intToIp(x.first)} – {intToIp(x.last)}</td><td className="px-3.5 py-1.5">{intToIp(x.broadcast)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-              {2 ** split > 256 && <p className="px-3.5 py-2 text-[11px] text-muted-foreground">Showing the first 256.</p>}
-            </div>
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+      {subnets.length > 0 && (
+        <ToolPanel title={`${2 ** split} subnets of /${newPrefix}`} actions={<CopyButton getText={() => subnets.map((x) => `${intToIp(x.network)}/${x.prefix}`).join("\n")} label="Copy list" />}>
+          <div className="max-h-80 overflow-y-auto custom-scrollbar">
+            <table className="w-full text-[12.5px] font-mono">
+              <thead className="sticky top-0 bg-muted text-left text-[11px] text-muted-foreground font-sans">
+                <tr><th className="px-3.5 py-1.5 font-medium">Network</th><th className="px-3.5 py-1.5 font-medium">Usable range</th><th className="px-3.5 py-1.5 font-medium">Broadcast</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {subnets.map((x) => (
+                  <tr key={x.network}><td className="px-3.5 py-1.5">{intToIp(x.network)}/{x.prefix}</td><td className="px-3.5 py-1.5">{intToIp(x.first)} – {intToIp(x.last)}</td><td className="px-3.5 py-1.5">{intToIp(x.broadcast)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            {2 ** split > 256 && <p className="px-3.5 py-2 text-[11px] text-muted-foreground">Showing the first 256.</p>}
+          </div>
+        </ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Contrast } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
-import { Field, PdfProgress, PdfTool, Segmented, canvasToBytes, downloadFile, rasterizePages, suffixName, usePdfFile } from "@/components/tool";
+import { canvasToBytes, downloadFile, Field, PdfProgress, PdfTool, rasterizePages, Segmented, suffixName, usePdfFile } from "@/components/tool";
 
 type Quality = "1.5" | "2" | "3";
 type Style = "invert" | "dark";
@@ -49,40 +48,38 @@ export default function InvertColors() {
     }, "Failed to invert colors.");
 
   return (
-    <ToolLayout toolId="invert-colors">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <>
-            <Field label="Style">
-              <Segmented
-                value={style}
-                onChange={setStyle}
-                options={[
-                  { value: "invert", label: "True invert" },
-                  { value: "dark", label: "Dark reading mode" },
-                ]}
-              />
-            </Field>
-            <Field label="Render quality" hint="Higher = sharper text, larger file, slower.">
-              <Segmented
-                size="sm"
-                value={scale}
-                onChange={setScale}
-                options={[
-                  { value: "1.5", label: "Standard" },
-                  { value: "2", label: "High" },
-                  { value: "3", label: "Print" },
-                ]}
-              />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">Pages are rendered to images, so text won&apos;t be selectable in the result.</p>
-          </>
-        }
-        action={{ label: "Invert colours", busyLabel: "Inverting…", icon: <Contrast />, onClick: invert }}
-      >
-        {pdf.busy && <PdfProgress {...progress} />}
-      </PdfTool>
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      options={
+        <>
+          <Field label="Style">
+            <Segmented
+              value={style}
+              onChange={setStyle}
+              options={[
+                { value: "invert", label: "True invert" },
+                { value: "dark", label: "Dark reading mode" },
+              ]}
+            />
+          </Field>
+          <Field label="Render quality" hint="Higher = sharper text, larger file, slower.">
+            <Segmented
+              size="sm"
+              value={scale}
+              onChange={setScale}
+              options={[
+                { value: "1.5", label: "Standard" },
+                { value: "2", label: "High" },
+                { value: "3", label: "Print" },
+              ]}
+            />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">Pages are rendered to images, so text won&apos;t be selectable in the result.</p>
+        </>
+      }
+      action={{ label: "Invert colours", busyLabel: "Inverting…", icon: <Contrast />, onClick: invert }}
+    >
+      {pdf.busy && <PdfProgress {...progress} />}
+    </PdfTool>
   );
 }

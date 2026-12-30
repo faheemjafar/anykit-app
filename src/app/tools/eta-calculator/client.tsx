@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, Stat, StatGrid, ToolAlert, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
@@ -80,50 +79,48 @@ export default function ETACalculator() {
     );
 
   return (
-    <ToolLayout toolId="eta-calculator">
-      <div className="space-y-3">
-        <Segmented value={mode} onChange={setMode} options={[{ value: "task", label: "Task progress" }, { value: "travel", label: "Travel time" }]} />
-        <OptionsLayout options={options}>
-          {mode === "task" ? (
-            taskOk ? (
-              <>
-                <ToolPanel bodyClassName="p-5 space-y-3">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-4xl font-semibold">{remaining === 0 ? "Done" : duration(secLeft)}</p>
-                    <p className="text-sm text-muted-foreground">{remaining === 0 ? "" : `finishes ${at(now + secLeft * 1000)}`}</p>
-                  </div>
-                  <div className="h-2 rounded-full bg-muted overflow-hidden"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div>
-                  <p className="text-xs text-muted-foreground tabular-nums">{pct.toFixed(1)}% · {remaining.toLocaleString()} left</p>
-                </ToolPanel>
-                <StatGrid>
-                  <Stat label="Rate" value={`${(perSec * 60).toLocaleString(undefined, { maximumFractionDigits: 2 })}/min`} />
-                  <Stat label="Per hour" value={(perSec * 3600).toLocaleString(undefined, { maximumFractionDigits: 1 })} />
-                  {basis === "started" && <Stat label="Elapsed" value={duration(elapsed)} />}
-                  <Stat label="Total time" value={duration(T / perSec)} />
-                </StatGrid>
-              </>
-            ) : (
-              <ToolAlert tone="info">{basis === "started" && !started ? "Enter when you started to estimate the rate from your progress." : "Enter a total, progress (≤ total) and a positive rate."}</ToolAlert>
-            )
-          ) : Number.isFinite(travelSec) && travelSec > 0 ? (
+    <div className="space-y-3">
+      <Segmented value={mode} onChange={setMode} options={[{ value: "task", label: "Task progress" }, { value: "travel", label: "Travel time" }]} />
+      <OptionsLayout options={options}>
+        {mode === "task" ? (
+          taskOk ? (
             <>
-              <ToolPanel bodyClassName="p-5 space-y-1">
-                <p className="text-xs text-muted-foreground">Arrive</p>
-                <p className="text-4xl font-semibold">{at(departMs + travelSec * 1000)}</p>
-                <p className="text-sm text-muted-foreground">after {duration(travelSec)} on the road</p>
+              <ToolPanel bodyClassName="p-5 space-y-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-4xl font-semibold">{remaining === 0 ? "Done" : duration(secLeft)}</p>
+                  <p className="text-sm text-muted-foreground">{remaining === 0 ? "" : `finishes ${at(now + secLeft * 1000)}`}</p>
+                </div>
+                <div className="h-2 rounded-full bg-muted overflow-hidden"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div>
+                <p className="text-xs text-muted-foreground tabular-nums">{pct.toFixed(1)}% · {remaining.toLocaleString()} left</p>
               </ToolPanel>
               <StatGrid>
-                <Stat label="Driving" value={duration(travelSec - (parseFloat(stops) || 0) * 60)} />
-                <Stat label="Stops" value={`${parseFloat(stops) || 0} min`} />
-                <Stat label="+10% traffic" value={at(departMs + travelSec * 1100)} />
-                <Stat label="Pace" value={`${(60 / parseFloat(speed)).toFixed(2)} min/unit`} />
+                <Stat label="Rate" value={`${(perSec * 60).toLocaleString(undefined, { maximumFractionDigits: 2 })}/min`} />
+                <Stat label="Per hour" value={(perSec * 3600).toLocaleString(undefined, { maximumFractionDigits: 1 })} />
+                {basis === "started" && <Stat label="Elapsed" value={duration(elapsed)} />}
+                <Stat label="Total time" value={duration(T / perSec)} />
               </StatGrid>
             </>
           ) : (
-            <ToolAlert tone="info">Enter a distance and speed.</ToolAlert>
-          )}
-        </OptionsLayout>
-      </div>
-    </ToolLayout>
+            <ToolAlert tone="info">{basis === "started" && !started ? "Enter when you started to estimate the rate from your progress." : "Enter a total, progress (≤ total) and a positive rate."}</ToolAlert>
+          )
+        ) : Number.isFinite(travelSec) && travelSec > 0 ? (
+          <>
+            <ToolPanel bodyClassName="p-5 space-y-1">
+              <p className="text-xs text-muted-foreground">Arrive</p>
+              <p className="text-4xl font-semibold">{at(departMs + travelSec * 1000)}</p>
+              <p className="text-sm text-muted-foreground">after {duration(travelSec)} on the road</p>
+            </ToolPanel>
+            <StatGrid>
+              <Stat label="Driving" value={duration(travelSec - (parseFloat(stops) || 0) * 60)} />
+              <Stat label="Stops" value={`${parseFloat(stops) || 0} min`} />
+              <Stat label="+10% traffic" value={at(departMs + travelSec * 1100)} />
+              <Stat label="Pace" value={`${(60 / parseFloat(speed)).toFixed(2)} min/unit`} />
+            </StatGrid>
+          </>
+        ) : (
+          <ToolAlert tone="info">Enter a distance and speed.</ToolAlert>
+        )}
+      </OptionsLayout>
+    </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, Play, Square } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { ClearButton, CodeArea, CopyButton, Segmented, SliderField, SplitLayout, ToolAlert, ToolPanel } from "@/components/tool";
 
@@ -82,36 +81,34 @@ export default function MorseCodeConverter() {
   };
 
   return (
-    <ToolLayout toolId="morse-code-converter">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="p-3 flex flex-wrap items-end gap-4">
-          <Segmented
-            value={mode}
-            onChange={(m) => { setMode(m); setInput(r.out); }}
-            options={[
-              { value: "toMorse", label: "Text → Morse" },
-              { value: "fromMorse", label: "Morse → Text" },
-            ]}
-          />
-          <Button variant="outline" size="sm" onClick={() => { setMode(mode === "toMorse" ? "fromMorse" : "toMorse"); setInput(r.out); }}>
-            <ArrowUpDown /> Swap
-          </Button>
-          <SliderField label="Playback speed" value={wpm} onChange={setWpm} min={5} max={40} format={(v) => `${v} WPM`} className="w-48 ml-auto" />
-          <Button onClick={playing ? stop : play} disabled={!morse.trim()} variant={playing ? "outline" : "default"}>
-            {playing ? <Square /> : <Play />} {playing ? "Stop" : "Play sound"}
-          </Button>
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="p-3 flex flex-wrap items-end gap-4">
+        <Segmented
+          value={mode}
+          onChange={(m) => { setMode(m); setInput(r.out); }}
+          options={[
+            { value: "toMorse", label: "Text → Morse" },
+            { value: "fromMorse", label: "Morse → Text" },
+          ]}
+        />
+        <Button variant="outline" size="sm" onClick={() => { setMode(mode === "toMorse" ? "fromMorse" : "toMorse"); setInput(r.out); }}>
+          <ArrowUpDown /> Swap
+        </Button>
+        <SliderField label="Playback speed" value={wpm} onChange={setWpm} min={5} max={40} format={(v) => `${v} WPM`} className="w-48 ml-auto" />
+        <Button onClick={playing ? stop : play} disabled={!morse.trim()} variant={playing ? "outline" : "default"}>
+          {playing ? <Square /> : <Play />} {playing ? "Stop" : "Play sound"}
+        </Button>
+      </ToolPanel>
+      <SplitLayout>
+        <ToolPanel title={mode === "toMorse" ? "Text" : "Morse code"} actions={<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />}>
+          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={220} placeholder={mode === "toMorse" ? "Type text…" : "... --- ... / .... . .-.. .-.. ---"} />
         </ToolPanel>
-        <SplitLayout>
-          <ToolPanel title={mode === "toMorse" ? "Text" : "Morse code"} actions={<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />}>
-            <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={220} placeholder={mode === "toMorse" ? "Type text…" : "... --- ... / .... . .-.. .-.. ---"} />
-          </ToolPanel>
-          <ToolPanel title={mode === "toMorse" ? "Morse code" : "Text"} actions={<CopyButton text={r.out} iconOnly />}>
-            <CodeArea value={r.out} readOnly minHeight={220} />
-          </ToolPanel>
-        </SplitLayout>
-        {r.unknown.length > 0 && <ToolAlert tone="warning">No Morse equivalent for: {r.unknown.map((u) => `“${u}”`).join(" ")} — skipped.</ToolAlert>}
-        <p className="text-[11px] text-muted-foreground px-0.5">Letters are separated by spaces and words by “/”. When decoding, • · — and _ are accepted too.</p>
-      </div>
-    </ToolLayout>
+        <ToolPanel title={mode === "toMorse" ? "Morse code" : "Text"} actions={<CopyButton text={r.out} iconOnly />}>
+          <CodeArea value={r.out} readOnly minHeight={220} />
+        </ToolPanel>
+      </SplitLayout>
+      {r.unknown.length > 0 && <ToolAlert tone="warning">No Morse equivalent for: {r.unknown.map((u) => `“${u}”`).join(" ")} — skipped.</ToolAlert>}
+      <p className="text-[11px] text-muted-foreground px-0.5">Letters are separated by spaces and words by “/”. When decoding, • · — and _ are accepted too.</p>
+    </div>
   );
 }

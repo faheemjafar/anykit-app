@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { Field, JsonCodegen, Segmented, Toggle, parseJsonInput } from "@/components/tool";
+import { Field, JsonCodegen, parseJsonInput, Segmented, Toggle } from "@/components/tool";
 import { inferRoot, pascal, toTypeScript } from "@/lib/json-types";
 
 const SAMPLE = `{
@@ -33,29 +32,27 @@ export default function JSONToTypeScript() {
   }, [input, name, style, optionalNull, readonly, exportTypes]);
 
   return (
-    <ToolLayout toolId="json-ts">
-      <JsonCodegen
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        outputLabel="TypeScript"
-        filename="types.ts"
-        options={
-          <>
-            <Field label="Root name" htmlFor="rn">
-              <Input id="rn" value={name} onChange={(e) => setName(e.target.value)} className="w-36 font-mono" />
-            </Field>
-            <Field label="Declare as">
-              <Segmented size="sm" value={style} onChange={setStyle} options={[{ value: "interface", label: "interface" }, { value: "type", label: "type" }]} />
-            </Field>
-            <Toggle label="export" checked={exportTypes} onChange={setExportTypes} />
-            <Toggle label="readonly" checked={readonly} onChange={setReadonly} />
-            <Toggle label="null → optional (?)" checked={optionalNull} onChange={setOptionalNull} />
-          </>
-        }
-      />
-    </ToolLayout>
+    <JsonCodegen
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      outputLabel="TypeScript"
+      filename="types.ts"
+      options={
+        <>
+          <Field label="Root name" htmlFor="rn">
+            <Input id="rn" value={name} onChange={(e) => setName(e.target.value)} className="w-36 font-mono" />
+          </Field>
+          <Field label="Declare as">
+            <Segmented size="sm" value={style} onChange={setStyle} options={[{ value: "interface", label: "interface" }, { value: "type", label: "type" }]} />
+          </Field>
+          <Toggle label="export" checked={exportTypes} onChange={setExportTypes} />
+          <Toggle label="readonly" checked={readonly} onChange={setReadonly} />
+          <Toggle label="null → optional (?)" checked={optionalNull} onChange={setOptionalNull} />
+        </>
+      }
+    />
   );
 }

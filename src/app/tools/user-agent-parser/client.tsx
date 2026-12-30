@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { UAParser } from "ua-parser-js";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ClearButton, CodeArea, CopyButton, StatusBadge, ToolPanel, Chip, ListRow } from "@/components/tool";
+import { Chip, ClearButton, CodeArea, CopyButton, ListRow, StatusBadge, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const SAMPLES: [string, string][] = [
@@ -37,58 +36,56 @@ export default function UserAgentParser() {
     : [];
 
   return (
-    <ToolLayout toolId="user-agent-parser">
-      <div className="space-y-3">
-        <ToolPanel
-          title={input === null ? "Your browser's user agent" : "User agent"}
-          actions={
-            <>
-              {input !== null && mounted && <Button variant="ghost" size="sm" onClick={() => setInput(null)}>Use mine</Button>}
-              <CopyButton text={ua} iconOnly />
-              <ClearButton onClick={() => setInput("")} iconOnly disabled={!ua} />
-            </>
-          }
-          footer={
-            <div className="flex flex-wrap gap-1">
-              {SAMPLES.map(([l, s]) => (
-                <Chip key={l} onClick={() => setInput(s)} size="sm">
-                  {l}
-                </Chip>
-              ))}
-            </div>
-          }
-        >
-          <CodeArea value={ua} onChange={(e) => setInput(e.target.value)} minHeight={90} placeholder="Paste a User-Agent string…" />
-        </ToolPanel>
-
-        {r && (
+    <div className="space-y-3">
+      <ToolPanel
+        title={input === null ? "Your browser's user agent" : "User agent"}
+        actions={
           <>
-            <div className="flex flex-wrap gap-1.5">
-              {r.browser.name && <StatusBadge tone="info">{r.browser.name} {r.browser.major}</StatusBadge>}
-              {r.os.name && <StatusBadge>{r.os.name} {r.os.version}</StatusBadge>}
-              <StatusBadge>{r.device.type ?? (bot ? "bot" : "desktop")}</StatusBadge>
-              {bot && <StatusBadge tone="warning">Bot / automated client</StatusBadge>}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {groups.map(([title, fields]) => (
-                <ToolPanel key={title} title={title}>
-                  <dl className="divide-y divide-border">
-                    {fields.map(([k, v]) => (
-                      <ListRow as="div" key={k} size="sm">
-                        <dt className="w-24 text-xs text-muted-foreground">{k}</dt>
-                        <dd className="flex-1 font-mono truncate">{v || <span className="text-muted-foreground">—</span>}</dd>
-                      </ListRow>
-                    ))}
-                  </dl>
-                </ToolPanel>
-              ))}
-              <ToolPanel title="JSON" actions={<CopyButton text={JSON.stringify(r, null, 2)} iconOnly />}>
-                <pre className="px-3.5 py-2 font-mono text-[11px] max-h-40 overflow-auto custom-scrollbar">{JSON.stringify({ browser: r.browser, engine: r.engine, os: r.os, device: r.device, cpu: r.cpu }, null, 2)}</pre>
-              </ToolPanel>
-            </div>
+            {input !== null && mounted && <Button variant="ghost" size="sm" onClick={() => setInput(null)}>Use mine</Button>}
+            <CopyButton text={ua} iconOnly />
+            <ClearButton onClick={() => setInput("")} iconOnly disabled={!ua} />
           </>
-        )}
-      </div>
-    </ToolLayout>
+        }
+        footer={
+          <div className="flex flex-wrap gap-1">
+            {SAMPLES.map(([l, s]) => (
+              <Chip key={l} onClick={() => setInput(s)} size="sm">
+                {l}
+              </Chip>
+            ))}
+          </div>
+        }
+      >
+        <CodeArea value={ua} onChange={(e) => setInput(e.target.value)} minHeight={90} placeholder="Paste a User-Agent string…" />
+      </ToolPanel>
+
+      {r && (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            {r.browser.name && <StatusBadge tone="info">{r.browser.name} {r.browser.major}</StatusBadge>}
+            {r.os.name && <StatusBadge>{r.os.name} {r.os.version}</StatusBadge>}
+            <StatusBadge>{r.device.type ?? (bot ? "bot" : "desktop")}</StatusBadge>
+            {bot && <StatusBadge tone="warning">Bot / automated client</StatusBadge>}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {groups.map(([title, fields]) => (
+              <ToolPanel key={title} title={title}>
+                <dl className="divide-y divide-border">
+                  {fields.map(([k, v]) => (
+                    <ListRow as="div" key={k} size="sm">
+                      <dt className="w-24 text-xs text-muted-foreground">{k}</dt>
+                      <dd className="flex-1 font-mono truncate">{v || <span className="text-muted-foreground">—</span>}</dd>
+                    </ListRow>
+                  ))}
+                </dl>
+              </ToolPanel>
+            ))}
+            <ToolPanel title="JSON" actions={<CopyButton text={JSON.stringify(r, null, 2)} iconOnly />}>
+              <pre className="px-3.5 py-2 font-mono text-[11px] max-h-40 overflow-auto custom-scrollbar">{JSON.stringify({ browser: r.browser, engine: r.engine, os: r.os, device: r.device, cpu: r.cpu }, null, 2)}</pre>
+            </ToolPanel>
+          </div>
+        </>
+      )}
+    </div>
   );
 }

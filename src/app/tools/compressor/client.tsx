@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Archive, Download, FolderOpen, RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FileDropzone, FileList, FileListItem, formatBytes, OptionsLayout, PrivacyNote, Segmented, Stat, StatGrid, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { Field, FileDropzone, FileList, FileListItem, formatBytes, OptionsLayout, PrivacyNote, Segmented, Stat, StatGrid, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { downloadBlob } from "@/lib/download";
 
 interface Entry { id: number; file: File; path: string }
@@ -93,33 +92,31 @@ export default function FileCompressor() {
   );
 
   return (
-    <ToolLayout toolId="compressor">
-      <OptionsLayout options={options}>
-        <FileDropzone onFiles={add} multiple size={entries.length ? "sm" : "lg"} title={entries.length ? "Add more files" : "Drop files here or click to browse"} hint="Any file type, any size your browser's memory allows." />
-        <label className="inline-flex items-center gap-2 h-8 px-2.5 rounded-md border border-input text-[13px] cursor-pointer hover:bg-muted w-fit">
-          <FolderOpen className="w-4 h-4" /> Add a folder
-          <input type="file" className="sr-only" multiple {...({ webkitdirectory: "" } as object)} onChange={(e) => { add(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
-        </label>
-        {error && <ToolAlert tone="error">{error}</ToolAlert>}
-        {entries.length > 0 && (
-          <>
-            {fresh && (
-              <StatGrid>
-                <Stat label="Original" value={formatBytes(total)} />
-                <Stat label="ZIP" value={formatBytes(fresh.size)} />
-                <Stat label="Saved" value={`${Math.max(0, Math.round((1 - fresh.size / total) * 100))}%`} />
-                <Stat label="Files" value={String(entries.length)} />
-              </StatGrid>
-            )}
-            <FileList className="max-h-[420px] overflow-y-auto custom-scrollbar">
-              {entries.map((e, i) => (
-                <FileListItem key={e.id} index={i} name={e.path} meta={`${formatBytes(e.file.size)}${smart && PRECOMPRESSED.test(e.path) ? " · stored" : ""}`} onRemove={() => setEntries((x) => x.filter((y) => y.id !== e.id))} />
-              ))}
-            </FileList>
-            <div className="flex justify-between text-xs text-muted-foreground"><span>{entries.length} files · {formatBytes(total)}</span><Button variant="ghost" size="xs" onClick={() => { setEntries([]); setResult(null); }}>Clear all</Button></div>
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <FileDropzone onFiles={add} multiple size={entries.length ? "sm" : "lg"} title={entries.length ? "Add more files" : "Drop files here or click to browse"} hint="Any file type, any size your browser's memory allows." />
+      <label className="inline-flex items-center gap-2 h-8 px-2.5 rounded-md border border-input text-[13px] cursor-pointer hover:bg-muted w-fit">
+        <FolderOpen className="w-4 h-4" /> Add a folder
+        <input type="file" className="sr-only" multiple {...({ webkitdirectory: "" } as object)} onChange={(e) => { add(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
+      </label>
+      {error && <ToolAlert tone="error">{error}</ToolAlert>}
+      {entries.length > 0 && (
+        <>
+          {fresh && (
+            <StatGrid>
+              <Stat label="Original" value={formatBytes(total)} />
+              <Stat label="ZIP" value={formatBytes(fresh.size)} />
+              <Stat label="Saved" value={`${Math.max(0, Math.round((1 - fresh.size / total) * 100))}%`} />
+              <Stat label="Files" value={String(entries.length)} />
+            </StatGrid>
+          )}
+          <FileList className="max-h-[420px] overflow-y-auto custom-scrollbar">
+            {entries.map((e, i) => (
+              <FileListItem key={e.id} index={i} name={e.path} meta={`${formatBytes(e.file.size)}${smart && PRECOMPRESSED.test(e.path) ? " · stored" : ""}`} onRemove={() => setEntries((x) => x.filter((y) => y.id !== e.id))} />
+            ))}
+          </FileList>
+          <div className="flex justify-between text-xs text-muted-foreground"><span>{entries.length} files · {formatBytes(total)}</span><Button variant="ghost" size="xs" onClick={() => { setEntries([]); setResult(null); }}>Clear all</Button></div>
+        </>
+      )}
+    </OptionsLayout>
   );
 }

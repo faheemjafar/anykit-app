@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Gauge } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { FASTSTART, Field, MediaTool, Segmented, SliderField, formatDuration, h264, stem, useMediaFile, Chip } from "@/components/tool";
+import { Chip, FASTSTART, Field, formatDuration, h264, MediaTool, Segmented, SliderField, stem, useMediaFile } from "@/components/tool";
 
 const PRESETS = [0.25, 0.5, 0.75, 1.25, 1.5, 2, 3, 4];
 
@@ -45,39 +44,37 @@ export default function VideoSpeedChanger() {
   };
 
   return (
-    <ToolLayout toolId="video-speed-changer">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <SliderField label="Speed" value={speed} onChange={setSpeed} min={0.25} max={4} step={0.05} format={(v) => `${v}×`} />
-            <div className="flex flex-wrap gap-1">
-              {PRESETS.map((p) => (
-                <Chip key={p} onClick={() => setSpeed(p)} active={speed === p} size="sm">
-                  {p}×
-                </Chip>
-              ))}
-            </div>
-            <Field label="Audio">
-              <Segmented
-                size="sm"
-                value={audio}
-                onChange={setAudio}
-                options={[
-                  { value: "pitch", label: "Keep, natural pitch" },
-                  { value: "mute", label: "Remove" },
-                ]}
-              />
-            </Field>
-            {Number.isFinite(dur) && (
-              <p className="text-[11px] text-muted-foreground tabular-nums">
-                {formatDuration(dur)} → <span className="text-foreground font-medium">{formatDuration(dur / speed)}</span>
-              </p>
-            )}
-          </>
-        }
-        action={{ label: `Change to ${speed}×`, busyLabel: "Processing", icon: <Gauge />, onClick: apply, disabled: speed === 1 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <SliderField label="Speed" value={speed} onChange={setSpeed} min={0.25} max={4} step={0.05} format={(v) => `${v}×`} />
+          <div className="flex flex-wrap gap-1">
+            {PRESETS.map((p) => (
+              <Chip key={p} onClick={() => setSpeed(p)} active={speed === p} size="sm">
+                {p}×
+              </Chip>
+            ))}
+          </div>
+          <Field label="Audio">
+            <Segmented
+              size="sm"
+              value={audio}
+              onChange={setAudio}
+              options={[
+                { value: "pitch", label: "Keep, natural pitch" },
+                { value: "mute", label: "Remove" },
+              ]}
+            />
+          </Field>
+          {Number.isFinite(dur) && (
+            <p className="text-[11px] text-muted-foreground tabular-nums">
+              {formatDuration(dur)} → <span className="text-foreground font-medium">{formatDuration(dur / speed)}</span>
+            </p>
+          )}
+        </>
+      }
+      action={{ label: `Change to ${speed}×`, busyLabel: "Processing", icon: <Gauge />, onClick: apply, disabled: speed === 1 }}
+    />
   );
 }

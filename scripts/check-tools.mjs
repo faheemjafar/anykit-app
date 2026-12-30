@@ -22,8 +22,9 @@ for (const { id, group, category } of tools) {
   if (existsSync(`${root}src/content/tools/${id}.ts`) && !page.includes(`"@/content/tools/${id}"`)) {
     problems.push(`${id}: guide content exists but page.tsx doesn't import it`);
   }
-  const layoutIds = [...readFileSync(`${dir}/client.tsx`, "utf8").matchAll(/<ToolLayout toolId="([^"]+)"/g)].map((m) => m[1]);
-  if (!layoutIds.length || layoutIds.some((x) => x !== id)) problems.push(`${id}: client.tsx must render <ToolLayout toolId="${id}">`);
+  if (readFileSync(`${dir}/client.tsx`, "utf8").includes("ToolLayout")) {
+    problems.push(`${id}: client.tsx shouldn't render ToolLayout; defineToolPage already does`);
+  }
 }
 
 for (const dir of readdirSync(`${root}src/app/tools`)) {

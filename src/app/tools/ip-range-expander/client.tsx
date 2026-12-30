@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 import { intToIp, parseRange, rangeToCidrs } from "@/lib/ipv4";
 
@@ -44,26 +43,24 @@ export default function IPRangeExpander() {
   const { output, error, count } = useMemo(() => compute(input, mode, skipEnds), [input, mode, skipEnds]);
 
   return (
-    <ToolLayout toolId="ip-range-expander">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        minHeight={260}
-        sample={mode === "expand" ? "192.168.1.0/29\n10.0.0.10-15" : "10.0.0.5-10.0.0.20\n192.168.0.0-192.168.3.255"}
-        inputLabel="Ranges (one per line)"
-        outputLabel={mode === "expand" ? `Addresses${count ? ` · ${count.toLocaleString()}` : ""}` : `CIDR blocks${count ? ` · ${count}` : ""}`}
-        filename={mode === "expand" ? "ips.txt" : "cidrs.txt"}
-        options={
-          <>
-            <Field label="Mode">
-              <Segmented value={mode} onChange={setMode} options={[{ value: "expand", label: "Expand to IP list" }, { value: "cidr", label: "Range → minimal CIDRs" }]} />
-            </Field>
-            {mode === "expand" && <Toggle label="Skip network & broadcast" checked={skipEnds} onChange={setSkipEnds} />}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      minHeight={260}
+      sample={mode === "expand" ? "192.168.1.0/29\n10.0.0.10-15" : "10.0.0.5-10.0.0.20\n192.168.0.0-192.168.3.255"}
+      inputLabel="Ranges (one per line)"
+      outputLabel={mode === "expand" ? `Addresses${count ? ` · ${count.toLocaleString()}` : ""}` : `CIDR blocks${count ? ` · ${count}` : ""}`}
+      filename={mode === "expand" ? "ips.txt" : "cidrs.txt"}
+      options={
+        <>
+          <Field label="Mode">
+            <Segmented value={mode} onChange={setMode} options={[{ value: "expand", label: "Expand to IP list" }, { value: "cidr", label: "Range → minimal CIDRs" }]} />
+          </Field>
+          {mode === "expand" && <Toggle label="Skip network & broadcast" checked={skipEnds} onChange={setSkipEnds} />}
+        </>
+      }
+    />
   );
 }

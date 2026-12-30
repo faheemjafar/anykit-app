@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeOutput, ColorField, DownloadButton, Field, FieldGrid, OptionsLayout, SliderField, ToolPanel, Chip } from "@/components/tool";
+import { Chip, CodeOutput, ColorField, DownloadButton, Field, FieldGrid, OptionsLayout, SliderField, ToolPanel } from "@/components/tool";
 
 const SIZES = [
   ["1200×630", 1200, 630],
@@ -65,23 +64,20 @@ export default function SVGPlaceholderGenerator() {
   );
 
   return (
-    <ToolLayout toolId="svg-placeholder">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview" actions={<DownloadButton content={svg} filename={`placeholder-${width}x${height}.svg`} mime="image/svg+xml" />}>
-          <div className="p-4 flex items-center justify-center min-h-80 bg-dots">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={dataUri} alt={label} className="max-w-full max-h-[60vh]" />
-          </div>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "svg", label: "SVG", code: svg },
-            { id: "uri", label: "Data URI", code: dataUri },
-            { id: "img", label: "<img>", code: img },
-            { id: "css", label: "CSS", code: `background-image: url("${dataUri}");` },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview" actions={<DownloadButton content={svg} filename={`placeholder-${width}x${height}.svg`} mime="image/svg+xml" />}>
+        <div className="p-4 flex items-center justify-center min-h-80 bg-dots">
+          <img src={dataUri} alt={label} className="max-w-full max-h-[60vh]" />
+        </div>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "svg", label: "SVG", code: svg },
+          { id: "uri", label: "Data URI", code: dataUri },
+          { id: "img", label: "<img>", code: img },
+          { id: "css", label: "CSS", code: `background-image: url("${dataUri}");` },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

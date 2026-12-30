@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Gauge } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, Field, MediaTool, Segmented, SliderField, audioFormatFor, audioOutput, formatDuration, useMediaFile, type AudioFormat, Chip } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, Chip, Field, formatDuration, MediaTool, Segmented, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const PRESETS = [0.5, 0.75, 0.9, 1.1, 1.25, 1.5, 2];
 
@@ -41,39 +40,37 @@ export default function SpeedChanger() {
   const semis = 12 * Math.log2(speed);
 
   return (
-    <ToolLayout toolId="speed-changer">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <SliderField label="Speed" value={speed} onChange={setSpeed} min={0.25} max={4} step={0.05} format={(v) => `${v.toFixed(2)}×`} />
-            <div className="flex flex-wrap gap-1">
-              {PRESETS.map((p) => (
-                <Chip key={p} onClick={() => setSpeed(p)} active={speed === p} size="sm">
-                  {p}×
-                </Chip>
-              ))}
-            </div>
-            <Field label="Pitch" hint={pitch === "keep" ? "Time-stretch: voices sound natural." : `Tape-style: pitch moves ${semis >= 0 ? "up" : "down"} ${Math.abs(semis).toFixed(1)} semitones.`}>
-              <Segmented
-                value={pitch}
-                onChange={setPitch}
-                options={[
-                  { value: "keep", label: "Keep pitch" },
-                  { value: "shift", label: "Change pitch" },
-                ]}
-              />
-            </Field>
-            <AudioFormatField value={format} onChange={setFormat} />
-            {Number.isFinite(dur) && (
-              <p className="text-[11px] text-muted-foreground tabular-nums">
-                {formatDuration(dur)} → <span className="text-foreground font-medium">{formatDuration(dur / speed)}</span>
-              </p>
-            )}
-          </>
-        }
-        action={{ label: `Apply ${speed.toFixed(2)}×`, busyLabel: "Processing", icon: <Gauge />, onClick: apply, disabled: speed === 1 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <SliderField label="Speed" value={speed} onChange={setSpeed} min={0.25} max={4} step={0.05} format={(v) => `${v.toFixed(2)}×`} />
+          <div className="flex flex-wrap gap-1">
+            {PRESETS.map((p) => (
+              <Chip key={p} onClick={() => setSpeed(p)} active={speed === p} size="sm">
+                {p}×
+              </Chip>
+            ))}
+          </div>
+          <Field label="Pitch" hint={pitch === "keep" ? "Time-stretch: voices sound natural." : `Tape-style: pitch moves ${semis >= 0 ? "up" : "down"} ${Math.abs(semis).toFixed(1)} semitones.`}>
+            <Segmented
+              value={pitch}
+              onChange={setPitch}
+              options={[
+                { value: "keep", label: "Keep pitch" },
+                { value: "shift", label: "Change pitch" },
+              ]}
+            />
+          </Field>
+          <AudioFormatField value={format} onChange={setFormat} />
+          {Number.isFinite(dur) && (
+            <p className="text-[11px] text-muted-foreground tabular-nums">
+              {formatDuration(dur)} → <span className="text-foreground font-medium">{formatDuration(dur / speed)}</span>
+            </p>
+          )}
+        </>
+      }
+      action={{ label: `Apply ${speed.toFixed(2)}×`, busyLabel: "Processing", icon: <Gauge />, onClick: apply, disabled: speed === 1 }}
+    />
   );
 }

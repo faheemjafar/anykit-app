@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Clapperboard } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { FASTSTART, Field, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 type Format = "mp4" | "webm";
@@ -32,47 +31,44 @@ export default function GifToVideo() {
   };
 
   return (
-    <ToolLayout toolId="gif-to-video">
-      <MediaTool
-        media={media}
-        accept="image/gif"
-        dropHint="Animated GIF — usually 5–10× smaller as a video."
-        preview={
-          media.url ? (
-            <div className="flex items-center justify-center p-4 bg-dots min-h-72">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={media.url} alt="GIF" className="max-h-[50vh] max-w-full" />
-            </div>
-          ) : undefined
-        }
-        options={
-          <>
-            <Field label="Format">
-              <Segmented
-                value={format}
-                onChange={setFormat}
-                options={[
-                  { value: "mp4", label: "MP4 (H.264)" },
-                  { value: "webm", label: "WebM (VP8)" },
-                ]}
-              />
-            </Field>
-            <Field label="Quality">
-              <Segmented
-                size="sm"
-                value={quality}
-                onChange={setQuality}
-                options={[
-                  { value: "high", label: "High" },
-                  { value: "medium", label: "Balanced" },
-                  { value: "low", label: "Small" },
-                ]}
-              />
-            </Field>
-          </>
-        }
-        action={{ label: `Convert to ${format.toUpperCase()}`, busyLabel: "Converting", icon: <Clapperboard />, onClick: convert }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      accept="image/gif"
+      dropHint="Animated GIF — usually 5–10× smaller as a video."
+      preview={
+        media.url ? (
+          <div className="flex items-center justify-center p-4 bg-dots min-h-72">
+            <img src={media.url} alt="GIF" className="max-h-[50vh] max-w-full" />
+          </div>
+        ) : undefined
+      }
+      options={
+        <>
+          <Field label="Format">
+            <Segmented
+              value={format}
+              onChange={setFormat}
+              options={[
+                { value: "mp4", label: "MP4 (H.264)" },
+                { value: "webm", label: "WebM (VP8)" },
+              ]}
+            />
+          </Field>
+          <Field label="Quality">
+            <Segmented
+              size="sm"
+              value={quality}
+              onChange={setQuality}
+              options={[
+                { value: "high", label: "High" },
+                { value: "medium", label: "Balanced" },
+                { value: "low", label: "Small" },
+              ]}
+            />
+          </Field>
+        </>
+      }
+      action={{ label: `Convert to ${format.toUpperCase()}`, busyLabel: "Converting", icon: <Clapperboard />, onClick: convert }}
+    />
   );
 }

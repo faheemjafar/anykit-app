@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
-import { CodeOutput, ColorField, Field, OptionsLayout, PreviewStage, Segmented, SliderField, ToolPanel, rgba } from "@/components/tool";
+import { CodeOutput, ColorField, Field, OptionsLayout, PreviewStage, rgba, Segmented, SliderField, ToolPanel } from "@/components/tool";
 
 const BACKDROPS = {
   vivid: "linear-gradient(135deg, #6366f1 0%, #a855f7 45%, #ec4899 100%)",
@@ -44,29 +43,27 @@ border-radius: ${radius}px;`;
   );
 
   return (
-    <ToolLayout toolId="glassmorphism">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Preview">
-          <PreviewStage background={BACKDROPS[backdrop]} className="min-h-[420px] relative overflow-hidden">
-            {/* Shapes behind the glass make the blur visible */}
-            <span className="absolute w-40 h-40 rounded-full bg-yellow-300/80 top-10 left-[18%]" />
-            <span className="absolute w-52 h-52 rounded-full bg-cyan-300/70 bottom-6 right-[16%]" />
-            <div
-              className="relative w-80 aspect-video flex flex-col items-center justify-center text-white"
-              style={{ background: rgba(color, transparency), backdropFilter: filter, WebkitBackdropFilter: filter, border: `1px solid ${rgba(color, outline)}`, borderRadius: radius }}
-            >
-              <span className="text-xl font-semibold tracking-tight drop-shadow">Frosted glass</span>
-              <span className="text-xs opacity-80 mt-1">backdrop-filter preview</span>
-            </div>
-          </PreviewStage>
-        </ToolPanel>
-        <CodeOutput
-          tabs={[
-            { id: "css", label: "CSS", code: css },
-            { id: "tw", label: "Tailwind", code: tailwind },
-          ]}
-        />
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Preview">
+        <PreviewStage background={BACKDROPS[backdrop]} className="min-h-[420px] relative overflow-hidden">
+          {/* Shapes behind the glass make the blur visible */}
+          <span className="absolute w-40 h-40 rounded-full bg-yellow-300/80 top-10 left-[18%]" />
+          <span className="absolute w-52 h-52 rounded-full bg-cyan-300/70 bottom-6 right-[16%]" />
+          <div
+            className="relative w-80 aspect-video flex flex-col items-center justify-center text-white"
+            style={{ background: rgba(color, transparency), backdropFilter: filter, WebkitBackdropFilter: filter, border: `1px solid ${rgba(color, outline)}`, borderRadius: radius }}
+          >
+            <span className="text-xl font-semibold tracking-tight drop-shadow">Frosted glass</span>
+            <span className="text-xs opacity-80 mt-1">backdrop-filter preview</span>
+          </div>
+        </PreviewStage>
+      </ToolPanel>
+      <CodeOutput
+        tabs={[
+          { id: "css", label: "CSS", code: css },
+          { id: "tw", label: "Tailwind", code: tailwind },
+        ]}
+      />
+    </OptionsLayout>
   );
 }

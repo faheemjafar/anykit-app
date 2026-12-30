@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Eraser, PenTool, Upload } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { ChoiceGrid, Field, FieldGrid, PdfTool, Segmented, downloadFile, suffixName, usePdfFile, SwatchButton } from "@/components/tool";
+import { ChoiceGrid, downloadFile, Field, FieldGrid, PdfTool, Segmented, suffixName, SwatchButton, usePdfFile } from "@/components/tool";
 
 type Position = "bottom-right" | "bottom-left" | "center" | "top-right" | "top-left";
 type Pages = "all" | "first" | "last";
@@ -137,77 +136,74 @@ export default function SignPDF() {
     }, "Failed to sign PDF.");
 
   return (
-    <ToolLayout toolId="sign-pdf">
-      <PdfTool
-        pdf={pdf}
-        optionsTitle="Signature"
-        options={
-          <div className="grid gap-5 md:grid-cols-2">
-            <div className="space-y-3">
-              <Segmented
-                value={source}
-                onChange={(s) => {
-                  setSource(s);
-                  setSig(null);
-                }}
-                options={[
-                  { value: "draw", label: <><PenTool className="w-3.5 h-3.5" /> Draw</> },
-                  { value: "upload", label: <><Upload className="w-3.5 h-3.5" /> Upload image</> },
-                ]}
-              />
-              {source === "draw" ? (
-                <>
-                  <SignaturePad key="pad" onChange={setSig} ink={ink} />
-                  <Field label="Ink" inline>
-                    <div className="flex gap-1.5">
-                      {["#111827", "#1e3a8a", "#7f1d1d"].map((c) => (
-                        <SwatchButton key={c} color={c} active={ink === c} onClick={() => setInk(c)} aria-label={`Ink ${c}`} className="w-6 h-6 rounded-full border-0" />
-                      ))}
-                    </div>
-                  </Field>
-                </>
-              ) : (
-                <label className="flex flex-col items-center justify-center gap-2 h-36 rounded-md border border-dashed border-border bg-dots cursor-pointer hover:bg-muted/40">
-                  {sigPreview ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={sigPreview} alt="Signature" className="max-h-28 max-w-[90%] object-contain" />
-                  ) : (
-                    <>
-                      <Upload className="w-5 h-5 text-muted-foreground" />
-                      <span className="text-xs text-muted-foreground">PNG with transparent background works best</span>
-                    </>
-                  )}
-                  <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => setSig(e.target.files?.[0] ?? null)} />
-                </label>
-              )}
-            </div>
-
-            <div className="space-y-4">
-              <Field label="Placement">
-                <ChoiceGrid value={position} onChange={setPosition} options={POSITIONS} />
-              </Field>
-              <FieldGrid>
-                <Field label="Pages">
-                  <Segmented
-                    size="sm"
-                    value={pages}
-                    onChange={setPages}
-                    options={[
-                      { value: "last", label: "Last" },
-                      { value: "first", label: "First" },
-                      { value: "all", label: "All" },
-                    ]}
-                  />
+    <PdfTool
+      pdf={pdf}
+      optionsTitle="Signature"
+      options={
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-3">
+            <Segmented
+              value={source}
+              onChange={(s) => {
+                setSource(s);
+                setSig(null);
+              }}
+              options={[
+                { value: "draw", label: <><PenTool className="w-3.5 h-3.5" /> Draw</> },
+                { value: "upload", label: <><Upload className="w-3.5 h-3.5" /> Upload image</> },
+              ]}
+            />
+            {source === "draw" ? (
+              <>
+                <SignaturePad key="pad" onChange={setSig} ink={ink} />
+                <Field label="Ink" inline>
+                  <div className="flex gap-1.5">
+                    {["#111827", "#1e3a8a", "#7f1d1d"].map((c) => (
+                      <SwatchButton key={c} color={c} active={ink === c} onClick={() => setInk(c)} aria-label={`Ink ${c}`} className="w-6 h-6 rounded-full border-0" />
+                    ))}
+                  </div>
                 </Field>
-                <Field label={`Width — ${size}% of page`}>
-                  <Slider min={10} max={60} step={1} value={[size]} onValueChange={(v) => setSize(v[0])} />
-                </Field>
-              </FieldGrid>
-            </div>
+              </>
+            ) : (
+              <label className="flex flex-col items-center justify-center gap-2 h-36 rounded-md border border-dashed border-border bg-dots cursor-pointer hover:bg-muted/40">
+                {sigPreview ? (
+                  <img src={sigPreview} alt="Signature" className="max-h-28 max-w-[90%] object-contain" />
+                ) : (
+                  <>
+                    <Upload className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">PNG with transparent background works best</span>
+                  </>
+                )}
+                <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => setSig(e.target.files?.[0] ?? null)} />
+              </label>
+            )}
           </div>
-        }
-        action={{ label: "Sign PDF", busyLabel: "Signing…", icon: <PenTool />, onClick: sign, disabled: !sig }}
-      />
-    </ToolLayout>
+
+          <div className="space-y-4">
+            <Field label="Placement">
+              <ChoiceGrid value={position} onChange={setPosition} options={POSITIONS} />
+            </Field>
+            <FieldGrid>
+              <Field label="Pages">
+                <Segmented
+                  size="sm"
+                  value={pages}
+                  onChange={setPages}
+                  options={[
+                    { value: "last", label: "Last" },
+                    { value: "first", label: "First" },
+                    { value: "all", label: "All" },
+                  ]}
+                />
+              </Field>
+              <Field label={`Width — ${size}% of page`}>
+                <Slider min={10} max={60} step={1} value={[size]} onValueChange={(v) => setSize(v[0])} />
+              </Field>
+            </FieldGrid>
+          </div>
+        </div>
+      }
+      action={{ label: "Sign PDF", busyLabel: "Signing…", icon: <PenTool />, onClick: sign, disabled: !sig }}
+    />
   );
 }

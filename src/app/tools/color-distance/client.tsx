@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { differenceCie76, differenceCie94, differenceEuclidean } from "culori";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ColorField, OptionsLayout, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
+import { ColorField, ListRow, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
 import { contrast, deltaE, hex, parseColor } from "@/lib/color";
 
 function verdict(d: number) {
@@ -37,43 +36,41 @@ export default function ColorDistance() {
     : [];
 
   return (
-    <ToolLayout toolId="color-distance">
-      <OptionsLayout
-        options={
-          <ToolPanel title="Colours" bodyClassName="p-3 space-y-3">
-            <ColorField label="Colour 1" value={a} onChange={setA} />
-            <Button variant="ghost" size="sm" onClick={() => { setA(b); setB(a); }}><ArrowLeftRight /> Swap</Button>
-            <ColorField label="Colour 2" value={b} onChange={setB} />
-            <p className="text-[11px] text-muted-foreground">Useful for brand-colour QA, checking print proofs, or deciding whether two “different” colours in a design system are really distinguishable.</p>
+    <OptionsLayout
+      options={
+        <ToolPanel title="Colours" bodyClassName="p-3 space-y-3">
+          <ColorField label="Colour 1" value={a} onChange={setA} />
+          <Button variant="ghost" size="sm" onClick={() => { setA(b); setB(a); }}><ArrowLeftRight /> Swap</Button>
+          <ColorField label="Colour 2" value={b} onChange={setB} />
+          <p className="text-[11px] text-muted-foreground">Useful for brand-colour QA, checking print proofs, or deciding whether two “different” colours in a design system are really distinguishable.</p>
+        </ToolPanel>
+      }
+    >
+      {ok && (
+        <>
+          <ToolPanel bodyClassName="p-0">
+            <div className="grid grid-cols-2 h-36">
+              <div className="flex items-end p-3 font-mono text-xs" style={{ background: hex(ca), color: "#fff", textShadow: "0 0 3px #0008" }}>{hex(ca)}</div>
+              <div className="flex items-end p-3 font-mono text-xs" style={{ background: hex(cb), color: "#fff", textShadow: "0 0 3px #0008" }}>{hex(cb)}</div>
+            </div>
+            <div className="flex items-center gap-3 px-3.5 py-3 border-t border-border">
+              <span className="text-3xl font-semibold tabular-nums">ΔE {d2000.toFixed(2)}</span>
+              <StatusBadge tone={v.tone}>{v.t}</StatusBadge>
+            </div>
           </ToolPanel>
-        }
-      >
-        {ok && (
-          <>
-            <ToolPanel bodyClassName="p-0">
-              <div className="grid grid-cols-2 h-36">
-                <div className="flex items-end p-3 font-mono text-xs" style={{ background: hex(ca), color: "#fff", textShadow: "0 0 3px #0008" }}>{hex(ca)}</div>
-                <div className="flex items-end p-3 font-mono text-xs" style={{ background: hex(cb), color: "#fff", textShadow: "0 0 3px #0008" }}>{hex(cb)}</div>
-              </div>
-              <div className="flex items-center gap-3 px-3.5 py-3 border-t border-border">
-                <span className="text-3xl font-semibold tabular-nums">ΔE {d2000.toFixed(2)}</span>
-                <StatusBadge tone={v.tone}>{v.t}</StatusBadge>
-              </div>
-            </ToolPanel>
-            <ToolPanel title="All metrics">
-              <dl className="divide-y divide-border">
-                {rows.map(([k, val, hint]) => (
-                  <ListRow as="div" key={k} size="auto">
-                    <dt className="w-44 shrink-0 text-[13px]">{k}</dt>
-                    <dd className="w-24 font-mono text-[13px] tabular-nums">{val}</dd>
-                    <span className="flex-1 text-xs text-muted-foreground hidden sm:block">{hint}</span>
-                  </ListRow>
-                ))}
-              </dl>
-            </ToolPanel>
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          <ToolPanel title="All metrics">
+            <dl className="divide-y divide-border">
+              {rows.map(([k, val, hint]) => (
+                <ListRow as="div" key={k} size="auto">
+                  <dt className="w-44 shrink-0 text-[13px]">{k}</dt>
+                  <dd className="w-24 font-mono text-[13px] tabular-nums">{val}</dd>
+                  <span className="flex-1 text-xs text-muted-foreground hidden sm:block">{hint}</span>
+                </ListRow>
+              ))}
+            </dl>
+          </ToolPanel>
+        </>
+      )}
+    </OptionsLayout>
   );
 }

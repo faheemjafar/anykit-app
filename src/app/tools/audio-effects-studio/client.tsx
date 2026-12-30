@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, ChoiceGrid, Field, MediaTool, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, ChoiceGrid, Field, MediaTool, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const EFFECTS = {
   echo: { label: "Echo", hint: "Distinct repeats", af: (x: number) => `aecho=0.8:0.85:${Math.round(300 + x * 7)}|${Math.round(600 + x * 12)}:${(0.2 + x / 250).toFixed(2)}|${(0.15 + x / 400).toFixed(2)}` },
@@ -35,20 +34,18 @@ export default function AudioEffectsStudio() {
   };
 
   return (
-    <ToolLayout toolId="audio-effects-studio">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Effect">
-              <ChoiceGrid cols={3} value={effect} onChange={setEffect} options={(Object.keys(EFFECTS) as Effect[]).map((k) => ({ value: k, label: EFFECTS[k].label, hint: EFFECTS[k].hint }))} />
-            </Field>
-            {AMOUNT.includes(effect) && <SliderField label="Amount" value={amount} onChange={setAmount} min={0} max={100} format={(v) => `${v}%`} />}
-            <AudioFormatField value={format} onChange={setFormat} />
-          </>
-        }
-        action={{ label: `Apply ${EFFECTS[effect].label}`, busyLabel: "Processing", icon: <Sparkles />, onClick: apply }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Effect">
+            <ChoiceGrid cols={3} value={effect} onChange={setEffect} options={(Object.keys(EFFECTS) as Effect[]).map((k) => ({ value: k, label: EFFECTS[k].label, hint: EFFECTS[k].hint }))} />
+          </Field>
+          {AMOUNT.includes(effect) && <SliderField label="Amount" value={amount} onChange={setAmount} min={0} max={100} format={(v) => `${v}%`} />}
+          <AudioFormatField value={format} onChange={setFormat} />
+        </>
+      }
+      action={{ label: `Apply ${EFFECTS[effect].label}`, busyLabel: "Processing", icon: <Sparkles />, onClick: apply }}
+    />
   );
 }

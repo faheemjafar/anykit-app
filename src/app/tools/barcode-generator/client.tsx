@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import JsBarcode from "jsbarcode";
 import { Download, RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CodeArea, ColorField, Field, OptionsLayout, Segmented, SliderField, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, ColorField, Field, OptionsLayout, Segmented, SliderField, StatusBadge, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { NativeSelect } from "@/components/ui/native-select";
 import { downloadBlob } from "@/lib/download";
 
@@ -125,60 +124,58 @@ export default function BarcodeGenerator() {
   );
 
   return (
-    <ToolLayout toolId="barcode-generator">
-      <OptionsLayout options={options}>
-        <Segmented value={mode} onChange={setMode} options={[{ value: "single", label: "Single barcode" }, { value: "batch", label: "Batch (one per line)" }]} />
-        {mode === "single" ? (
-          <>
-            <ToolPanel bodyClassName="p-3 space-y-1.5">
-              <Input value={value} onChange={(e) => setValue(e.target.value)} className="h-11 text-lg font-mono" spellCheck={false} aria-invalid={error ? true : undefined} />
-              {GS1_LEN[o.format] && /^\d+$/.test(value) && value.length === GS1_LEN[o.format]! - 1 && <p className="text-[11px] text-muted-foreground">Check digit {gs1Check(value)} will be added automatically.</p>}
+    <OptionsLayout options={options}>
+      <Segmented value={mode} onChange={setMode} options={[{ value: "single", label: "Single barcode" }, { value: "batch", label: "Batch (one per line)" }]} />
+      {mode === "single" ? (
+        <>
+          <ToolPanel bodyClassName="p-3 space-y-1.5">
+            <Input value={value} onChange={(e) => setValue(e.target.value)} className="h-11 text-lg font-mono" spellCheck={false} aria-invalid={error ? true : undefined} />
+            {GS1_LEN[o.format] && /^\d+$/.test(value) && value.length === GS1_LEN[o.format]! - 1 && <p className="text-[11px] text-muted-foreground">Check digit {gs1Check(value)} will be added automatically.</p>}
+          </ToolPanel>
+          {error ? (
+            <ToolAlert tone="error">{error}</ToolAlert>
+          ) : (
+            <ToolPanel
+              title="Preview"
+              actions={<StatusBadge tone="success">Valid {FORMATS[o.format].label}</StatusBadge>}
+              footer={
+                <>
+                  <span className="flex-1" />
+                  <Button variant="outline" onClick={downloadSvg}><Download /> SVG</Button>
+                  <Button onClick={downloadPng}><Download /> PNG</Button>
+                </>
+              }
+            >
+              <div className="p-6 flex justify-center overflow-x-auto" style={{ background: o.background }}>
+                <svg ref={svgRef} />
+              </div>
             </ToolPanel>
-            {error ? (
-              <ToolAlert tone="error">{error}</ToolAlert>
-            ) : (
-              <ToolPanel
-                title="Preview"
-                actions={<StatusBadge tone="success">Valid {FORMATS[o.format].label}</StatusBadge>}
-                footer={
-                  <>
-                    <span className="flex-1" />
-                    <Button variant="outline" onClick={downloadSvg}><Download /> SVG</Button>
-                    <Button onClick={downloadPng}><Download /> PNG</Button>
-                  </>
-                }
-              >
-                <div className="p-6 flex justify-center overflow-x-auto" style={{ background: o.background }}>
-                  <svg ref={svgRef} />
-                </div>
-              </ToolPanel>
-            )}
-          </>
-        ) : (
-          <>
-            <ToolPanel title={`Values · ${lines.length}`} actions={!batch && <Button variant="ghost" size="sm" onClick={() => setBatch("SKU-0001\nSKU-0002\nSKU-0003\nSKU-0004")} className="text-muted-foreground">Sample</Button>}>
-              <CodeArea value={batch} onChange={(e) => setBatch(e.target.value)} minHeight={140} placeholder="One value per line (up to 200)…" />
+          )}
+        </>
+      ) : (
+        <>
+          <ToolPanel title={`Values · ${lines.length}`} actions={!batch && <Button variant="ghost" size="sm" onClick={() => setBatch("SKU-0001\nSKU-0002\nSKU-0003\nSKU-0004")} className="text-muted-foreground">Sample</Button>}>
+            <CodeArea value={batch} onChange={(e) => setBatch(e.target.value)} minHeight={140} placeholder="One value per line (up to 200)…" />
+          </ToolPanel>
+          {lines.length > 0 && (
+            <ToolPanel
+              title="Barcodes"
+              footer={<><span className="text-xs text-muted-foreground">{lines.filter((l) => !validate(o.format, l)).length} valid · {lines.filter((l) => validate(o.format, l)).length} skipped</span><span className="flex-1" /><Button variant="outline" onClick={() => window.print()}>Print sheet</Button><Button onClick={downloadZip} disabled={zipping}>{zipping ? <RefreshCw className="animate-spin" /> : <Download />} PNGs (.zip)</Button></>}
+            >
+              <div className="p-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3" style={{ background: o.background }}>
+                {lines.map((l, i) => {
+                  const err = validate(o.format, l);
+                  return err ? (
+                    <div key={i} className="rounded-md border border-destructive/40 p-2 text-xs text-destructive break-all">{l}: {err}</div>
+                  ) : (
+                    <svg key={`${i}-${l}-${JSON.stringify(o)}`} ref={(el) => { if (el) try { render(el, l, o); } catch { /* skip */ } }} className="max-w-full mx-auto" />
+                  );
+                })}
+              </div>
             </ToolPanel>
-            {lines.length > 0 && (
-              <ToolPanel
-                title="Barcodes"
-                footer={<><span className="text-xs text-muted-foreground">{lines.filter((l) => !validate(o.format, l)).length} valid · {lines.filter((l) => validate(o.format, l)).length} skipped</span><span className="flex-1" /><Button variant="outline" onClick={() => window.print()}>Print sheet</Button><Button onClick={downloadZip} disabled={zipping}>{zipping ? <RefreshCw className="animate-spin" /> : <Download />} PNGs (.zip)</Button></>}
-              >
-                <div className="p-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3" style={{ background: o.background }}>
-                  {lines.map((l, i) => {
-                    const err = validate(o.format, l);
-                    return err ? (
-                      <div key={i} className="rounded-md border border-destructive/40 p-2 text-xs text-destructive break-all">{l}: {err}</div>
-                    ) : (
-                      <svg key={`${i}-${l}-${JSON.stringify(o)}`} ref={(el) => { if (el) try { render(el, l, o); } catch { /* skip */ } }} className="max-w-full mx-auto" />
-                    );
-                  })}
-                </div>
-              </ToolPanel>
-            )}
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          )}
+        </>
+      )}
+    </OptionsLayout>
   );
 }

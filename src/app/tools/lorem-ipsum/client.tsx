@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CopyButton, DownloadButton, Field, OptionsLayout, Segmented, SliderField, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { CopyButton, DownloadButton, Field, OptionsLayout, Segmented, SliderField, StatusBadge, Toggle, ToolPanel } from "@/components/tool";
 
 const LOREM_WORDS = [
   "lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit",
@@ -79,18 +78,16 @@ export default function LoremIpsumGenerator() {
   );
 
   return (
-    <ToolLayout toolId="lorem-ipsum">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Placeholder text" actions={<><StatusBadge>{words} words</StatusBadge><CopyButton text={text} label="Copy" /><DownloadButton content={text} filename={out === "html" ? "lorem.html" : "lorem.txt"} iconOnly /></>}>
-          {out === "text" ? (
-            <div className="p-4 space-y-3 text-[14px] leading-relaxed max-h-[600px] overflow-y-auto custom-scrollbar">
-              {unit === "list" ? <ul className="list-disc pl-5 space-y-1">{items.map((i, k) => <li key={k}>{i}</li>)}</ul> : items.map((p, k) => <p key={k}>{p}</p>)}
-            </div>
-          ) : (
-            <pre className="p-4 font-mono text-[12.5px] whitespace-pre-wrap max-h-[600px] overflow-y-auto custom-scrollbar">{text}</pre>
-          )}
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel title="Placeholder text" actions={<><StatusBadge>{words} words</StatusBadge><CopyButton text={text} label="Copy" /><DownloadButton content={text} filename={out === "html" ? "lorem.html" : "lorem.txt"} iconOnly /></>}>
+        {out === "text" ? (
+          <div className="p-4 space-y-3 text-[14px] leading-relaxed max-h-[600px] overflow-y-auto custom-scrollbar">
+            {unit === "list" ? <ul className="list-disc pl-5 space-y-1">{items.map((i, k) => <li key={k}>{i}</li>)}</ul> : items.map((p, k) => <p key={k}>{p}</p>)}
+          </div>
+        ) : (
+          <pre className="p-4 font-mono text-[12.5px] whitespace-pre-wrap max-h-[600px] overflow-y-auto custom-scrollbar">{text}</pre>
+        )}
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

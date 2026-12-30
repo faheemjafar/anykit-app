@@ -3,17 +3,16 @@
 import { useState } from "react";
 import { ListOrdered } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
+  downloadFile,
   Field,
   FieldGrid,
   PdfTool,
+  placeText,
   PositionPicker,
   Segmented,
-  downloadFile,
-  placeText,
   suffixName,
   usePdfFile,
   type HAlign,
@@ -64,34 +63,32 @@ export default function PageNumbers() {
     }, "Failed to add page numbers.");
 
   return (
-    <ToolLayout toolId="page-numbers">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <div className="flex flex-col sm:flex-row gap-5">
-            <Field label="Position">
-              <PositionPicker value={position} onChange={setPosition} />
+    <PdfTool
+      pdf={pdf}
+      options={
+        <div className="flex flex-col sm:flex-row gap-5">
+          <Field label="Position">
+            <PositionPicker value={position} onChange={setPosition} />
+          </Field>
+          <div className="flex-1 space-y-4">
+            <Field label="Format">
+              <Segmented value={format} onChange={setFormat} options={FORMATS} />
             </Field>
-            <div className="flex-1 space-y-4">
-              <Field label="Format">
-                <Segmented value={format} onChange={setFormat} options={FORMATS} />
+            <FieldGrid>
+              <Field label="Start at" htmlFor="start">
+                <Input id="start" type="number" min={0} value={startNumber} onChange={(e) => setStartNumber(Number(e.target.value) || 0)} />
               </Field>
-              <FieldGrid>
-                <Field label="Start at" htmlFor="start">
-                  <Input id="start" type="number" min={0} value={startNumber} onChange={(e) => setStartNumber(Number(e.target.value) || 0)} />
-                </Field>
-                <Field label="Font size" htmlFor="size">
-                  <Input id="size" type="number" min={6} max={48} value={fontSize} onChange={(e) => setFontSize(Math.min(48, Math.max(6, Number(e.target.value) || 11)))} />
-                </Field>
-              </FieldGrid>
-              <Field label="Skip the first page" hint="Useful for cover pages." inline>
-                <Switch checked={skipFirst} onCheckedChange={setSkipFirst} />
+              <Field label="Font size" htmlFor="size">
+                <Input id="size" type="number" min={6} max={48} value={fontSize} onChange={(e) => setFontSize(Math.min(48, Math.max(6, Number(e.target.value) || 11)))} />
               </Field>
-            </div>
+            </FieldGrid>
+            <Field label="Skip the first page" hint="Useful for cover pages." inline>
+              <Switch checked={skipFirst} onCheckedChange={setSkipFirst} />
+            </Field>
           </div>
-        }
-        action={{ label: "Add page numbers", busyLabel: "Numbering…", icon: <ListOrdered />, onClick: apply }}
-      />
-    </ToolLayout>
+        </div>
+      }
+      action={{ label: "Add page numbers", busyLabel: "Numbering…", icon: <ListOrdered />, onClick: apply }}
+    />
   );
 }

@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ChoiceGrid, ImageTool, Segmented, ToolPanel, baseName, canvasToBlob, useImageFile, Tile } from "@/components/tool";
+import { baseName, canvasToBlob, ChoiceGrid, ImageTool, Segmented, Tile, ToolPanel, useImageFile } from "@/components/tool";
 import { cn } from "@/lib/utils";
 import { downloadBlob } from "@/lib/download";
 
@@ -60,7 +59,7 @@ export default function ColorBlindnessSimulator() {
   const shown = layout === "grid" ? TYPES : TYPES.filter((t) => t.id === active);
 
   return (
-    <ToolLayout toolId="color-blindness">
+    <>
       <Filters />
       <ImageTool
         image={image}
@@ -90,7 +89,6 @@ export default function ColorBlindnessSimulator() {
               {shown.map((t) => (
                 <figure key={t.id} className={cn("rounded-md border overflow-hidden bg-muted/30", t.id === active && layout === "grid" ? "border-primary" : "border-border")}>
                   <Tile variant="flat" active={t.id === active} onClick={() => setActive(t.id)} className="block w-full">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={image.url!} alt={t.name} className={cn("w-full object-contain", layout === "grid" ? "max-h-56" : "max-h-[60vh]")} style={{ filter: filterFor(t.id) }} />
                   </Tile>
                   <figcaption className="flex items-center justify-between px-2.5 h-8 border-t border-border text-xs bg-card">
@@ -116,6 +114,6 @@ export default function ColorBlindnessSimulator() {
           ))}
         </ToolPanel>
       </ImageTool>
-    </ToolLayout>
+    </>
   );
 }

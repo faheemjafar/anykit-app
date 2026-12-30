@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
@@ -86,34 +85,32 @@ export default function SVGToJSX() {
   }, [input, name, ts, props, size, current, memo, exportStyle]);
 
   return (
-    <ToolLayout toolId="svg-jsx">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        inputLabel="SVG"
-        outputLabel={ts ? "React component (TSX)" : "React component (JSX)"}
-        filename={`${name || "Icon"}.${ts ? "tsx" : "jsx"}`}
-        options={
-          <>
-            <Field label="Component name" htmlFor="cn">
-              <Input id="cn" value={name} onChange={(e) => setName(e.target.value)} className="w-32 font-mono" />
-            </Field>
-            <Field label="Size">
-              <Segmented size="sm" value={size} onChange={setSize} options={[{ value: "keep", label: "Keep" }, { value: "1em", label: "1em (scales with text)" }, { value: "remove", label: "Remove" }]} />
-            </Field>
-            <Field label="Export">
-              <Segmented size="sm" value={exportStyle} onChange={setExportStyle} options={[{ value: "named", label: "Named" }, { value: "default", label: "Default" }]} />
-            </Field>
-            <Toggle label="TypeScript" checked={ts} onChange={setTs} />
-            <Toggle label="Spread props" checked={props} onChange={setProps} />
-            <Toggle label="Colours → currentColor" checked={current} onChange={setCurrent} />
-            <Toggle label="memo()" checked={memo} onChange={setMemo} />
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      inputLabel="SVG"
+      outputLabel={ts ? "React component (TSX)" : "React component (JSX)"}
+      filename={`${name || "Icon"}.${ts ? "tsx" : "jsx"}`}
+      options={
+        <>
+          <Field label="Component name" htmlFor="cn">
+            <Input id="cn" value={name} onChange={(e) => setName(e.target.value)} className="w-32 font-mono" />
+          </Field>
+          <Field label="Size">
+            <Segmented size="sm" value={size} onChange={setSize} options={[{ value: "keep", label: "Keep" }, { value: "1em", label: "1em (scales with text)" }, { value: "remove", label: "Remove" }]} />
+          </Field>
+          <Field label="Export">
+            <Segmented size="sm" value={exportStyle} onChange={setExportStyle} options={[{ value: "named", label: "Named" }, { value: "default", label: "Default" }]} />
+          </Field>
+          <Toggle label="TypeScript" checked={ts} onChange={setTs} />
+          <Toggle label="Spread props" checked={props} onChange={setProps} />
+          <Toggle label="Colours → currentColor" checked={current} onChange={setCurrent} />
+          <Toggle label="memo()" checked={memo} onChange={setMemo} />
+        </>
+      }
+    />
   );
 }

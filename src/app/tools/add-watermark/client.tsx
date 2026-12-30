@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { Stamp } from "lucide-react";
 import { PDFDocument, degrees } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { ChoiceGrid, Field, FieldGrid, PdfTool, downloadFile, suffixName, usePdfFile, ColorSwatch } from "@/components/tool";
+import { ChoiceGrid, ColorSwatch, downloadFile, Field, FieldGrid, PdfTool, suffixName, usePdfFile } from "@/components/tool";
 
 type Position = "center" | "tile" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
@@ -85,64 +84,62 @@ export default function AddWatermark() {
   const layout = LAYOUT[position];
 
   return (
-    <ToolLayout toolId="add-watermark">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <div className="flex flex-col md:flex-row gap-5">
-            <div className="flex-1 space-y-4">
-              <Field label="Text" htmlFor="wm-text">
-                <Input id="wm-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="CONFIDENTIAL" />
+    <PdfTool
+      pdf={pdf}
+      options={
+        <div className="flex flex-col md:flex-row gap-5">
+          <div className="flex-1 space-y-4">
+            <Field label="Text" htmlFor="wm-text">
+              <Input id="wm-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="CONFIDENTIAL" />
+            </Field>
+            <Field label="Placement">
+              <ChoiceGrid value={position} onChange={setPosition} options={POSITIONS} />
+            </Field>
+            <FieldGrid>
+              <Field label={`Size — ${fontSize}pt`}>
+                <Slider min={12} max={120} step={2} value={[fontSize]} onValueChange={(v) => setFontSize(v[0])} />
               </Field>
-              <Field label="Placement">
-                <ChoiceGrid value={position} onChange={setPosition} options={POSITIONS} />
+              <Field label={`Opacity — ${Math.round(opacity * 100)}%`}>
+                <Slider min={0.05} max={1} step={0.05} value={[opacity]} onValueChange={(v) => setOpacity(v[0])} />
               </Field>
-              <FieldGrid>
-                <Field label={`Size — ${fontSize}pt`}>
-                  <Slider min={12} max={120} step={2} value={[fontSize]} onValueChange={(v) => setFontSize(v[0])} />
-                </Field>
-                <Field label={`Opacity — ${Math.round(opacity * 100)}%`}>
-                  <Slider min={0.05} max={1} step={0.05} value={[opacity]} onValueChange={(v) => setOpacity(v[0])} />
-                </Field>
-              </FieldGrid>
-              <Field label="Colour" inline>
-                <div className="flex items-center gap-1.5">
-                  <ColorSwatch value={color} onChange={setColor} label="Watermark colour" />
-                  <Input value={color} onChange={(e) => setColor(e.target.value)} className="w-24 font-mono uppercase" />
-                </div>
-              </Field>
-            </div>
-
-            {/* Live preview */}
-            <Field label="Preview">
-              <div className="relative w-44 aspect-[1/1.414] rounded-sm border border-border bg-white overflow-hidden">
-                <div className="absolute inset-4 flex flex-col gap-1.5" aria-hidden>
-                  {Array.from({ length: 14 }, (_, i) => (
-                    <span key={i} className="block h-1 rounded-full bg-stone-200" style={{ width: `${60 + ((i * 37) % 40)}%` }} />
-                  ))}
-                </div>
-                {(position === "tile" ? Array.from({ length: 9 }, (_, i) => [0.15 + (i % 3) * 0.35, 0.15 + Math.floor(i / 3) * 0.35]) : [[layout.x, 1 - layout.y]]).map(([x, y], i) => (
-                  <span
-                    key={i}
-                    className="absolute whitespace-nowrap font-bold"
-                    style={{
-                      left: `${x * 100}%`,
-                      top: `${y * 100}%`,
-                      transform: `translate(-50%, -50%) rotate(${layout.angle}deg)`,
-                      color,
-                      opacity,
-                      fontSize: `${Math.max(6, fontSize * 0.22)}px`,
-                    }}
-                  >
-                    {text || " "}
-                  </span>
-                ))}
+            </FieldGrid>
+            <Field label="Colour" inline>
+              <div className="flex items-center gap-1.5">
+                <ColorSwatch value={color} onChange={setColor} label="Watermark colour" />
+                <Input value={color} onChange={(e) => setColor(e.target.value)} className="w-24 font-mono uppercase" />
               </div>
             </Field>
           </div>
-        }
-        action={{ label: "Add watermark", busyLabel: "Watermarking…", icon: <Stamp />, onClick: apply, disabled: !text.trim() }}
-      />
-    </ToolLayout>
+
+          {/* Live preview */}
+          <Field label="Preview">
+            <div className="relative w-44 aspect-[1/1.414] rounded-sm border border-border bg-white overflow-hidden">
+              <div className="absolute inset-4 flex flex-col gap-1.5" aria-hidden>
+                {Array.from({ length: 14 }, (_, i) => (
+                  <span key={i} className="block h-1 rounded-full bg-stone-200" style={{ width: `${60 + ((i * 37) % 40)}%` }} />
+                ))}
+              </div>
+              {(position === "tile" ? Array.from({ length: 9 }, (_, i) => [0.15 + (i % 3) * 0.35, 0.15 + Math.floor(i / 3) * 0.35]) : [[layout.x, 1 - layout.y]]).map(([x, y], i) => (
+                <span
+                  key={i}
+                  className="absolute whitespace-nowrap font-bold"
+                  style={{
+                    left: `${x * 100}%`,
+                    top: `${y * 100}%`,
+                    transform: `translate(-50%, -50%) rotate(${layout.angle}deg)`,
+                    color,
+                    opacity,
+                    fontSize: `${Math.max(6, fontSize * 0.22)}px`,
+                  }}
+                >
+                  {text || " "}
+                </span>
+              ))}
+            </div>
+          </Field>
+        </div>
+      }
+      action={{ label: "Add watermark", busyLabel: "Watermarking…", icon: <Stamp />, onClick: apply, disabled: !text.trim() }}
+    />
   );
 }

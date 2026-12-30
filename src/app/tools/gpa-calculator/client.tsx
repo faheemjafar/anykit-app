@@ -1,7 +1,6 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, Stat, StatGrid, ToolPanel } from "@/components/tool";
@@ -47,30 +46,28 @@ export default function GPACalculator() {
   );
 
   return (
-    <ToolLayout toolId="gpa-calculator">
-      <OptionsLayout options={options}>
-        <StatGrid>
-          <Stat label="Semester GPA" value={unweighted.toFixed(2)} hint={`of ${s.scale}`} />
-          <Stat label="Weighted GPA" value={weighted.toFixed(2)} hint="Honors/AP" />
-          <Stat label="Credits" value={String(credits)} />
-          <Stat label="Cumulative" value={pc ? cumulative.toFixed(2) : "—"} hint={pc ? `${pc + credits} credits` : "add previous"} />
-        </StatGrid>
-        <ToolPanel title="Courses" actions={<Button variant="ghost" size="sm" onClick={() => setS((x) => ({ ...x, courses: [...x.courses, blank(Math.max(0, ...x.courses.map((c) => c.id)) + 1)] }))}><Plus /> Add course</Button>}>
-          <div className="divide-y divide-border">
-            {s.courses.map((c, i) => (
-              <div key={c.id} className="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5">
-                <Input value={c.name} onChange={(e) => upd(c.id, { name: e.target.value })} placeholder={`Course ${i + 1}`} className="flex-1 min-w-36" aria-label="Course name" />
-                <NativeSelect value={c.grade} onChange={(e) => upd(c.id, { grade: e.target.value })} className="w-20" aria-label="Grade">
-                  {Object.keys(map).map((g) => <option key={g} value={g}>{g}</option>)}
-                </NativeSelect>
-                <Input value={c.credits} onChange={(e) => upd(c.id, { credits: e.target.value })} inputMode="decimal" className="w-16 text-right" aria-label="Credits" />
-                <Segmented size="sm" value={c.level} onChange={(v) => upd(c.id, { level: v })} options={[{ value: "regular", label: "Reg" }, { value: "honors", label: "Hon" }, { value: "ap", label: "AP" }]} />
-                <Button variant="ghost" size="icon-sm" onClick={() => setS((x) => ({ ...x, courses: x.courses.length > 1 ? x.courses.filter((y) => y.id !== c.id) : [blank(1)] }))} aria-label="Remove course" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>
-              </div>
-            ))}
-          </div>
-        </ToolPanel>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <StatGrid>
+        <Stat label="Semester GPA" value={unweighted.toFixed(2)} hint={`of ${s.scale}`} />
+        <Stat label="Weighted GPA" value={weighted.toFixed(2)} hint="Honors/AP" />
+        <Stat label="Credits" value={String(credits)} />
+        <Stat label="Cumulative" value={pc ? cumulative.toFixed(2) : "—"} hint={pc ? `${pc + credits} credits` : "add previous"} />
+      </StatGrid>
+      <ToolPanel title="Courses" actions={<Button variant="ghost" size="sm" onClick={() => setS((x) => ({ ...x, courses: [...x.courses, blank(Math.max(0, ...x.courses.map((c) => c.id)) + 1)] }))}><Plus /> Add course</Button>}>
+        <div className="divide-y divide-border">
+          {s.courses.map((c, i) => (
+            <div key={c.id} className="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5">
+              <Input value={c.name} onChange={(e) => upd(c.id, { name: e.target.value })} placeholder={`Course ${i + 1}`} className="flex-1 min-w-36" aria-label="Course name" />
+              <NativeSelect value={c.grade} onChange={(e) => upd(c.id, { grade: e.target.value })} className="w-20" aria-label="Grade">
+                {Object.keys(map).map((g) => <option key={g} value={g}>{g}</option>)}
+              </NativeSelect>
+              <Input value={c.credits} onChange={(e) => upd(c.id, { credits: e.target.value })} inputMode="decimal" className="w-16 text-right" aria-label="Credits" />
+              <Segmented size="sm" value={c.level} onChange={(v) => upd(c.id, { level: v })} options={[{ value: "regular", label: "Reg" }, { value: "honors", label: "Hon" }, { value: "ap", label: "AP" }]} />
+              <Button variant="ghost" size="icon-sm" onClick={() => setS((x) => ({ ...x, courses: x.courses.length > 1 ? x.courses.filter((y) => y.id !== c.id) : [blank(1)] }))} aria-label="Remove course" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>
+            </div>
+          ))}
+        </div>
+      </ToolPanel>
+    </OptionsLayout>
   );
 }

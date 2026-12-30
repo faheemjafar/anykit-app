@@ -2,10 +2,9 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Clock } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolPanel, DataRow } from "@/components/tool";
+import { CopyButton, DataRow, Field, Segmented, SplitLayout, StatusBadge, ToolPanel } from "@/components/tool";
 
 type Unit = "s" | "ms";
 
@@ -80,82 +79,80 @@ export default function TimestampConverter() {
     : [];
 
   return (
-    <ToolLayout toolId="timestamp-converter">
-      <div className="space-y-3">
-        <ToolPanel bodyClassName="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
-          <Clock className="w-4 h-4 text-muted-foreground" />
-          <span className="text-xs text-muted-foreground">Now</span>
-          <code className="font-mono text-base tabular-nums">{now ? nowTs : "…"}</code>
-          <span className="text-xs text-muted-foreground hidden sm:inline">{now ? new Date(now).toLocaleTimeString() : ""}</span>
-          <span className="flex-1" />
-          <Segmented
-            size="sm"
-            value={unit}
-            onChange={setUnit}
-            options={[
-              { value: "s", label: "Seconds" },
-              { value: "ms", label: "Milliseconds" },
-            ]}
-          />
-          <Button variant="outline" size="sm" onClick={() => setSource({ kind: "ts", value: String(nowTs) })}>
-            Use now
-          </Button>
+    <div className="space-y-3">
+      <ToolPanel bodyClassName="flex flex-wrap items-center gap-3 px-3.5 py-2.5">
+        <Clock className="w-4 h-4 text-muted-foreground" />
+        <span className="text-xs text-muted-foreground">Now</span>
+        <code className="font-mono text-base tabular-nums">{now ? nowTs : "…"}</code>
+        <span className="text-xs text-muted-foreground hidden sm:inline">{now ? new Date(now).toLocaleTimeString() : ""}</span>
+        <span className="flex-1" />
+        <Segmented
+          size="sm"
+          value={unit}
+          onChange={setUnit}
+          options={[
+            { value: "s", label: "Seconds" },
+            { value: "ms", label: "Milliseconds" },
+          ]}
+        />
+        <Button variant="outline" size="sm" onClick={() => setSource({ kind: "ts", value: String(nowTs) })}>
+          Use now
+        </Button>
+      </ToolPanel>
+
+      <SplitLayout>
+        <ToolPanel title="Convert" bodyClassName="p-3.5 space-y-4" actions={invalid ? <StatusBadge tone="error">Invalid</StatusBadge> : null}>
+          <Field label={`Unix timestamp (${unit === "ms" ? "milliseconds" : "seconds"})`} htmlFor="ts">
+            <div className="flex items-center gap-1.5">
+              <Input
+                id="ts"
+                value={tsValue}
+                onChange={(e) => setSource({ kind: "ts", value: e.target.value })}
+                placeholder={unit === "ms" ? "1715956800000" : "1715956800"}
+                inputMode="numeric"
+                className="font-mono text-base h-10"
+              />
+              <CopyButton text={tsValue} iconOnly />
+            </div>
+          </Field>
+          <Field label="Date / time" hint="ISO 8601, RFC 2822 or anything Date.parse understands." htmlFor="iso">
+            <div className="flex items-center gap-1.5">
+              <Input
+                id="iso"
+                value={isoValue}
+                onChange={(e) => setSource({ kind: "iso", value: e.target.value })}
+                placeholder="2024-05-17T14:40:00.000Z"
+                className="font-mono text-base h-10"
+              />
+              <CopyButton text={isoValue} iconOnly />
+            </div>
+          </Field>
+          <Field label="Pick a local date">
+            <Input
+              type="datetime-local"
+              step={1}
+              value={date ? toLocalInput(date) : ""}
+              onChange={(e) => e.target.value && setSource({ kind: "iso", value: new Date(e.target.value).toISOString() })}
+              className="h-10 w-fit"
+            />
+          </Field>
         </ToolPanel>
 
-        <SplitLayout>
-          <ToolPanel title="Convert" bodyClassName="p-3.5 space-y-4" actions={invalid ? <StatusBadge tone="error">Invalid</StatusBadge> : null}>
-            <Field label={`Unix timestamp (${unit === "ms" ? "milliseconds" : "seconds"})`} htmlFor="ts">
-              <div className="flex items-center gap-1.5">
-                <Input
-                  id="ts"
-                  value={tsValue}
-                  onChange={(e) => setSource({ kind: "ts", value: e.target.value })}
-                  placeholder={unit === "ms" ? "1715956800000" : "1715956800"}
-                  inputMode="numeric"
-                  className="font-mono text-base h-10"
-                />
-                <CopyButton text={tsValue} iconOnly />
-              </div>
-            </Field>
-            <Field label="Date / time" hint="ISO 8601, RFC 2822 or anything Date.parse understands." htmlFor="iso">
-              <div className="flex items-center gap-1.5">
-                <Input
-                  id="iso"
-                  value={isoValue}
-                  onChange={(e) => setSource({ kind: "iso", value: e.target.value })}
-                  placeholder="2024-05-17T14:40:00.000Z"
-                  className="font-mono text-base h-10"
-                />
-                <CopyButton text={isoValue} iconOnly />
-              </div>
-            </Field>
-            <Field label="Pick a local date">
-              <Input
-                type="datetime-local"
-                step={1}
-                value={date ? toLocalInput(date) : ""}
-                onChange={(e) => e.target.value && setSource({ kind: "iso", value: new Date(e.target.value).toISOString() })}
-                className="h-10 w-fit"
-              />
-            </Field>
-          </ToolPanel>
-
-          <ToolPanel title="Details">
-            {date ? (
-              <dl className="divide-y divide-border">
-                {rows.map(([k, v]) => (
-                  <DataRow key={k} label={k} value={v} />
-                ))}
-              </dl>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-16 text-muted-foreground bg-dots">
-                <p className="text-sm">Enter a timestamp or date</p>
-              </div>
-            )}
-          </ToolPanel>
-        </SplitLayout>
-      </div>
-    </ToolLayout>
+        <ToolPanel title="Details">
+          {date ? (
+            <dl className="divide-y divide-border">
+              {rows.map(([k, v]) => (
+                <DataRow key={k} label={k} value={v} />
+              ))}
+            </dl>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground bg-dots">
+              <p className="text-sm">Enter a timestamp or date</p>
+            </div>
+          )}
+        </ToolPanel>
+      </SplitLayout>
+    </div>
   );
 }
 

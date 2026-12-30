@@ -1,7 +1,6 @@
 "use client";
 
-import { ToolLayout } from "@/components/tool-layout";
-import { BodyFields, OptionsLayout, Stat, StatGrid, StatusBadge, ToolPanel, useBody, ListRow } from "@/components/tool";
+import { BodyFields, ListRow, OptionsLayout, Stat, StatGrid, StatusBadge, ToolPanel, useBody } from "@/components/tool";
 
 const BANDS = [
   { max: 16, label: "Severely underweight", tone: "error" as const, color: "bg-sky-600" },
@@ -35,48 +34,46 @@ export default function BMICalculator() {
   const pos = ok ? Math.min(100, Math.max(0, ((bmi - 15) / (40 - 15)) * 100)) : 0;
 
   return (
-    <ToolLayout toolId="bmi-calculator">
-      <OptionsLayout options={<ToolPanel title="You" bodyClassName="p-3"><BodyFields withSex /></ToolPanel>}>
-        {ok && band ? (
-          <>
-            <ToolPanel bodyClassName="p-5 space-y-4">
-              <div className="flex items-baseline gap-3">
-                <span className="text-5xl font-semibold tabular-nums">{bmi.toFixed(1)}</span>
-                <span className="text-sm text-muted-foreground">kg/m²</span>
-                <StatusBadge tone={band.tone} className="ml-auto">{band.label}</StatusBadge>
+    <OptionsLayout options={<ToolPanel title="You" bodyClassName="p-3"><BodyFields withSex /></ToolPanel>}>
+      {ok && band ? (
+        <>
+          <ToolPanel bodyClassName="p-5 space-y-4">
+            <div className="flex items-baseline gap-3">
+              <span className="text-5xl font-semibold tabular-nums">{bmi.toFixed(1)}</span>
+              <span className="text-sm text-muted-foreground">kg/m²</span>
+              <StatusBadge tone={band.tone} className="ml-auto">{band.label}</StatusBadge>
+            </div>
+            <div className="relative">
+              <div className="flex h-2.5 rounded-full overflow-hidden">
+                {[[15, 18.5, "bg-sky-400"], [18.5, 25, "bg-emerald-500"], [25, 30, "bg-amber-400"], [30, 35, "bg-orange-500"], [35, 40, "bg-red-600"]].map(([a, z, c]) => <span key={String(a)} className={String(c)} style={{ width: `${(((z as number) - (a as number)) / 25) * 100}%` }} />)}
               </div>
-              <div className="relative">
-                <div className="flex h-2.5 rounded-full overflow-hidden">
-                  {[[15, 18.5, "bg-sky-400"], [18.5, 25, "bg-emerald-500"], [25, 30, "bg-amber-400"], [30, 35, "bg-orange-500"], [35, 40, "bg-red-600"]].map(([a, z, c]) => <span key={String(a)} className={String(c)} style={{ width: `${(((z as number) - (a as number)) / 25) * 100}%` }} />)}
-                </div>
-                <span className="absolute -top-1 w-1 h-4.5 rounded-full bg-foreground ring-2 ring-card" style={{ left: `calc(${pos}% - 2px)` }} />
-                <div className="flex justify-between mt-1 text-[10px] text-muted-foreground tabular-nums"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span></div>
-              </div>
+              <span className="absolute -top-1 w-1 h-4.5 rounded-full bg-foreground ring-2 ring-card" style={{ left: `calc(${pos}% - 2px)` }} />
+              <div className="flex justify-between mt-1 text-[10px] text-muted-foreground tabular-nums"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40</span></div>
+            </div>
+          </ToolPanel>
+          <StatGrid>
+            <Stat label="Healthy range" value={`${w(healthy[0])} – ${w(healthy[1])}`} hint="BMI 18.5–24.9" />
+            <Stat label={bmi < 18.5 ? "To reach healthy" : bmi >= 25 ? "To reach healthy" : "Within range"} value={bmi < 18.5 ? `+${w(healthy[0] - kg)}` : bmi >= 25 ? `−${w(kg - healthy[1])}` : "✓"} />
+            <Stat label="BMI Prime" value={(bmi / 25).toFixed(2)} hint="1.00 = upper healthy limit" />
+            <Stat label="Ponderal index" value={(kg / m ** 3).toFixed(1)} hint="kg/m³" />
+          </StatGrid>
+          {inches >= 60 && (
+            <ToolPanel title={`Ideal weight estimates (${male ? "male" : "female"})`}>
+              <ul className="divide-y divide-border">
+                {formulas.map(([n, v, d]) => (
+                  <ListRow key={n} size="lg">
+                    <div className="flex-1 min-w-0"><p className="text-[13px]">{n}</p><p className="text-[11px] text-muted-foreground">{d}</p></div>
+                    <span className="font-mono text-sm tabular-nums">{w(v)}</span>
+                  </ListRow>
+                ))}
+              </ul>
             </ToolPanel>
-            <StatGrid>
-              <Stat label="Healthy range" value={`${w(healthy[0])} – ${w(healthy[1])}`} hint="BMI 18.5–24.9" />
-              <Stat label={bmi < 18.5 ? "To reach healthy" : bmi >= 25 ? "To reach healthy" : "Within range"} value={bmi < 18.5 ? `+${w(healthy[0] - kg)}` : bmi >= 25 ? `−${w(kg - healthy[1])}` : "✓"} />
-              <Stat label="BMI Prime" value={(bmi / 25).toFixed(2)} hint="1.00 = upper healthy limit" />
-              <Stat label="Ponderal index" value={(kg / m ** 3).toFixed(1)} hint="kg/m³" />
-            </StatGrid>
-            {inches >= 60 && (
-              <ToolPanel title={`Ideal weight estimates (${male ? "male" : "female"})`}>
-                <ul className="divide-y divide-border">
-                  {formulas.map(([n, v, d]) => (
-                    <ListRow key={n} size="lg">
-                      <div className="flex-1 min-w-0"><p className="text-[13px]">{n}</p><p className="text-[11px] text-muted-foreground">{d}</p></div>
-                      <span className="font-mono text-sm tabular-nums">{w(v)}</span>
-                    </ListRow>
-                  ))}
-                </ul>
-              </ToolPanel>
-            )}
-            <p className="text-[11px] text-muted-foreground">BMI is a screening measure for adults; it doesn&apos;t distinguish muscle from fat and may misclassify athletes, older adults and some ethnic groups (WHO suggests lower thresholds for Asian populations). Not medical advice.</p>
-          </>
-        ) : (
-          <ToolPanel bodyClassName="py-16 text-center text-sm text-muted-foreground">Enter your height and weight.</ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+          )}
+          <p className="text-[11px] text-muted-foreground">BMI is a screening measure for adults; it doesn&apos;t distinguish muscle from fat and may misclassify athletes, older adults and some ethnic groups (WHO suggests lower thresholds for Asian populations). Not medical advice.</p>
+        </>
+      ) : (
+        <ToolPanel bodyClassName="py-16 text-center text-sm text-muted-foreground">Enter your height and weight.</ToolPanel>
+      )}
+    </OptionsLayout>
   );
 }

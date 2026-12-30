@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
-import { Segmented, TextTransform, Field } from "@/components/tool";
+import { Field, Segmented, TextTransform } from "@/components/tool";
 
 const SAMPLE = `INSERT INTO users (id, name, email, active, bio) VALUES
   (1, 'Ada Lovelace', 'ada@example.com', TRUE, 'Wrote the first program, (1843)'),
@@ -86,25 +85,23 @@ export default function SQLToJSON() {
   }, [input, shape]);
 
   return (
-    <ToolLayout toolId="sql-json">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={SAMPLE}
-        inputLabel="SQL INSERT statements"
-        outputLabel="JSON"
-        filename="data.json"
-        options={
-          <>
-            <Field label="Output">
-              <Segmented size="sm" value={shape} onChange={setShape} options={[{ value: "auto", label: "Array (single table)" }, { value: "grouped", label: "Grouped by table" }]} />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">Handles multiple statements and tables, quoted strings with commas/parentheses, {"''"} and {"\\'"} escapes, NULL/TRUE/FALSE and numbers.</p>
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={SAMPLE}
+      inputLabel="SQL INSERT statements"
+      outputLabel="JSON"
+      filename="data.json"
+      options={
+        <>
+          <Field label="Output">
+            <Segmented size="sm" value={shape} onChange={setShape} options={[{ value: "auto", label: "Array (single table)" }, { value: "grouped", label: "Grouped by table" }]} />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">Handles multiple statements and tables, quoted strings with commas/parentheses, {"''"} and {"\\'"} escapes, NULL/TRUE/FALSE and numbers.</p>
+        </>
+      }
+    />
   );
 }

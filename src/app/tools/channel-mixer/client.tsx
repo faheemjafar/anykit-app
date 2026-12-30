@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, ChoiceGrid, Field, MediaTool, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, ChoiceGrid, Field, MediaTool, SliderField, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const MODES = {
   mono: { label: "Stereo → mono", hint: "Mix both sides", af: "pan=mono|c0=0.5*c0+0.5*c1" },
@@ -32,22 +31,20 @@ export default function ChannelMixer() {
   };
 
   return (
-    <ToolLayout toolId="channel-mixer">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Mode">
-              <ChoiceGrid cols={2} value={mode} onChange={setMode} options={(Object.keys(MODES) as Mode[]).map((k) => ({ value: k, label: MODES[k].label, hint: MODES[k].hint }))} />
-            </Field>
-            {mode === "balance" && (
-              <SliderField label="Balance" value={balance} onChange={setBalance} min={-1} max={1} step={0.05} format={(v) => (v === 0 ? "centre" : v < 0 ? `${Math.round(-v * 100)}% left` : `${Math.round(v * 100)}% right`)} />
-            )}
-            <AudioFormatField value={format} onChange={setFormat} />
-          </>
-        }
-        action={{ label: "Apply", busyLabel: "Processing", icon: <SlidersHorizontal />, onClick: apply, disabled: mode === "balance" && balance === 0 }}
-      />
-    </ToolLayout>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Mode">
+            <ChoiceGrid cols={2} value={mode} onChange={setMode} options={(Object.keys(MODES) as Mode[]).map((k) => ({ value: k, label: MODES[k].label, hint: MODES[k].hint }))} />
+          </Field>
+          {mode === "balance" && (
+            <SliderField label="Balance" value={balance} onChange={setBalance} min={-1} max={1} step={0.05} format={(v) => (v === 0 ? "centre" : v < 0 ? `${Math.round(-v * 100)}% left` : `${Math.round(v * 100)}% right`)} />
+          )}
+          <AudioFormatField value={format} onChange={setFormat} />
+        </>
+      }
+      action={{ label: "Apply", busyLabel: "Processing", icon: <SlidersHorizontal />, onClick: apply, disabled: mode === "balance" && balance === 0 }}
+    />
   );
 }

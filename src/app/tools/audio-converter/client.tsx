@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ArrowRightLeft } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { AUDIO_FORMATS, AudioFormatField, Field, MediaTool, Segmented, stem, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const BITRATES = ["96", "128", "192", "256", "320"] as const;
@@ -27,38 +26,36 @@ export default function AudioConverter() {
   };
 
   return (
-    <ToolLayout toolId="audio-converter">
-      <MediaTool
-        media={media}
-        accept="audio/*,video/*"
-        dropHint="Any audio file — or a video, to pull out its soundtrack."
-        options={
-          <>
-            <AudioFormatField value={format} onChange={(v) => { setFormat(v); media.clearResult(); }} label="Convert to" />
-            {!f.lossless && (
-              <Field label="Bitrate">
-                <Segmented size="sm" value={bitrate} onChange={setBitrate} options={BITRATES.map((b) => ({ value: b, label: `${b}k` }))} />
-              </Field>
-            )}
-            <Field label="Sample rate">
-              <Segmented
-                size="sm"
-                value={rate}
-                onChange={setRate}
-                options={[
-                  { value: "keep", label: "Keep" },
-                  { value: "44100", label: "44.1 kHz" },
-                  { value: "48000", label: "48 kHz" },
-                ]}
-              />
+    <MediaTool
+      media={media}
+      accept="audio/*,video/*"
+      dropHint="Any audio file — or a video, to pull out its soundtrack."
+      options={
+        <>
+          <AudioFormatField value={format} onChange={(v) => { setFormat(v); media.clearResult(); }} label="Convert to" />
+          {!f.lossless && (
+            <Field label="Bitrate">
+              <Segmented size="sm" value={bitrate} onChange={setBitrate} options={BITRATES.map((b) => ({ value: b, label: `${b}k` }))} />
             </Field>
-            <p className="text-[11px] text-muted-foreground">
-              {f.lossless ? "Lossless: exact copy of the decoded audio, large files." : "Converting between lossy formats loses a little quality each time — start from the best source you have."}
-            </p>
-          </>
-        }
-        action={{ label: `Convert to ${f.label}`, busyLabel: "Converting", icon: <ArrowRightLeft />, onClick: convert }}
-      />
-    </ToolLayout>
+          )}
+          <Field label="Sample rate">
+            <Segmented
+              size="sm"
+              value={rate}
+              onChange={setRate}
+              options={[
+                { value: "keep", label: "Keep" },
+                { value: "44100", label: "44.1 kHz" },
+                { value: "48000", label: "48 kHz" },
+              ]}
+            />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">
+            {f.lossless ? "Lossless: exact copy of the decoded audio, large files." : "Converting between lossy formats loses a little quality each time — start from the best source you have."}
+          </p>
+        </>
+      }
+      action={{ label: `Convert to ${f.label}`, busyLabel: "Converting", icon: <ArrowRightLeft />, onClick: convert }}
+    />
   );
 }

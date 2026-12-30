@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { Field, OptionsLayout, Segmented, SliderField, Stat, StatGrid, ToolPanel, Toggle, Chip } from "@/components/tool";
+import { Chip, Field, OptionsLayout, Segmented, SliderField, Stat, StatGrid, Toggle, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 type Round = "none" | "tip" | "total" | "person";
@@ -43,30 +42,28 @@ export default function TipCalculator() {
   );
 
   return (
-    <ToolLayout toolId="tip-calculator">
-      <OptionsLayout options={options}>
-        <ToolPanel bodyClassName="p-6 text-center space-y-1">
-          <p className="text-xs text-muted-foreground">{people > 1 ? "Each person pays" : "Total to pay"}</p>
-          <p className="text-5xl font-semibold tabular-nums">{money(each)}</p>
-          {people > 1 && <p className="text-sm text-muted-foreground tabular-nums">Tip {money(tip / people)} each</p>}
+    <OptionsLayout options={options}>
+      <ToolPanel bodyClassName="p-6 text-center space-y-1">
+        <p className="text-xs text-muted-foreground">{people > 1 ? "Each person pays" : "Total to pay"}</p>
+        <p className="text-5xl font-semibold tabular-nums">{money(each)}</p>
+        {people > 1 && <p className="text-sm text-muted-foreground tabular-nums">Tip {money(tip / people)} each</p>}
+      </ToolPanel>
+      <StatGrid>
+        <Stat label="Tip" value={money(tip)} hint={b ? `${((tip / base) * 100).toFixed(1)}% effective` : undefined} />
+        <Stat label="Total" value={money(total)} />
+        <Stat label="Bill" value={money(b)} />
+        <Stat label="People" value={String(people)} />
+      </StatGrid>
+      {b > 0 && (
+        <ToolPanel title="Quick comparison">
+          <table className="w-full text-[13px] tabular-nums">
+            <thead className="text-[11px] text-muted-foreground"><tr><th className="text-left font-medium px-3.5 py-1.5">Tip %</th><th className="text-right font-medium px-3.5">Tip</th><th className="text-right font-medium px-3.5">Total</th>{people > 1 && <th className="text-right font-medium px-3.5">Each</th>}</tr></thead>
+            <tbody className="divide-y divide-border">
+              {[10, 12, 15, 18, 20, 22, 25].map((p) => { const tp = (base * p) / 100; return <tr key={p} className={p === pct ? "bg-accent/40" : ""}><td className="px-3.5 py-1.5">{p}%</td><td className="text-right px-3.5">{money(tp)}</td><td className="text-right px-3.5">{money(b + tp)}</td>{people > 1 && <td className="text-right px-3.5">{money((b + tp) / people)}</td>}</tr>; })}
+            </tbody>
+          </table>
         </ToolPanel>
-        <StatGrid>
-          <Stat label="Tip" value={money(tip)} hint={b ? `${((tip / base) * 100).toFixed(1)}% effective` : undefined} />
-          <Stat label="Total" value={money(total)} />
-          <Stat label="Bill" value={money(b)} />
-          <Stat label="People" value={String(people)} />
-        </StatGrid>
-        {b > 0 && (
-          <ToolPanel title="Quick comparison">
-            <table className="w-full text-[13px] tabular-nums">
-              <thead className="text-[11px] text-muted-foreground"><tr><th className="text-left font-medium px-3.5 py-1.5">Tip %</th><th className="text-right font-medium px-3.5">Tip</th><th className="text-right font-medium px-3.5">Total</th>{people > 1 && <th className="text-right font-medium px-3.5">Each</th>}</tr></thead>
-              <tbody className="divide-y divide-border">
-                {[10, 12, 15, 18, 20, 22, 25].map((p) => { const tp = (base * p) / 100; return <tr key={p} className={p === pct ? "bg-accent/40" : ""}><td className="px-3.5 py-1.5">{p}%</td><td className="text-right px-3.5">{money(tp)}</td><td className="text-right px-3.5">{money(b + tp)}</td>{people > 1 && <td className="text-right px-3.5">{money((b + tp) / people)}</td>}</tr>; })}
-              </tbody>
-            </table>
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+    </OptionsLayout>
   );
 }

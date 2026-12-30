@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, StatusBadge, Toggle, ToolAlert, ToolPanel } from "@/components/tool";
 import { xml } from "@/lib/html-escape";
 import { Button } from "@/components/ui/button";
 
@@ -58,24 +57,22 @@ export default function SitemapGenerator() {
   );
 
   return (
-    <ToolLayout toolId="sitemap">
-      <OptionsLayout options={options}>
-        <ToolPanel
-          title="URLs (one per line)"
-          actions={
-            <>
-              <StatusBadge>{urls.length} URLs</StatusBadge>
-              {!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}
-            </>
-          }
-        >
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={200} placeholder={"https://example.com/\n/about   ← relative paths need a base URL"} />
-        </ToolPanel>
-        {invalid.length > 0 && <ToolAlert tone="warning">{invalid.length} line{invalid.length > 1 ? "s" : ""} skipped (not http/https URLs): {invalid.slice(0, 5).join(", ")}{invalid.length > 5 ? "…" : ""}</ToolAlert>}
-        {urls.length > 50000 && <ToolAlert tone="error">A sitemap may contain at most 50,000 URLs — split it and use a sitemap index.</ToolAlert>}
-        {urls.length > 0 && <CodeOutput title="Output" tabs={[{ id: "xml", label: "sitemap.xml", code: out }, { id: "txt", label: "sitemap.txt", code: txt }]} />}
-        <p className="text-[11px] text-muted-foreground px-0.5">Upload to your site root and reference it from robots.txt (Sitemap: …) and Google Search Console. Special characters such as &amp; are escaped automatically.</p>
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      <ToolPanel
+        title="URLs (one per line)"
+        actions={
+          <>
+            <StatusBadge>{urls.length} URLs</StatusBadge>
+            {!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}
+          </>
+        }
+      >
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={200} placeholder={"https://example.com/\n/about   ← relative paths need a base URL"} />
+      </ToolPanel>
+      {invalid.length > 0 && <ToolAlert tone="warning">{invalid.length} line{invalid.length > 1 ? "s" : ""} skipped (not http/https URLs): {invalid.slice(0, 5).join(", ")}{invalid.length > 5 ? "…" : ""}</ToolAlert>}
+      {urls.length > 50000 && <ToolAlert tone="error">A sitemap may contain at most 50,000 URLs — split it and use a sitemap index.</ToolAlert>}
+      {urls.length > 0 && <CodeOutput title="Output" tabs={[{ id: "xml", label: "sitemap.xml", code: out }, { id: "txt", label: "sitemap.txt", code: txt }]} />}
+      <p className="text-[11px] text-muted-foreground px-0.5">Upload to your site root and reference it from robots.txt (Sitemap: …) and Google Search Console. Special characters such as &amp; are escaped automatically.</p>
+    </OptionsLayout>
   );
 }

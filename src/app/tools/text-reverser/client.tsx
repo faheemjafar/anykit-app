@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform } from "@/components/tool";
 
 type Mode = "chars" | "words-letters" | "word-order" | "lines" | "upside-down" | "mirror";
@@ -34,19 +33,17 @@ export default function TextReverser() {
   const output = useMemo(() => MODES[mode].fn(input), [input, mode]);
 
   return (
-    <ToolLayout toolId="text-reverser">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        sample={"Hello World 👋🏽\nThe quick brown fox\nLine three"}
-        filename="reversed.txt"
-        options={
-          <Field label="Reverse">
-            <Segmented size="sm" value={mode} onChange={setMode} options={(Object.keys(MODES) as Mode[]).map((m) => ({ value: m, label: MODES[m].label }))} />
-          </Field>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      sample={"Hello World 👋🏽\nThe quick brown fox\nLine three"}
+      filename="reversed.txt"
+      options={
+        <Field label="Reverse">
+          <Segmented size="sm" value={mode} onChange={setMode} options={(Object.keys(MODES) as Mode[]).map((m) => ({ value: m, label: MODES[m].label }))} />
+        </Field>
+      }
+    />
   );
 }

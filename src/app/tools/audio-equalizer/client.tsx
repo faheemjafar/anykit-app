@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { AudioFormatField, Field, MediaTool, audioFormatFor, audioOutput, useMediaFile, type AudioFormat, Chip } from "@/components/tool";
+import { AudioFormatField, audioFormatFor, audioOutput, Chip, Field, MediaTool, useMediaFile, type AudioFormat } from "@/components/tool";
 
 const BANDS = [
   { freq: 60, label: "60" },
@@ -43,37 +42,35 @@ export default function AudioEqualizer() {
   };
 
   return (
-    <ToolLayout toolId="audio-equalizer">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Presets">
-              <div className="flex flex-wrap gap-1">
-                {Object.entries(PRESETS).map(([name, g]) => (
-                  <Chip key={name} onClick={() => setGains(g)} active={g.every((v, i) => v === gains[i])} size="sm">
-                    {name}
-                  </Chip>
-                ))}
-              </div>
-            </Field>
-            <div className="flex items-end justify-between gap-1 h-48 pt-2">
-              {BANDS.map((b, i) => (
-                <div key={b.freq} className="flex flex-col items-center gap-1.5 h-full flex-1">
-                  <span className="text-[10px] tabular-nums text-muted-foreground">{gains[i] > 0 ? "+" : ""}{gains[i]}</span>
-                  <Slider orientation="vertical" min={-12} max={12} step={1} value={[gains[i]]} onValueChange={([v]) => setGains((g) => g.map((x, j) => (j === i ? v : x)))} className="flex-1 min-h-0" aria-label={`${b.label} Hz`} />
-                  <span className="text-[10px] text-muted-foreground">{b.label}</span>
-                </div>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Presets">
+            <div className="flex flex-wrap gap-1">
+              {Object.entries(PRESETS).map(([name, g]) => (
+                <Chip key={name} onClick={() => setGains(g)} active={g.every((v, i) => v === gains[i])} size="sm">
+                  {name}
+                </Chip>
               ))}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setGains(PRESETS.Flat)} disabled={!active}>
-              <RotateCcw /> Reset
-            </Button>
-            <AudioFormatField value={format} onChange={setFormat} />
-          </>
-        }
-        action={{ label: "Apply EQ", busyLabel: "Processing", icon: <SlidersHorizontal />, onClick: apply, disabled: !active }}
-      />
-    </ToolLayout>
+          </Field>
+          <div className="flex items-end justify-between gap-1 h-48 pt-2">
+            {BANDS.map((b, i) => (
+              <div key={b.freq} className="flex flex-col items-center gap-1.5 h-full flex-1">
+                <span className="text-[10px] tabular-nums text-muted-foreground">{gains[i] > 0 ? "+" : ""}{gains[i]}</span>
+                <Slider orientation="vertical" min={-12} max={12} step={1} value={[gains[i]]} onValueChange={([v]) => setGains((g) => g.map((x, j) => (j === i ? v : x)))} className="flex-1 min-h-0" aria-label={`${b.label} Hz`} />
+                <span className="text-[10px] text-muted-foreground">{b.label}</span>
+              </div>
+            ))}
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => setGains(PRESETS.Flat)} disabled={!active}>
+            <RotateCcw /> Reset
+          </Button>
+          <AudioFormatField value={format} onChange={setFormat} />
+        </>
+      }
+      action={{ label: "Apply EQ", busyLabel: "Processing", icon: <SlidersHorizontal />, onClick: apply, disabled: !active }}
+    />
   );
 }

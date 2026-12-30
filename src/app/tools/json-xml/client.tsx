@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { XMLBuilder, XMLParser, XMLValidator } from "fast-xml-parser";
 import { ArrowLeftRight } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
@@ -42,36 +41,34 @@ export default function JSONXMLConverter() {
   }, [input, dir, prefix, attrs, typed, root]);
 
   return (
-    <ToolLayout toolId="json-xml">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        error={error}
-        sample={dir === "json-xml" ? SAMPLE_JSON : SAMPLE_XML}
-        inputLabel={dir === "json-xml" ? "JSON" : "XML"}
-        outputLabel={dir === "json-xml" ? "XML" : "JSON"}
-        filename={dir === "json-xml" ? "converted.xml" : "converted.json"}
-        options={
-          <>
-            <Segmented value={dir} onChange={(d) => { setDir(d); setInput(output); }} options={[{ value: "xml-json", label: "XML → JSON" }, { value: "json-xml", label: "JSON → XML" }]} />
-            <Button variant="ghost" size="icon" onClick={() => { setDir(dir === "json-xml" ? "xml-json" : "json-xml"); setInput(output); }} aria-label="Swap" title="Swap">
-              <ArrowLeftRight />
-            </Button>
-            <Toggle label="Attributes" checked={attrs} onChange={setAttrs} />
-            {attrs && (
-              <Field label="Attribute prefix" htmlFor="ap">
-                <Input id="ap" value={prefix} onChange={(e) => setPrefix(e.target.value)} className="w-16 font-mono" />
-              </Field>
-            )}
-            {dir === "xml-json" ? <Toggle label="Numbers & booleans typed" checked={typed} onChange={setTyped} /> : (
-              <Field label="Root (if needed)" htmlFor="rt">
-                <Input id="rt" value={root} onChange={(e) => setRoot(e.target.value.replace(/[^\w.-]/g, ""))} className="w-24 font-mono" />
-              </Field>
-            )}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      error={error}
+      sample={dir === "json-xml" ? SAMPLE_JSON : SAMPLE_XML}
+      inputLabel={dir === "json-xml" ? "JSON" : "XML"}
+      outputLabel={dir === "json-xml" ? "XML" : "JSON"}
+      filename={dir === "json-xml" ? "converted.xml" : "converted.json"}
+      options={
+        <>
+          <Segmented value={dir} onChange={(d) => { setDir(d); setInput(output); }} options={[{ value: "xml-json", label: "XML → JSON" }, { value: "json-xml", label: "JSON → XML" }]} />
+          <Button variant="ghost" size="icon" onClick={() => { setDir(dir === "json-xml" ? "xml-json" : "json-xml"); setInput(output); }} aria-label="Swap" title="Swap">
+            <ArrowLeftRight />
+          </Button>
+          <Toggle label="Attributes" checked={attrs} onChange={setAttrs} />
+          {attrs && (
+            <Field label="Attribute prefix" htmlFor="ap">
+              <Input id="ap" value={prefix} onChange={(e) => setPrefix(e.target.value)} className="w-16 font-mono" />
+            </Field>
+          )}
+          {dir === "xml-json" ? <Toggle label="Numbers & booleans typed" checked={typed} onChange={setTyped} /> : (
+            <Field label="Root (if needed)" htmlFor="rt">
+              <Input id="rt" value={root} onChange={(e) => setRoot(e.target.value.replace(/[^\w.-]/g, ""))} className="w-24 font-mono" />
+            </Field>
+          )}
+        </>
+      }
+    />
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
-import { CodeOutput, ColorField, OptionsLayout, ToolPanel, ScaleSwatch } from "@/components/tool";
+import { CodeOutput, ColorField, OptionsLayout, ScaleSwatch, ToolPanel } from "@/components/tool";
 import { hex, parseColor, readableText, toOklch } from "@/lib/color";
 
 // Hue rotations in OKLCH keep perceived lightness constant, unlike HSL wheels.
@@ -36,19 +35,17 @@ export default function ColorHarmony() {
   );
 
   return (
-    <ToolLayout toolId="color-harmony">
-      <OptionsLayout
-        options={
-          <ToolPanel title="Base colour" bodyClassName="p-3 space-y-3">
-            <ColorField value={base} onChange={setBase} />
-            <p className="text-[11px] text-muted-foreground">Harmonies are computed in OKLCH, so every colour keeps the same perceived lightness and chroma. Click any swatch to make it the base.</p>
-          </ToolPanel>
-        }
-      >
-        {schemes.map((s) => row(s.name, s.desc, s.colors))}
-        {mono.length > 0 && row("Monochromatic", "One hue, varied lightness.", mono)}
-        {schemes.length > 0 && <CodeOutput title="Export" tabs={[{ id: "css", label: "CSS variables", code: all }, { id: "json", label: "JSON", code: JSON.stringify(Object.fromEntries([...schemes.map((s) => [s.id, s.colors]), ["monochromatic", mono]]), null, 2) }]} />}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout
+      options={
+        <ToolPanel title="Base colour" bodyClassName="p-3 space-y-3">
+          <ColorField value={base} onChange={setBase} />
+          <p className="text-[11px] text-muted-foreground">Harmonies are computed in OKLCH, so every colour keeps the same perceived lightness and chroma. Click any swatch to make it the base.</p>
+        </ToolPanel>
+      }
+    >
+      {schemes.map((s) => row(s.name, s.desc, s.colors))}
+      {mono.length > 0 && row("Monochromatic", "One hue, varied lightness.", mono)}
+      {schemes.length > 0 && <CodeOutput title="Export" tabs={[{ id: "css", label: "CSS variables", code: all }, { id: "json", label: "JSON", code: JSON.stringify(Object.fromEntries([...schemes.map((s) => [s.id, s.colors]), ["monochromatic", mono]]), null, 2) }]} />}
+    </OptionsLayout>
   );
 }

@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, setHoverPanel]);
 
   // "Open last tool on start" — once per browser session.
   useEffect(() => {

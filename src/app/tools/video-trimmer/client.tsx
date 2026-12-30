@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Scissors } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
-import { Field, FASTSTART, MediaTool, Segmented, TimeRange, extOf, h264, stem, useMediaFile } from "@/components/tool";
+import { extOf, FASTSTART, Field, h264, MediaTool, Segmented, stem, TimeRange, useMediaFile } from "@/components/tool";
 
 type Mode = "fast" | "precise";
 
@@ -36,37 +35,35 @@ export default function VideoTrimmerClient() {
   };
 
   return (
-    <ToolLayout toolId="video-trimmer">
-      <MediaTool
-        media={media}
-        videoRef={videoRef}
-        options={
-          <>
-            <TimeRange
-              duration={media.info?.duration ?? NaN}
-              start={start}
-              end={end}
-              onChange={(s, e) => {
-                setStart(s);
-                setEnd(e);
-                if (videoRef.current && Math.abs(videoRef.current.currentTime - s) > 0.05 && s !== start) videoRef.current.currentTime = s;
-              }}
-              getCurrentTime={() => videoRef.current?.currentTime}
+    <MediaTool
+      media={media}
+      videoRef={videoRef}
+      options={
+        <>
+          <TimeRange
+            duration={media.info?.duration ?? NaN}
+            start={start}
+            end={end}
+            onChange={(s, e) => {
+              setStart(s);
+              setEnd(e);
+              if (videoRef.current && Math.abs(videoRef.current.currentTime - s) > 0.05 && s !== start) videoRef.current.currentTime = s;
+            }}
+            getCurrentTime={() => videoRef.current?.currentTime}
+          />
+          <Field label="Cut mode" hint={mode === "fast" ? "Instant, lossless; cuts snap to the nearest keyframe (can be off by ~1–2 s)." : "Frame-accurate; re-encodes to MP4, slower."}>
+            <Segmented
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: "fast", label: "Fast (no re-encode)" },
+                { value: "precise", label: "Precise" },
+              ]}
             />
-            <Field label="Cut mode" hint={mode === "fast" ? "Instant, lossless; cuts snap to the nearest keyframe (can be off by ~1–2 s)." : "Frame-accurate; re-encodes to MP4, slower."}>
-              <Segmented
-                value={mode}
-                onChange={setMode}
-                options={[
-                  { value: "fast", label: "Fast (no re-encode)" },
-                  { value: "precise", label: "Precise" },
-                ]}
-              />
-            </Field>
-          </>
-        }
-        action={{ label: "Trim video", busyLabel: "Trimming", icon: <Scissors />, onClick: trim, disabled: end - start < 0.1 }}
-      />
-    </ToolLayout>
+          </Field>
+        </>
+      }
+      action={{ label: "Trim video", busyLabel: "Trimming", icon: <Scissors />, onClick: trim, disabled: end - start < 0.1 }}
+    />
   );
 }

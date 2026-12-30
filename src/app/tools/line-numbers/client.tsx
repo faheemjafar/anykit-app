@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
 
@@ -43,41 +42,39 @@ export default function LineNumbers() {
   }, [input, mode, start, step, sep, pad, skipBlank]);
 
   return (
-    <ToolLayout toolId="line-numbers">
-      <TextTransform
-        input={input}
-        onInput={setInput}
-        output={output}
-        sample={"Apple\nBanana\n\nCherry\nDate\nElderberry\nFig\nGrape\nHoneydew\nKiwi\nLemon"}
-        filename="numbered.txt"
-        options={
-          <>
-            <Segmented
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: "add", label: "Add numbers" },
-                { value: "remove", label: "Remove numbers" },
-              ]}
-            />
-            {mode === "add" && (
-              <>
-                <Field label="Start" htmlFor="ln-start">
-                  <Input id="ln-start" type="number" value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} className="w-20" />
-                </Field>
-                <Field label="Step" htmlFor="ln-step">
-                  <Input id="ln-step" type="number" min={1} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} className="w-16" />
-                </Field>
-                <Field label="Format">
-                  <Segmented size="sm" value={sep} onChange={setSep} options={SEPS} />
-                </Field>
-                <Toggle label="Align numbers" checked={pad} onChange={setPad} />
-                <Toggle label="Skip blank lines" checked={skipBlank} onChange={setSkipBlank} />
-              </>
-            )}
-          </>
-        }
-      />
-    </ToolLayout>
+    <TextTransform
+      input={input}
+      onInput={setInput}
+      output={output}
+      sample={"Apple\nBanana\n\nCherry\nDate\nElderberry\nFig\nGrape\nHoneydew\nKiwi\nLemon"}
+      filename="numbered.txt"
+      options={
+        <>
+          <Segmented
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "add", label: "Add numbers" },
+              { value: "remove", label: "Remove numbers" },
+            ]}
+          />
+          {mode === "add" && (
+            <>
+              <Field label="Start" htmlFor="ln-start">
+                <Input id="ln-start" type="number" value={start} onChange={(e) => setStart(Number(e.target.value) || 0)} className="w-20" />
+              </Field>
+              <Field label="Step" htmlFor="ln-step">
+                <Input id="ln-step" type="number" min={1} value={step} onChange={(e) => setStep(Math.max(1, Number(e.target.value) || 1))} className="w-16" />
+              </Field>
+              <Field label="Format">
+                <Segmented size="sm" value={sep} onChange={setSep} options={SEPS} />
+              </Field>
+              <Toggle label="Align numbers" checked={pad} onChange={setPad} />
+              <Toggle label="Skip blank lines" checked={skipBlank} onChange={setSkipBlank} />
+            </>
+          )}
+        </>
+      }
+    />
   );
 }

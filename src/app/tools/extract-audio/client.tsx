@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Music } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Field, MediaTool, Segmented, stem, useMediaFile } from "@/components/tool";
 
 const FORMATS = {
@@ -33,33 +32,31 @@ export default function ExtractAudio() {
   };
 
   return (
-    <ToolLayout toolId="extract-audio">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <Field label="Audio format">
-              <Segmented value={format} onChange={(f) => { setFormat(f); media.clearResult(); }} options={(Object.keys(FORMATS) as Format[]).map((k) => ({ value: k, label: k.toUpperCase() }))} />
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <Field label="Audio format">
+            <Segmented value={format} onChange={(f) => { setFormat(f); media.clearResult(); }} options={(Object.keys(FORMATS) as Format[]).map((k) => ({ value: k, label: k.toUpperCase() }))} />
+          </Field>
+          {!lossless && (
+            <Field label="Quality">
+              <Segmented
+                size="sm"
+                value={quality}
+                onChange={setQuality}
+                options={[
+                  { value: "high", label: "High" },
+                  { value: "medium", label: "Standard" },
+                  { value: "low", label: "Small" },
+                ]}
+              />
             </Field>
-            {!lossless && (
-              <Field label="Quality">
-                <Segmented
-                  size="sm"
-                  value={quality}
-                  onChange={setQuality}
-                  options={[
-                    { value: "high", label: "High" },
-                    { value: "medium", label: "Standard" },
-                    { value: "low", label: "Small" },
-                  ]}
-                />
-              </Field>
-            )}
-            <p className="text-[11px] text-muted-foreground">{lossless ? "Lossless — larger files, perfect for editing." : "Compressed — ideal for listening and sharing."}</p>
-          </>
-        }
-        action={{ label: `Extract ${format.toUpperCase()}`, busyLabel: "Extracting", icon: <Music />, onClick: extract }}
-      />
-    </ToolLayout>
+          )}
+          <p className="text-[11px] text-muted-foreground">{lossless ? "Lossless — larger files, perfect for editing." : "Compressed — ideal for listening and sharing."}</p>
+        </>
+      }
+      action={{ label: `Extract ${format.toUpperCase()}`, busyLabel: "Extracting", icon: <Music />, onClick: extract }}
+    />
   );
 }

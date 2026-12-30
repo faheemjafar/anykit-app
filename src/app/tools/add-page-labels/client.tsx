@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { Plus, Trash2, Type } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, PdfTool, PositionPicker, ToolPanel, downloadFile, placeText, suffixName, usePdfFile, type HAlign, type VAlign } from "@/components/tool";
+import { downloadFile, Field, PdfTool, placeText, PositionPicker, suffixName, ToolPanel, usePdfFile, type HAlign, type VAlign } from "@/components/tool";
 import { NativeSelect } from "@/components/ui/native-select";
 
 type LabelStyle = "decimal" | "roman" | "roman-upper" | "letters" | "letters-upper";
@@ -141,81 +140,79 @@ export default function AddPageLabels() {
     }, "Failed to add page labels.");
 
   return (
-    <ToolLayout toolId="add-page-labels">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <div className="flex flex-col md:flex-row gap-5">
-            <Field label="Position">
-              <PositionPicker value={position} onChange={setPosition} />
+    <PdfTool
+      pdf={pdf}
+      options={
+        <div className="flex flex-col md:flex-row gap-5">
+          <Field label="Position">
+            <PositionPicker value={position} onChange={setPosition} />
+          </Field>
+          <div className="flex-1 space-y-3">
+            <p className="text-[11px] text-muted-foreground">
+              Rules apply top to bottom; the first rule that covers a page wins. Ranges like <code className="font-mono">1-4</code>, <code className="font-mono">5-</code> (to the end), <code className="font-mono">odd</code>, <code className="font-mono">even</code>. Leave blank for all pages.
+            </p>
+            <Field label="Font size" inline>
+              <Input type="number" min={6} max={24} value={fontSize} onChange={(e) => setFontSize(Math.min(24, Math.max(6, Number(e.target.value) || 10)))} className="w-20" />
             </Field>
-            <div className="flex-1 space-y-3">
-              <p className="text-[11px] text-muted-foreground">
-                Rules apply top to bottom; the first rule that covers a page wins. Ranges like <code className="font-mono">1-4</code>, <code className="font-mono">5-</code> (to the end), <code className="font-mono">odd</code>, <code className="font-mono">even</code>. Leave blank for all pages.
-              </p>
-              <Field label="Font size" inline>
-                <Input type="number" min={6} max={24} value={fontSize} onChange={(e) => setFontSize(Math.min(24, Math.max(6, Number(e.target.value) || 10)))} className="w-20" />
-              </Field>
-            </div>
           </div>
+        </div>
+      }
+      action={{ label: "Add labels", busyLabel: "Labelling…", icon: <Type />, onClick: applyLabels, disabled: !labels.some(Boolean) }}
+    >
+      <ToolPanel
+        title="Rules"
+        footer={
+          <Button variant="outline" size="sm" onClick={addRule}>
+            <Plus /> Add rule
+          </Button>
         }
-        action={{ label: "Add labels", busyLabel: "Labelling…", icon: <Type />, onClick: applyLabels, disabled: !labels.some(Boolean) }}
       >
-        <ToolPanel
-          title="Rules"
-          footer={
-            <Button variant="outline" size="sm" onClick={addRule}>
-              <Plus /> Add rule
-            </Button>
-          }
-        >
-          <ul className="divide-y divide-border">
-            {rules.map((rule, i) => (
-              <li key={rule.id} className="grid grid-cols-[auto_1fr_1fr] sm:grid-cols-[auto_1fr_150px_1fr_90px_auto] items-end gap-2 px-3 py-2.5">
-                <span className="w-5 pb-2 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
-                <Field label="Pages">
-                  <Input value={rule.pageRange} onChange={(e) => updateRule(rule.id, { pageRange: e.target.value })} placeholder="all" className="font-mono" />
-                </Field>
-                <Field label="Style">
-                  <NativeSelect
-                    value={rule.style}
-                    onChange={(e) => updateRule(rule.id, { style: e.target.value as LabelStyle })}
-                    className="w-full"
-                  >
-                    {STYLES.map((s) => (
-                      <option key={s.value} value={s.value}>
-                        {s.label}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </Field>
-                <Field label="Prefix">
-                  <Input value={rule.prefix} onChange={(e) => updateRule(rule.id, { prefix: e.target.value })} placeholder="e.g. A-" />
-                </Field>
-                <Field label="Start at">
-                  <Input type="number" min={1} value={rule.startValue} onChange={(e) => updateRule(rule.id, { startValue: Math.max(1, Number(e.target.value) || 1) })} />
-                </Field>
-                <Button variant="ghost" size="icon" onClick={() => removeRule(rule.id)} disabled={rules.length === 1} aria-label="Remove rule" className="text-muted-foreground hover:text-destructive">
-                  <Trash2 />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </ToolPanel>
+        <ul className="divide-y divide-border">
+          {rules.map((rule, i) => (
+            <li key={rule.id} className="grid grid-cols-[auto_1fr_1fr] sm:grid-cols-[auto_1fr_150px_1fr_90px_auto] items-end gap-2 px-3 py-2.5">
+              <span className="w-5 pb-2 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
+              <Field label="Pages">
+                <Input value={rule.pageRange} onChange={(e) => updateRule(rule.id, { pageRange: e.target.value })} placeholder="all" className="font-mono" />
+              </Field>
+              <Field label="Style">
+                <NativeSelect
+                  value={rule.style}
+                  onChange={(e) => updateRule(rule.id, { style: e.target.value as LabelStyle })}
+                  className="w-full"
+                >
+                  {STYLES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </Field>
+              <Field label="Prefix">
+                <Input value={rule.prefix} onChange={(e) => updateRule(rule.id, { prefix: e.target.value })} placeholder="e.g. A-" />
+              </Field>
+              <Field label="Start at">
+                <Input type="number" min={1} value={rule.startValue} onChange={(e) => updateRule(rule.id, { startValue: Math.max(1, Number(e.target.value) || 1) })} />
+              </Field>
+              <Button variant="ghost" size="icon" onClick={() => removeRule(rule.id)} disabled={rules.length === 1} aria-label="Remove rule" className="text-muted-foreground hover:text-destructive">
+                <Trash2 />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </ToolPanel>
 
-        {labels.length > 0 && (
-          <ToolPanel title="Preview" bodyClassName="p-3">
-            <div className="flex flex-wrap gap-1 max-h-40 overflow-y-auto custom-scrollbar">
-              {labels.map((l, i) => (
-                <span key={i} className="inline-flex flex-col items-center justify-center w-12 h-11 rounded-sm border border-border bg-card text-[11px]">
-                  <span className="text-muted-foreground tabular-nums">p.{i + 1}</span>
-                  <span className="font-medium truncate max-w-11">{l || "—"}</span>
-                </span>
-              ))}
-            </div>
-          </ToolPanel>
-        )}
-      </PdfTool>
-    </ToolLayout>
+      {labels.length > 0 && (
+        <ToolPanel title="Preview" bodyClassName="p-3">
+          <div className="flex flex-wrap gap-1 max-h-40 overflow-y-auto custom-scrollbar">
+            {labels.map((l, i) => (
+              <span key={i} className="inline-flex flex-col items-center justify-center w-12 h-11 rounded-sm border border-border bg-card text-[11px]">
+                <span className="text-muted-foreground tabular-nums">p.{i + 1}</span>
+                <span className="font-medium truncate max-w-11">{l || "—"}</span>
+              </span>
+            ))}
+          </div>
+        </ToolPanel>
+      )}
+    </PdfTool>
   );
 }

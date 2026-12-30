@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { ListOrdered, ScanSearch } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { AUDIO_FORMATS, MediaTool, SliderField, StatusBadge, ToolPanel, extOf, formatDuration, stem, useMediaFile } from "@/components/tool";
+import { AUDIO_FORMATS, extOf, formatDuration, MediaTool, SliderField, StatusBadge, stem, ToolPanel, useMediaFile } from "@/components/tool";
 
 /** Parses silencedetect output into [start, end] silence intervals. */
 function parseSilences(lines: string[]): [number, number][] {
@@ -58,48 +57,46 @@ export default function ChapterSplitter() {
   const bounds = cuts && Number.isFinite(dur) ? [0, ...cuts, dur] : null;
 
   return (
-    <ToolLayout toolId="chapter-splitter">
-      <MediaTool
-        media={media}
-        options={
-          <>
-            <SliderField label="Minimum pause" value={minSilence} onChange={setMinSilence} min={0.5} max={8} step={0.5} format={(v) => `${v}s`} />
-            <SliderField label="Silence threshold" value={threshold} onChange={setThreshold} min={-60} max={-20} format={(v) => `${v} dB`} />
-            <SliderField label="Minimum chapter length" value={minChapter} onChange={setMinChapter} min={10} max={1200} step={10} format={(v) => formatDuration(v)} />
-            <p className="text-[11px] text-muted-foreground">Finds natural pauses (between podcast segments, audiobook chapters, album tracks) and cuts in the middle of each. No re-encoding.</p>
-          </>
-        }
-        action={{ label: "Detect & split", busyLabel: "Analysing", icon: <ScanSearch />, onClick: detectAndSplit }}
-      >
-        {bounds && bounds.length > 2 && (
-          <ToolPanel title={`Chapters · ${bounds.length - 1}`} actions={<StatusBadge>{cuts!.length} cut{cuts!.length === 1 ? "" : "s"}</StatusBadge>}>
-            <div className="p-3">
-              <div className="flex h-6 rounded-sm overflow-hidden border border-border">
-                {bounds.slice(1).map((b, i) => (
-                  <div key={i} className={"h-full flex items-center justify-center text-[10px] " + (i % 2 ? "bg-accent text-accent-foreground" : "bg-muted")} style={{ width: `${((b - bounds[i]) / dur) * 100}%` }}>
-                    {i + 1}
-                  </div>
-                ))}
-              </div>
-              <ol className="mt-2 grid sm:grid-cols-2 gap-x-4 text-xs tabular-nums">
-                {bounds.slice(1).map((b, i) => (
-                  <li key={i} className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Chapter {i + 1}</span>
-                    <span className="font-mono">
-                      {formatDuration(bounds[i])} – {formatDuration(b)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
+    <MediaTool
+      media={media}
+      options={
+        <>
+          <SliderField label="Minimum pause" value={minSilence} onChange={setMinSilence} min={0.5} max={8} step={0.5} format={(v) => `${v}s`} />
+          <SliderField label="Silence threshold" value={threshold} onChange={setThreshold} min={-60} max={-20} format={(v) => `${v} dB`} />
+          <SliderField label="Minimum chapter length" value={minChapter} onChange={setMinChapter} min={10} max={1200} step={10} format={(v) => formatDuration(v)} />
+          <p className="text-[11px] text-muted-foreground">Finds natural pauses (between podcast segments, audiobook chapters, album tracks) and cuts in the middle of each. No re-encoding.</p>
+        </>
+      }
+      action={{ label: "Detect & split", busyLabel: "Analysing", icon: <ScanSearch />, onClick: detectAndSplit }}
+    >
+      {bounds && bounds.length > 2 && (
+        <ToolPanel title={`Chapters · ${bounds.length - 1}`} actions={<StatusBadge>{cuts!.length} cut{cuts!.length === 1 ? "" : "s"}</StatusBadge>}>
+          <div className="p-3">
+            <div className="flex h-6 rounded-sm overflow-hidden border border-border">
+              {bounds.slice(1).map((b, i) => (
+                <div key={i} className={"h-full flex items-center justify-center text-[10px] " + (i % 2 ? "bg-accent text-accent-foreground" : "bg-muted")} style={{ width: `${((b - bounds[i]) / dur) * 100}%` }}>
+                  {i + 1}
+                </div>
+              ))}
             </div>
-          </ToolPanel>
-        )}
-        {cuts && !cuts.length && (
-          <Button variant="ghost" size="sm" onClick={() => setMinSilence(Math.max(0.5, minSilence - 0.5))}>
-            <ListOrdered /> Try a shorter minimum pause
-          </Button>
-        )}
-      </MediaTool>
-    </ToolLayout>
+            <ol className="mt-2 grid sm:grid-cols-2 gap-x-4 text-xs tabular-nums">
+              {bounds.slice(1).map((b, i) => (
+                <li key={i} className="flex justify-between py-0.5">
+                  <span className="text-muted-foreground">Chapter {i + 1}</span>
+                  <span className="font-mono">
+                    {formatDuration(bounds[i])} – {formatDuration(b)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </ToolPanel>
+      )}
+      {cuts && !cuts.length && (
+        <Button variant="ghost" size="sm" onClick={() => setMinSilence(Math.max(0.5, minSilence - 0.5))}>
+          <ListOrdered /> Try a shorter minimum pause
+        </Button>
+      )}
+    </MediaTool>
   );
 }

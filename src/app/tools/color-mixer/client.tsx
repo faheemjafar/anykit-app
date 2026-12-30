@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { interpolate } from "culori";
-import { ToolLayout } from "@/components/tool-layout";
-import { ColorField, CopyButton, Field, OptionsLayout, Segmented, SliderField, ToolPanel, ScaleSwatch } from "@/components/tool";
+import { ColorField, CopyButton, Field, OptionsLayout, ScaleSwatch, Segmented, SliderField, ToolPanel } from "@/components/tool";
 import { hex, parseColor } from "@/lib/color";
 
 type Space = "oklab" | "oklch" | "rgb" | "lab" | "hsl";
@@ -42,34 +41,32 @@ export default function ColorMixer() {
   );
 
   return (
-    <ToolLayout toolId="color-mixer">
-      <OptionsLayout options={options}>
-        {result && (
-          <>
-            <ToolPanel bodyClassName="p-0">
-              <div className="grid grid-cols-[1fr_2fr_1fr] h-40">
-                <div style={{ background: a }} />
-                <div className="flex items-end justify-center pb-3" style={{ background: result }}><span className="rounded bg-black/40 px-2 py-0.5 font-mono text-sm text-white">{result}</span></div>
-                <div style={{ background: b }} />
-              </div>
-              <div className="flex items-center gap-2 px-3.5 py-2 border-t border-border">
-                <code className="flex-1 font-mono text-[12.5px] truncate">{css}</code>
-                <CopyButton text={result} label="Copy hex" />
-                <CopyButton text={css} label="Copy CSS" />
-              </div>
-            </ToolPanel>
-            <ToolPanel title="Scale" actions={<CopyButton getText={() => scale.join("\n")} label="Copy all" />}>
-              <div className="flex">
-                {scale.map((s, i) => (
-                  <ScaleSwatch key={i} color={s} onClick={() => setRatio(Math.round((i / (steps - 1)) * 100))} title={s}>
-                    <span className="text-[10px] font-mono rounded bg-black/40 px-1 text-white reveal-on-hover">{s}</span>
-                  </ScaleSwatch>
-                ))}
-              </div>
-            </ToolPanel>
-          </>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+    <OptionsLayout options={options}>
+      {result && (
+        <>
+          <ToolPanel bodyClassName="p-0">
+            <div className="grid grid-cols-[1fr_2fr_1fr] h-40">
+              <div style={{ background: a }} />
+              <div className="flex items-end justify-center pb-3" style={{ background: result }}><span className="rounded bg-black/40 px-2 py-0.5 font-mono text-sm text-white">{result}</span></div>
+              <div style={{ background: b }} />
+            </div>
+            <div className="flex items-center gap-2 px-3.5 py-2 border-t border-border">
+              <code className="flex-1 font-mono text-[12.5px] truncate">{css}</code>
+              <CopyButton text={result} label="Copy hex" />
+              <CopyButton text={css} label="Copy CSS" />
+            </div>
+          </ToolPanel>
+          <ToolPanel title="Scale" actions={<CopyButton getText={() => scale.join("\n")} label="Copy all" />}>
+            <div className="flex">
+              {scale.map((s, i) => (
+                <ScaleSwatch key={i} color={s} onClick={() => setRatio(Math.round((i / (steps - 1)) * 100))} title={s}>
+                  <span className="text-[10px] font-mono rounded bg-black/40 px-1 text-white reveal-on-hover">{s}</span>
+                </ScaleSwatch>
+              ))}
+            </div>
+          </ToolPanel>
+        </>
+      )}
+    </OptionsLayout>
   );
 }

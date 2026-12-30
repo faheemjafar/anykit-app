@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { AlignCenter, AlignLeft, AlignRight, Heading } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { Field, PdfTool, Segmented, downloadFile, placeText, suffixName, usePdfFile, type HAlign } from "@/components/tool";
+import { downloadFile, Field, PdfTool, placeText, Segmented, suffixName, usePdfFile, type HAlign } from "@/components/tool";
 
 const ALIGN = [
   { value: "left" as const, label: <AlignLeft className="w-3.5 h-3.5" /> },
@@ -54,23 +53,21 @@ export default function HeaderFooter() {
   );
 
   return (
-    <ToolLayout toolId="header-footer">
-      <PdfTool
-        pdf={pdf}
-        options={
-          <>
-            {row("Header", header, setHeader, headerAlign, setHeaderAlign, "header")}
-            {row("Footer", footer, setFooter, footerAlign, setFooterAlign, "footer")}
-            <Field label="Font size" htmlFor="size" inline>
-              <Input id="size" type="number" min={6} max={36} value={fontSize} onChange={(e) => setFontSize(Math.min(36, Math.max(6, Number(e.target.value) || 10)))} className="w-20" />
-            </Field>
-            <p className="text-[11px] text-muted-foreground">
-              Use <code className="font-mono">{"{page}"}</code> and <code className="font-mono">{"{total}"}</code> for page numbers.
-            </p>
-          </>
-        }
-        action={{ label: "Apply to all pages", busyLabel: "Applying…", icon: <Heading />, onClick: apply, disabled: !header && !footer }}
-      />
-    </ToolLayout>
+    <PdfTool
+      pdf={pdf}
+      options={
+        <>
+          {row("Header", header, setHeader, headerAlign, setHeaderAlign, "header")}
+          {row("Footer", footer, setFooter, footerAlign, setFooterAlign, "footer")}
+          <Field label="Font size" htmlFor="size" inline>
+            <Input id="size" type="number" min={6} max={36} value={fontSize} onChange={(e) => setFontSize(Math.min(36, Math.max(6, Number(e.target.value) || 10)))} className="w-20" />
+          </Field>
+          <p className="text-[11px] text-muted-foreground">
+            Use <code className="font-mono">{"{page}"}</code> and <code className="font-mono">{"{total}"}</code> for page numbers.
+          </p>
+        </>
+      }
+      action={{ label: "Apply to all pages", busyLabel: "Applying…", icon: <Heading />, onClick: apply, disabled: !header && !footer }}
+    />
   );
 }

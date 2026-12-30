@@ -2,10 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Download } from "lucide-react";
-import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ClearButton, CodeArea, Field, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { ClearButton, CodeArea, Field, formatBytes, OptionsLayout, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { downloadUrl } from "@/lib/download";
 
 /** Recognises common formats from their first bytes, so data without a MIME prefix still works. */
@@ -96,31 +95,28 @@ export default function Base64ImageToFile() {
   );
 
   return (
-    <ToolLayout toolId="base64-image-to-file">
-      <OptionsLayout options={options}>
-        <ToolPanel title="Base64 input" actions={<>{ok && <StatusBadge tone="success">{ok.ext.toUpperCase()}</StatusBadge>}<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} /></>}>
-          <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={180} placeholder="data:image/png;base64,iVBORw0KGgo… or just the Base64 text" />
+    <OptionsLayout options={options}>
+      <ToolPanel title="Base64 input" actions={<>{ok && <StatusBadge tone="success">{ok.ext.toUpperCase()}</StatusBadge>}<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} /></>}>
+        <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={180} placeholder="data:image/png;base64,iVBORw0KGgo… or just the Base64 text" />
+      </ToolPanel>
+      {r && "error" in r && <ToolAlert tone="error">{r.error}</ToolAlert>}
+      {ok && url && (
+        <ToolPanel title="Preview">
+          {isImage ? (
+            <div className="p-4 flex justify-center bg-[conic-gradient(#0000000d_25%,transparent_0_50%,#0000000d_0_75%,transparent_0)] bg-[length:16px_16px]">
+              <img src={url} alt="Decoded" className="max-h-[50vh] max-w-full" />
+            </div>
+          ) : ok.mime === "application/pdf" ? (
+            <iframe src={url} title="PDF preview" className="w-full h-[60vh] bg-white" />
+          ) : ok.mime.startsWith("audio/") ? (
+            <div className="p-4"><audio src={url} controls className="w-full" /></div>
+          ) : text !== null ? (
+            <pre className="px-3.5 py-3 font-mono text-[12.5px] whitespace-pre-wrap break-all max-h-80 overflow-auto custom-scrollbar">{text}</pre>
+          ) : (
+            <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">No preview for {ok.mime} — download to open it.</p>
+          )}
         </ToolPanel>
-        {r && "error" in r && <ToolAlert tone="error">{r.error}</ToolAlert>}
-        {ok && url && (
-          <ToolPanel title="Preview">
-            {isImage ? (
-              <div className="p-4 flex justify-center bg-[conic-gradient(#0000000d_25%,transparent_0_50%,#0000000d_0_75%,transparent_0)] bg-[length:16px_16px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="Decoded" className="max-h-[50vh] max-w-full" />
-              </div>
-            ) : ok.mime === "application/pdf" ? (
-              <iframe src={url} title="PDF preview" className="w-full h-[60vh] bg-white" />
-            ) : ok.mime.startsWith("audio/") ? (
-              <div className="p-4"><audio src={url} controls className="w-full" /></div>
-            ) : text !== null ? (
-              <pre className="px-3.5 py-3 font-mono text-[12.5px] whitespace-pre-wrap break-all max-h-80 overflow-auto custom-scrollbar">{text}</pre>
-            ) : (
-              <p className="px-3.5 py-6 text-center text-xs text-muted-foreground">No preview for {ok.mime} — download to open it.</p>
-            )}
-          </ToolPanel>
-        )}
-      </OptionsLayout>
-    </ToolLayout>
+      )}
+    </OptionsLayout>
   );
 }
