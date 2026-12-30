@@ -161,5 +161,13 @@ export const image = defineCategory({
       icon: "Crop",
       tags: ["image", "crop", "image cropper", "cut image", "photo crop", "resize crop", "image tool"],
     },
+    {
+      id: "psd-to-png",
+      name: "PSD to PNG",
+      description: "Open a Photoshop PSD, save it as PNG and export its layers",
+      group: "Convert & Compress",
+      icon: "Layers",
+      tags: ["psd", "photoshop", "png", "psd to png", "convert psd to png", "psd viewer online", "open psd without photoshop", "extract psd layers", "psd layers to png", "online image tools"],
+    },
   ],
 });

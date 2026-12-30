@@ -84,6 +84,7 @@ export {
   Mail,
   Maximize,
   Maximize2,
+  MessageSquareText,
   Mic,
   Minimize2,
   Monitor,

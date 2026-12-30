@@ -209,5 +209,13 @@ export const pdf = defineCategory({
       icon: "Images",
       tags: ["pdf to jpg", "pdf to png", "pdf to image", "convert pdf to jpg", "pdf to jpeg online", "pdf page to image", "pdf to webp", "extract images from pdf pages", "online pdf tools"],
     },
+    {
+      id: "whatsapp-chat-to-pdf",
+      name: "WhatsApp Chat to PDF",
+      description: "Turn an exported WhatsApp chat into a printable PDF, with photos",
+      group: "Convert",
+      icon: "MessageSquareText",
+      tags: ["whatsapp", "chat", "pdf", "whatsapp chat to pdf", "export whatsapp chat", "print whatsapp conversation", "whatsapp backup pdf", "whatsapp chat with photos", "save whatsapp chat as pdf", "online pdf tools"],
+    },
   ],
 });
