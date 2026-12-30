@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { type Tool, categoryStyle } from "@/lib/tools";
+import type { Tool } from "@/lib/tools";
 import { LucideIcon } from "@/components/lucide-icon";
-import { usePersistentTools } from "@/hooks/use-persistent-tools";
+import { FavoriteButton } from "@/components/site/favorite-button";
+import { IconChip } from "@/components/site/icon-chip";
 
 interface ToolRowProps {
   tool: Tool;
@@ -19,9 +19,6 @@ interface ToolRowProps {
 
 /** Dense one-line tool row used in flyouts, lists and the mobile browser. */
 export function ToolRow({ tool, active, onNavigate, tinted, showCategory, className }: ToolRowProps) {
-  const { isFavorite, toggleFavorite, mounted } = usePersistentTools();
-  const fav = mounted && isFavorite(tool.id);
-
   return (
     <Link
       href={tool.path}
@@ -36,33 +33,16 @@ export function ToolRow({ tool, active, onNavigate, tinted, showCategory, classN
         className
       )}
     >
-      <span
-        style={tinted ? categoryStyle(tool.category) : undefined}
-        className={cn(
-          "flex items-center justify-center w-5 h-5 rounded-sm shrink-0",
-          tinted ? "cat-chip" : "text-muted-foreground group-hover/row:text-foreground"
-        )}
-      >
-        <LucideIcon name={tool.icon} className="w-3.5 h-3.5" />
-      </span>
+      {tinted ? (
+        <IconChip icon={tool.icon} category={tool.category} size="sm" />
+      ) : (
+        <span className="flex items-center justify-center size-5 shrink-0 text-muted-foreground group-hover/row:text-foreground">
+          <LucideIcon name={tool.icon} className="size-3.5" />
+        </span>
+      )}
       <span className="truncate flex-1">{tool.name}</span>
       {showCategory && <span className="text-[11px] text-muted-foreground/70 truncate max-w-24 hidden sm:inline">{tool.category}</span>}
-      <button
-        type="button"
-        tabIndex={-1}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          toggleFavorite(tool.id);
-        }}
-        aria-label={fav ? "Remove from favorites" : "Add to favorites"}
-        className={cn(
-          "w-6 h-6 inline-flex items-center justify-center rounded-sm shrink-0 transition-opacity",
-          fav ? "text-favorite opacity-100" : "text-muted-foreground/60 hover:text-favorite reveal-on-hover"
-        )}
-      >
-        <Star className={cn("w-3.5 h-3.5", fav && "fill-current")} />
-      </button>
+      <FavoriteButton toolId={tool.id} tabIndex={-1} />
     </Link>
   );
 }

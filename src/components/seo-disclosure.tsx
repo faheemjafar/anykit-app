@@ -2,6 +2,8 @@
 
 import { type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { surface } from "@/components/site/surface";
+import { cn } from "@/lib/utils";
 import { useSettings } from "@/hooks/use-settings";
 
 /**
@@ -17,7 +19,7 @@ export function SeoDisclosure({ title, children }: { title: string; children: Re
     <details
       key={mode}
       open={mode === "expanded"}
-      className={mode === "hidden" ? "sr-only" : "group rounded-md border border-border bg-card"}
+      className={mode === "hidden" ? "sr-only" : cn(surface(), "group")}
     >
       <summary className="flex items-center gap-2 h-10 px-3 cursor-pointer select-none list-none text-[13px] font-medium [&::-webkit-details-marker]:hidden">
         <span className="flex-1">{title}</span>

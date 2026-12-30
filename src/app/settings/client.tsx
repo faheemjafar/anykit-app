@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Check, Download, Heart, Monitor, Moon, Sun, Trash2, Upload } from "lucide-react";
 import { GithubIcon as Github } from "@/components/github-icon";
-import { cn } from "@/lib/utils";
+import { downloadBlob } from "@/lib/download";
+import { PageHeader } from "@/components/site/page-header";
+import { surface } from "@/components/site/surface";
+import { Segmented } from "@/components/tool/fields";
+import { SwatchButton } from "@/components/tool/swatch";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useSettings } from "@/hooks/use-settings";
@@ -59,12 +63,7 @@ export function SettingsClient() {
       favorites: favoritesStore.get(),
       recents: recentsStore.get(),
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `anykit-settings-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `anykit-settings-${new Date().toISOString().slice(0, 10)}.json`);
   };
 
   const importData = async (file: File) => {
@@ -94,9 +93,16 @@ export function SettingsClient() {
 
   return (
     <div className="px-4 md:px-6 py-6 md:py-8 max-w-5xl mx-auto">
-      <div className="space-y-1 mb-6">
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">Preferences are stored on this device only. Press <kbd>⌘</kbd><kbd>,</kbd> to open this page anywhere.</p>
+      <div className="mb-6">
+        <PageHeader
+          title="Settings"
+          description={
+            <>
+              Preferences are stored on this device only. Press <kbd>⌘</kbd>
+              <kbd>,</kbd> to open this page anywhere.
+            </>
+          }
+        />
       </div>
 
       <div className="grid gap-8 md:grid-cols-[160px_1fr]">
@@ -116,30 +122,26 @@ export function SettingsClient() {
                 value={mounted ? theme ?? "system" : "system"}
                 onChange={setTheme}
                 options={[
-                  { value: "light", label: "Light", icon: <Sun className="w-3.5 h-3.5" /> },
-                  { value: "dark", label: "Dark", icon: <Moon className="w-3.5 h-3.5" /> },
-                  { value: "system", label: "System", icon: <Monitor className="w-3.5 h-3.5" /> },
+                  { value: "light", label: <><Sun className="size-3.5" /> Light</> },
+                  { value: "dark", label: <><Moon className="size-3.5" /> Dark</> },
+                  { value: "system", label: <><Monitor className="size-3.5" /> System</> },
                 ]}
               />
             </Row>
             <Row label="Accent colour" description="Used for buttons, links and focus rings.">
               <div className="flex items-center gap-1.5">
                 {ACCENTS.map((a) => (
-                  <button
+                  <SwatchButton
                     key={a}
-                    type="button"
+                    color={ACCENT_SWATCH[a]}
+                    active={settings.accent === a}
                     onClick={() => update("accent", a)}
                     aria-label={a}
-                    aria-pressed={settings.accent === a}
                     title={a}
-                    style={{ background: ACCENT_SWATCH[a] }}
-                    className={cn(
-                      "w-7 h-7 rounded-full flex items-center justify-center ring-offset-2 ring-offset-background transition-shadow",
-                      settings.accent === a ? "ring-2 ring-foreground" : "hover:ring-2 hover:ring-border"
-                    )}
+                    className="size-7 rounded-full border-0 flex items-center justify-center"
                   >
-                    {settings.accent === a && <Check className="w-3.5 h-3.5 text-white" />}
-                  </button>
+                    {settings.accent === a && <Check className="size-3.5 text-white" />}
+                  </SwatchButton>
                 ))}
               </div>
             </Row>
@@ -301,7 +303,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   return (
     <section id={id} className="scroll-mt-16 space-y-3">
       <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
-      <div className="rounded-md border border-border bg-card divide-y divide-border">{children}</div>
+      <div className={surface({ divided: true })}>{children}</div>
     </section>
   );
 }
@@ -314,37 +316,6 @@ function Row({ label, description, children }: { label: string; description?: st
         {description && <p className="text-xs text-muted-foreground leading-snug">{description}</p>}
       </div>
       <div className="shrink-0">{children}</div>
-    </div>
-  );
-}
-
-function Segmented<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: string; icon?: ReactNode }[];
-}) {
-  return (
-    <div role="radiogroup" className="inline-flex items-center rounded-md border border-border bg-background p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "inline-flex items-center gap-1.5 h-7 px-2.5 rounded-sm text-xs font-medium transition-colors",
-            value === o.value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {o.icon}
-          {o.label}
-        </button>
-      ))}
     </div>
   );
 }

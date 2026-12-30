@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { categories, categoryStyle, getCategory, getToolsByCategory, getToolById } from "@/lib/tools";
+import { categories, getCategory, getToolsByCategory, getToolById } from "@/lib/tools";
 import { generateCategoryMetadata, generateCategoryJsonLd } from "@/lib/seo";
 import { categoryContent } from "@/content/categories";
 import { JsonLd } from "@/components/json-ld";
 import { CategoryBrowser } from "@/components/category-browser";
-import { LucideIcon } from "@/components/lucide-icon";
+import { FaqList } from "@/components/site/faq-list";
+import { IconChip } from "@/components/site/icon-chip";
+import { LinkPill } from "@/components/site/link-pill";
+import { PageHeader } from "@/components/site/page-header";
+import { SectionHeader } from "@/components/site/section-header";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -37,30 +40,20 @@ export default async function CategoryPage({ params }: PageProps) {
       <JsonLd data={jsonLd} />
 
       {/* Header */}
-      <header className="flex items-start gap-3">
-        <span style={categoryStyle(category)} className="cat-chip w-10 h-10 rounded-md flex items-center justify-center shrink-0">
-          <LucideIcon name={category.icon} className="w-5 h-5" />
-        </span>
-        <div className="min-w-0 space-y-1">
-          <h1 className="text-xl md:text-2xl font-semibold tracking-tight flex items-baseline gap-2">
-            {category.name}
-            <span className="text-sm font-normal text-muted-foreground tabular-nums">{categoryTools.length} tools</span>
-          </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">{content.tagline}</p>
-        </div>
-      </header>
+      <PageHeader
+        icon={<IconChip icon={category.icon} category={category.id} size="xl" />}
+        title={category.name}
+        meta={`${categoryTools.length} tools`}
+        description={content.tagline}
+      />
 
       {featured.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label={`Popular ${category.name}`}>
           {featured.map((t) => (
             <li key={t.id}>
-              <Link
-                href={t.path}
-                className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-border bg-card text-xs font-medium hover:border-ring/50 hover:bg-muted/40 transition-colors"
-              >
-                <LucideIcon name={t.icon} className="w-3.5 h-3.5 text-muted-foreground" />
+              <LinkPill href={t.path} icon={t.icon} category={t.category}>
                 {t.name}
-              </Link>
+              </LinkPill>
             </li>
           ))}
         </ul>
@@ -84,35 +77,21 @@ export default async function CategoryPage({ params }: PageProps) {
           {content?.faqs && content.faqs.length > 0 && (
             <div className="space-y-3">
               <h2 className="text-base font-semibold tracking-tight">Frequently asked questions</h2>
-              <dl className="divide-y divide-border rounded-md border border-border bg-card">
-                {content.faqs.map((faq) => (
-                  <div key={faq.question} className="p-3">
-                    <dt className="text-[13px] font-medium">{faq.question}</dt>
-                    <dd className="mt-1 text-xs text-muted-foreground leading-relaxed">{faq.answer}</dd>
-                  </div>
-                ))}
-              </dl>
+              <FaqList faqs={content.faqs} />
             </div>
           )}
         </section>
       ) : null}
 
       <nav className="pt-4 border-t border-border space-y-2" aria-label="Other categories">
-        <h2 className="text-[13px] font-semibold tracking-tight">Other categories</h2>
+        <SectionHeader title="Other categories" />
         <div className="flex flex-wrap gap-1.5">
           {categories
             .filter((c) => c.id !== id)
             .map((c) => (
-              <Link
-                key={c.id}
-                href={`/category/${c.id}`}
-                className="inline-flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border border-border bg-card text-xs text-muted-foreground hover:text-foreground hover:border-ring/50 transition-colors"
-              >
-                <span style={categoryStyle(c)} className="cat-chip w-4.5 h-4.5 rounded-xs flex items-center justify-center">
-                  <LucideIcon name={c.icon} className="w-3 h-3" />
-                </span>
+              <LinkPill key={c.id} href={`/category/${c.id}`} icon={c.icon} category={c.id}>
                 {c.name}
-              </Link>
+              </LinkPill>
             ))}
         </div>
       </nav>

@@ -5,8 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Clock, Home, LayoutGrid, Search, Star, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { categories, categoryStyle, getToolsByCategory, tools } from "@/lib/tools";
-import { LucideIcon } from "@/components/lucide-icon";
+import { categories, filterTools, getToolsByCategory, tools } from "@/lib/tools";
+import { EmptyState } from "@/components/site/empty-state";
+import { IconChip } from "@/components/site/icon-chip";
+import { SearchField } from "@/components/site/search-field";
 import { MOBILE_BROWSE_EVENT, openCommandPalette, toggleMobileBrowse } from "@/lib/events";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
 import { ToolRow } from "@/components/shell/tool-row";
@@ -105,51 +107,19 @@ function BrowseSheet({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const { recentTools } = usePersistentTools();
 
-  const q = query.trim().toLowerCase();
-  const results = useMemo(
-    () =>
-      q
-        ? tools
-            .filter(
-              (t) =>
-                t.name.toLowerCase().includes(q) ||
-                t.description.toLowerCase().includes(q) ||
-                t.tags?.some((tag) => tag.toLowerCase().includes(q))
-            )
-            .slice(0, 40)
-        : [],
-    [q]
-  );
+  const q = query.trim();
+  const results = useMemo(() => (q ? filterTools(tools, q).slice(0, 40) : []), [q]);
 
   return (
     <div className="md:hidden fixed inset-0 z-30 bg-background flex flex-col pt-12 pb-14 animate-in fade-in duration-150">
       <div className="px-3 py-2.5 border-b border-border">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-          <input
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${tools.length} tools…`}
-            className="w-full h-10 pl-8 pr-8 rounded-md border border-input bg-card text-sm placeholder:text-muted-foreground/70 focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring/40"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 inline-flex items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        <SearchField size="lg" autoFocus value={query} onChange={setQuery} placeholder={`Search ${tools.length} tools…`} />
       </div>
 
       <div className="flex-1 overflow-y-auto px-2 py-2">
         {q ? (
           results.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">No tools match &ldquo;{query}&rdquo;.</p>
+            <EmptyState title={<>No tools match &ldquo;{query}&rdquo;.</>} />
           ) : (
             <div className="space-y-px">
               {results.map((t) => (
@@ -187,9 +157,7 @@ function BrowseSheet({ onClose }: { onClose: () => void }) {
                         aria-expanded={expanded}
                         className="flex-1 flex items-center gap-2.5 h-11 px-2 text-sm text-left hover:bg-muted/60 rounded-md"
                       >
-                        <span style={categoryStyle(c)} className="cat-chip w-7 h-7 rounded-md flex items-center justify-center shrink-0">
-                          <LucideIcon name={c.icon} className="w-4 h-4" />
-                        </span>
+                        <IconChip icon={c.icon} category={c.id} size="lg" />
                         <span className="flex-1 font-medium truncate">{c.name}</span>
                         <span className="text-xs text-muted-foreground tabular-nums">{catTools.length}</span>
                         <ChevronDown className={cn("w-4 h-4 text-muted-foreground transition-transform", expanded && "rotate-180")} />

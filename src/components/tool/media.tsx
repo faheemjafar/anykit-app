@@ -7,6 +7,7 @@ import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { useFFmpeg, ffmpegLogTail, startLogCapture, stopLogCapture } from "@/hooks/use-ffmpeg";
 import { FileDropzone } from "./file-dropzone";
+import { Segmented } from "./fields";
 import { formatBytes } from "./file-list";
 import { PrivacyNote, StatusBadge, ToolAlert } from "./status";
 import { OptionsLayout, ToolPanel } from "./tool-panel";
@@ -597,20 +598,7 @@ export function AudioFormatField({ value, onChange, label = "Output format", for
   return (
     <div className="space-y-1.5">
       <span className="block text-xs font-medium">{label}</span>
-      <div role="radiogroup" className="inline-flex flex-wrap items-center rounded-md border border-border bg-background p-0.5">
-        {keys.map((k) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={value === k}
-            onClick={() => onChange(k)}
-            className={"inline-flex items-center h-6 px-2 rounded-sm text-[11px] font-medium transition-colors " + (value === k ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
-          >
-            {AUDIO_FORMATS[k].label}
-          </button>
-        ))}
-      </div>
+      <Segmented size="sm" className="flex-wrap" value={value} onChange={onChange} options={keys.map((k) => ({ value: k, label: AUDIO_FORMATS[k].label }))} />
     </div>
   );
 }

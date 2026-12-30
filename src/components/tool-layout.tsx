@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Link2, Star } from "lucide-react";
-import { getToolById, getCategory, categoryStyle, type ToolId } from "@/lib/tools";
-import { LucideIcon } from "@/components/lucide-icon";
+import { getToolById, getCategory, type ToolId } from "@/lib/tools";
+import { IconChip } from "@/components/site/icon-chip";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
 import { useSettings } from "@/hooks/use-settings";
 import { Button } from "@/components/ui/button";
@@ -51,9 +51,7 @@ export function ToolLayout({ toolId, children }: ToolLayoutProps) {
       )}
     >
       <header className="flex items-start gap-3">
-        <span style={categoryStyle(category)} className="cat-chip w-10 h-10 rounded-md flex items-center justify-center shrink-0">
-          <LucideIcon name={tool.icon} className="w-5 h-5" />
-        </span>
+        <IconChip icon={tool.icon} category={tool.category} size="xl" />
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg md:text-xl font-semibold tracking-tight leading-tight">{tool.name}</h1>

@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown, TrendingUp } from "lucide-react";
-import { tools, categories, categoryStyle, getToolsByCategory, getToolById, type ToolId } from "@/lib/tools";
+import { tools, categories, getToolsByCategory, getToolById, type ToolId } from "@/lib/tools";
 import { categoryContent } from "@/content/categories";
 import { LucideIcon } from "@/components/lucide-icon";
 import { SearchHero } from "@/components/home/search-hero";
 import { HomeUserSections } from "@/components/home/home-user-sections";
-import { SectionHeader } from "@/components/home/section-header";
+import { FaqList } from "@/components/site/faq-list";
+import { IconChip } from "@/components/site/icon-chip";
+import { LinkPill } from "@/components/site/link-pill";
+import { SectionHeader } from "@/components/site/section-header";
+import { surface } from "@/components/site/surface";
+import { cn } from "@/lib/utils";
 
 // Tools with the strongest search demand (from Search Console) — surfaced on
 // the homepage so they receive direct internal links from the highest-authority URL.
@@ -67,11 +72,9 @@ export function HomeLanding() {
               <Link
                 key={c.id}
                 href={`/category/${c.id}`}
-                className="group flex flex-col gap-2.5 rounded-md border border-border bg-card p-3 transition-colors hover:border-ring/50 hover:bg-muted/40 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className={cn(surface({ interactive: true }), "group flex flex-col gap-2.5 p-3")}
               >
-                <span style={categoryStyle(c)} className="cat-chip w-8 h-8 rounded-md flex items-center justify-center">
-                  <LucideIcon name={c.icon} className="w-4 h-4" />
-                </span>
+                <IconChip icon={c.icon} category={c.id} size="lg" />
                 <span className="min-w-0">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-medium truncate">{c.name}</span>
@@ -91,15 +94,9 @@ export function HomeLanding() {
         <ul className="flex flex-wrap gap-1.5">
           {popular.map((t) => (
             <li key={t.id}>
-              <Link
-                href={t.path}
-                className="inline-flex items-center gap-1.5 h-8 pl-1.5 pr-3 rounded-md border border-border bg-card text-xs font-medium hover:border-ring/50 hover:bg-muted/40 transition-colors"
-              >
-                <span style={categoryStyle(t.category)} className="cat-chip w-5 h-5 rounded-sm flex items-center justify-center">
-                  <LucideIcon name={t.icon} className="w-3 h-3" />
-                </span>
+              <LinkPill href={t.path} icon={t.icon} category={t.category}>
                 {t.name}
-              </Link>
+              </LinkPill>
             </li>
           ))}
         </ul>
@@ -112,11 +109,9 @@ export function HomeLanding() {
           {categories.map((c) => {
             const catTools = getToolsByCategory(c.id);
             return (
-              <details key={c.id} className="group rounded-md border border-border bg-card open:bg-card">
+              <details key={c.id} className={cn(surface(), "group")}>
                 <summary className="flex items-center gap-2.5 h-10 px-3 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
-                  <span style={categoryStyle(c)} className="cat-chip w-6 h-6 rounded-sm flex items-center justify-center shrink-0">
-                    <LucideIcon name={c.icon} className="w-3.5 h-3.5" />
-                  </span>
+                  <IconChip icon={c.icon} category={c.id} />
                   <span className="text-[13px] font-medium flex-1 truncate">{c.name}</span>
                   <span className="text-[11px] text-muted-foreground tabular-nums">{catTools.length}</span>
                   <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -168,14 +163,7 @@ export function HomeLanding() {
         </div>
         <div className="space-y-3">
           <h2 className="text-base font-semibold tracking-tight">Frequently asked questions</h2>
-          <dl className="divide-y divide-border rounded-md border border-border bg-card">
-            {HOME_FAQS.map((faq) => (
-              <div key={faq.question} className="p-3">
-                <dt className="text-[13px] font-medium">{faq.question}</dt>
-                <dd className="mt-1 text-xs text-muted-foreground leading-relaxed">{faq.answer}</dd>
-              </div>
-            ))}
-          </dl>
+          <FaqList faqs={HOME_FAQS} />
         </div>
       </section>
     </div>

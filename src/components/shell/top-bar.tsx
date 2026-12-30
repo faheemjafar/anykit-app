@@ -8,6 +8,7 @@ import { GithubIcon as Github } from "@/components/github-icon";
 import { cn } from "@/lib/utils";
 import { getCategory, tools } from "@/lib/tools";
 import { openCommandPalette } from "@/lib/events";
+import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
 
 interface Crumb {
@@ -82,23 +83,17 @@ export function TopBar() {
 
         {/* Actions */}
         <div className="flex items-center gap-0.5 shrink-0">
-          <a
-            href="https://github.com/faheemjafar/anykit-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            aria-label="GitHub repository"
-          >
-            <Github className="w-4 h-4" />
-          </a>
+          <Button asChild variant="ghost" size="icon" className="hidden md:inline-flex text-muted-foreground">
+            <a href="https://github.com/faheemjafar/anykit-app" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+              <Github />
+            </a>
+          </Button>
           <ThemeToggle className="md:hidden w-8 h-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground" />
-          <Link
-            href="/settings"
-            className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            aria-label="Settings"
-          >
-            <Settings className="w-4 h-4" />
-          </Link>
+          <Button asChild variant="ghost" size="icon" className="md:hidden text-muted-foreground">
+            <Link href="/settings" aria-label="Settings">
+              <Settings />
+            </Link>
+          </Button>
         </div>
       </div>
     </header>

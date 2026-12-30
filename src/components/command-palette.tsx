@@ -14,8 +14,8 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { categories, categoryStyle, getCategory, tools, type Tool } from "@/lib/tools";
-import { LucideIcon } from "@/components/lucide-icon";
+import { categories, getCategory, tools, type Tool } from "@/lib/tools";
+import { IconChip } from "@/components/site/icon-chip";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
 import { CMD_PALETTE_EVENT } from "@/lib/events";
 
@@ -129,9 +129,7 @@ export function CommandPalette() {
               value={`category ${c.name} ${c.short}`}
               onSelect={() => run(() => router.push(`/category/${c.id}`))}
             >
-              <span style={categoryStyle(c)} className="cat-chip w-5 h-5 rounded-sm flex items-center justify-center shrink-0">
-                <LucideIcon name={c.icon} className="w-3 h-3" />
-              </span>
+              <IconChip icon={c.icon} category={c.id} size="sm" />
               {c.name}
               <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">{toolsByCategory[c.id]?.length ?? 0}</span>
             </CommandItem>
@@ -177,9 +175,7 @@ function ToolItem({
       onSelect={onSelect}
       className="gap-2.5"
     >
-      <span style={categoryStyle(cat)} className="cat-chip w-6 h-6 rounded-sm flex items-center justify-center shrink-0">
-        {icon ?? <LucideIcon name={tool.icon} className="w-3.5 h-3.5" />}
-      </span>
+      {icon ? <span className="flex size-6 items-center justify-center shrink-0">{icon}</span> : <IconChip icon={tool.icon} category={tool.category} />}
       <span className="flex-1 min-w-0">
         <span className="block text-[13px] font-medium truncate">{tool.name}</span>
         <span className="block text-[11px] text-muted-foreground truncate">{tool.description}</span>

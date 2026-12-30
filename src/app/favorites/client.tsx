@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Clock, Star, Trash2, X } from "lucide-react";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
-import { categoryStyle } from "@/lib/tools";
-import { LucideIcon } from "@/components/lucide-icon";
+import { EmptyState } from "@/components/site/empty-state";
+import { IconChip } from "@/components/site/icon-chip";
+import { PageHeader } from "@/components/site/page-header";
+import { surface } from "@/components/site/surface";
 import { Button } from "@/components/ui/button";
 import { ToolCard } from "@/components/tool-card";
-import { SectionHeader } from "@/components/home/section-header";
+import { SectionHeader } from "@/components/site/section-header";
 import { openCommandPalette } from "@/lib/events";
 
 export function FavoritesClient() {
@@ -16,28 +18,29 @@ export function FavoritesClient() {
 
   return (
     <div className="px-4 md:px-6 py-6 md:py-8 max-w-4xl mx-auto space-y-8">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-          <Star className="w-5 h-5 fill-favorite text-favorite" /> Favorites
-        </h1>
-        <p className="text-sm text-muted-foreground">Pinned tools appear in the sidebar and the command palette. Stored on this device.</p>
-      </div>
+      <PageHeader
+        icon={<Star className="size-5 mt-1 md:mt-1.5 shrink-0 fill-favorite text-favorite" />}
+        title="Favorites"
+        description="Pinned tools appear in the sidebar and the command palette. Stored on this device."
+      />
 
       {mounted && favoriteTools.length === 0 ? (
-        <div className="rounded-md border border-dashed border-border bg-dots p-10 text-center space-y-3">
-          <p className="text-sm font-medium">No favorites yet</p>
-          <p className="text-xs text-muted-foreground">Hover any tool and press the star, or search for one now.</p>
-          <Button variant="outline" onClick={openCommandPalette}>
-            Search tools
-          </Button>
-        </div>
+        <EmptyState
+          boxed
+          title="No favorites yet"
+          action={
+            <Button variant="outline" onClick={openCommandPalette}>
+              Search tools
+            </Button>
+          }
+        >
+          Press the star on any tool, or search for one now.
+        </EmptyState>
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border bg-card">
+        <ul className={surface({ divided: true })}>
           {favoriteTools.map((t, i) => (
             <li key={t.id} className="flex items-center gap-2.5 h-11 pl-3 pr-2">
-              <span style={categoryStyle(t.category)} className="cat-chip w-6 h-6 rounded-sm flex items-center justify-center shrink-0">
-                <LucideIcon name={t.icon} className="w-3.5 h-3.5" />
-              </span>
+              <IconChip icon={t.icon} category={t.category} />
               <Link href={t.path} className="text-[13px] font-medium hover:text-primary truncate flex-1">
                 {t.name}
               </Link>
@@ -68,12 +71,12 @@ export function FavoritesClient() {
             title="Recent"
             count={recentTools.length}
             action={
-              <button type="button" onClick={clearRecents} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                <Trash2 className="w-3 h-3" /> Clear
-              </button>
+              <Button variant="ghost" size="xs" onClick={clearRecents} className="text-muted-foreground">
+                <Trash2 /> Clear
+              </Button>
             }
           />
-          <ul className="divide-y divide-border rounded-md border border-border bg-card">
+          <ul className={surface({ divided: true })}>
             {recentTools.map((t) => (
               <li key={t.id} className="flex items-center gap-2 pr-1">
                 <div className="flex-1 min-w-0">

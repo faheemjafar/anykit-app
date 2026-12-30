@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { ClearButton, CopyButton, DownloadButton } from "./action-buttons";
 import { CodeArea } from "./code-area";
 import { StatusBadge, ToolAlert } from "./status";
@@ -35,9 +36,9 @@ export function JsonCodegen({
           actions={
             <>
               {!input && (
-                <button type="button" onClick={() => onInput(sample)} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">
+                <Button variant="ghost" size="sm" onClick={() => onInput(sample)} className="text-muted-foreground">
                   Sample
-                </button>
+                </Button>
               )}
               <ClearButton onClick={() => onInput("")} iconOnly disabled={!input} />
             </>

@@ -84,6 +84,7 @@ src/
 │   └── globals.css              # Design tokens
 ├── components/
 │   ├── shell/                   # Rail, Flyout, TopBar, MobileNav, AppShell, footer
+│   ├── site/                    # Shared site pieces (PageHeader, IconChip, SearchField, EmptyState, …)
 │   ├── tool/                    # Shared tool primitives (ToolPanel, CodeArea, FileDropzone, …)
 │   ├── ui/                      # shadcn/ui primitives
 │   ├── tool-page.tsx            # Metadata, JSON-LD and guide around every tool

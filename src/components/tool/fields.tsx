@@ -62,7 +62,8 @@ export function Segmented<T extends string>({
 }: {
   value: T;
   onChange: (v: T) => void;
-  options: { value: T; label: ReactNode }[];
+  /** `title` names icon-only options. */
+  options: { value: T; label: ReactNode; title?: string }[];
   size?: "sm" | "default";
   className?: string;
 }) {
@@ -74,6 +75,8 @@ export function Segmented<T extends string>({
           type="button"
           role="radio"
           aria-checked={value === o.value}
+          aria-label={o.title}
+          title={o.title}
           onClick={() => onChange(o.value)}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-sm font-medium transition-colors",

@@ -1,10 +1,8 @@
-"use client";
-
 import Link from "next/link";
-import { Star } from "lucide-react";
-import { type Tool, categoryStyle } from "@/lib/tools";
-import { LucideIcon } from "@/components/lucide-icon";
-import { usePersistentTools } from "@/hooks/use-persistent-tools";
+import type { Tool } from "@/lib/tools";
+import { FavoriteButton } from "@/components/site/favorite-button";
+import { IconChip } from "@/components/site/icon-chip";
+import { surface } from "@/components/site/surface";
 import { cn } from "@/lib/utils";
 
 interface ToolCardProps {
@@ -14,40 +12,17 @@ interface ToolCardProps {
 }
 
 export function ToolCard({ tool, variant = "grid" }: ToolCardProps) {
-  const { isFavorite, toggleFavorite, mounted } = usePersistentTools();
-  const fav = mounted && isFavorite(tool.id);
-
-  const star = (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleFavorite(tool.id);
-      }}
-      aria-label={fav ? "Remove from favorites" : "Add to favorites"}
-      className={cn(
-        "shrink-0 w-6 h-6 inline-flex items-center justify-center rounded-sm transition-opacity",
-        fav ? "text-favorite opacity-100" : "text-muted-foreground/60 hover:text-favorite reveal-on-hover"
-      )}
-    >
-      <Star className={cn("w-3.5 h-3.5", fav && "fill-current")} />
-    </button>
-  );
-
   if (variant === "row") {
     return (
       <Link
         href={tool.path}
         className="group flex items-center gap-2.5 h-9 px-2 rounded-md hover:bg-muted/70 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
-        <span style={categoryStyle(tool.category)} className="cat-chip w-6 h-6 rounded-sm flex items-center justify-center shrink-0">
-          <LucideIcon name={tool.icon} className="w-3.5 h-3.5" />
-        </span>
+        <IconChip icon={tool.icon} category={tool.category} />
         <span className="text-[13px] font-medium truncate">{tool.name}</span>
         <span className="hidden sm:block text-xs text-muted-foreground truncate flex-1">{tool.description}</span>
         <span className="sm:hidden flex-1" />
-        {star}
+        <FavoriteButton toolId={tool.id} />
       </Link>
     );
   }
@@ -55,15 +30,13 @@ export function ToolCard({ tool, variant = "grid" }: ToolCardProps) {
   return (
     <Link
       href={tool.path}
-      className="group flex items-start gap-3 h-full rounded-md border border-border bg-card p-3 transition-colors hover:border-ring/50 hover:bg-muted/40 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      className={cn(surface({ interactive: true }), "group flex items-start gap-3 h-full p-3")}
     >
-      <span style={categoryStyle(tool.category)} className="cat-chip w-8 h-8 rounded-md flex items-center justify-center shrink-0">
-        <LucideIcon name={tool.icon} className="w-4 h-4" />
-      </span>
+      <IconChip icon={tool.icon} category={tool.category} size="lg" />
       <span className="min-w-0 flex-1">
         <span className="flex items-start justify-between gap-2">
           <span className="text-[13px] font-medium leading-tight truncate">{tool.name}</span>
-          {star}
+          <FavoriteButton toolId={tool.id} />
         </span>
         <span className="block mt-0.5 text-xs leading-relaxed text-muted-foreground line-clamp-2">{tool.description}</span>
       </span>

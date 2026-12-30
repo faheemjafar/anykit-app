@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getCategory, getToolById, getToolsByCategory, categoryStyle, type Tool, type ToolId } from "@/lib/tools";
+import { getCategory, getToolById, getToolsByCategory, type Tool, type ToolId } from "@/lib/tools";
 import type { ToolContent } from "@/content/tools/types";
-import { LucideIcon } from "@/components/lucide-icon";
+import { FaqList } from "@/components/site/faq-list";
+import { LinkPill } from "@/components/site/link-pill";
+import { SectionHeader } from "@/components/site/section-header";
+import { Button } from "@/components/ui/button";
 import { SeoDisclosure } from "@/components/seo-disclosure";
 
 interface ToolSeoContentProps {
@@ -30,29 +33,23 @@ export function ToolSeoContent({ toolId, content }: ToolSeoContentProps) {
     <div className="max-w-6xl mx-auto px-4 md:px-6 pb-10 space-y-5">
       {related.length > 0 && (
         <section className="space-y-2" aria-labelledby="related-tools-heading">
-          <div className="flex items-center gap-2 h-7">
-            <h2 id="related-tools-heading" className="text-[13px] font-semibold tracking-tight">
-              Related tools
-            </h2>
-            <span className="flex-1" />
-            {category && (
-              <Link href={`/category/${category.id}`} className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-                All {category.name} <ArrowRight className="w-3 h-3" />
-              </Link>
-            )}
-          </div>
+          <SectionHeader
+            id="related-tools-heading"
+            title="Related tools"
+            action={
+              <Button asChild variant="ghost" size="xs" className="text-muted-foreground">
+                <Link href={`/category/${category.id}`}>
+                  All {category.name} <ArrowRight />
+                </Link>
+              </Button>
+            }
+          />
           <ul className="flex flex-wrap gap-1.5">
             {related.map((t) => (
               <li key={t.id}>
-                <Link
-                  href={t.path}
-                  className="inline-flex items-center gap-1.5 h-8 pl-1.5 pr-3 rounded-md border border-border bg-card text-xs font-medium hover:border-ring/50 hover:bg-muted/40 transition-colors"
-                >
-                  <span style={categoryStyle(t.category)} className="cat-chip w-5 h-5 rounded-sm flex items-center justify-center">
-                    <LucideIcon name={t.icon} className="w-3 h-3" />
-                  </span>
+                <LinkPill href={t.path} icon={t.icon} category={t.category}>
                   {t.name}
-                </Link>
+                </LinkPill>
               </li>
             ))}
           </ul>
@@ -104,14 +101,7 @@ export function ToolSeoContent({ toolId, content }: ToolSeoContentProps) {
             {content.faqs.length > 0 && (
               <section className="space-y-2">
                 <h3 className="text-sm font-semibold tracking-tight">Frequently asked questions</h3>
-                <dl className="divide-y divide-border rounded-md border border-border">
-                  {content.faqs.map((faq) => (
-                    <div key={faq.question} className="p-3">
-                      <dt className="text-[13px] font-medium">{faq.question}</dt>
-                      <dd className="mt-1 text-sm text-muted-foreground leading-relaxed">{faq.answer}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <FaqList faqs={content.faqs} />
               </section>
             )}
           </article>

@@ -48,6 +48,12 @@ export function getToolsByCategory(categoryId: string): Tool[] {
   return toolsByCategory.get(categoryId) ?? [];
 }
 
+/** Tools whose name, description or tags contain the query; an empty query keeps them all. */
+export function filterTools(list: readonly Tool[], query: string): Tool[] {
+  const q = query.trim().toLowerCase();
+  return list.filter((tool) => [tool.name, tool.description, ...(tool.tags ?? [])].some((text) => text.toLowerCase().includes(q)));
+}
+
 /** Inline style that tints `.cat-chip` elements with the category hue. */
 export function categoryStyle(category?: Category | CategoryId): React.CSSProperties {
   const cat = typeof category === "string" ? getCategory(category) : category;

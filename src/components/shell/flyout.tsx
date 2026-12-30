@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Clock, Pin, PinOff, Search, Star, Trash2, X } from "lucide-react";
+import { ArrowRight, Clock, Pin, PinOff, Star, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { categories, categoryStyle, getCategory, getSubgroups, getToolsByCategory, type Tool } from "@/lib/tools";
+import { categories, filterTools, getCategory, getSubgroups, getToolsByCategory, type Tool } from "@/lib/tools";
 import { LucideIcon } from "@/components/lucide-icon";
+import { EmptyState } from "@/components/site/empty-state";
+import { IconChip } from "@/components/site/icon-chip";
+import { SearchField } from "@/components/site/search-field";
+import { Button } from "@/components/ui/button";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
 import { ToolRow } from "@/components/shell/tool-row";
 
@@ -28,7 +32,6 @@ export function Flyout({ panel, pinned, onTogglePin, onClose, onNavigate, classN
   const [q0, setQ0] = useState<{ panel: PanelId; value: string }>({ panel, value: "" });
   const query = q0.panel === panel ? q0.value : "";
   const setQuery = (value: string) => setQ0({ panel, value });
-  const inputRef = useRef<HTMLInputElement>(null);
   const { favoriteTools, recentTools, clearRecents } = usePersistentTools();
 
   const category = getCategory(panel);
@@ -40,19 +43,8 @@ export function Flyout({ panel, pinned, onTogglePin, onClose, onNavigate, classN
     return getToolsByCategory(panel);
   }, [panel, favoriteTools, recentTools]);
 
-  const q = query.trim().toLowerCase();
-  const filtered = useMemo(
-    () =>
-      q
-        ? baseTools.filter(
-            (t) =>
-              t.name.toLowerCase().includes(q) ||
-              t.description.toLowerCase().includes(q) ||
-              t.tags?.some((tag) => tag.toLowerCase().includes(q))
-          )
-        : baseTools,
-    [baseTools, q]
-  );
+  const q = query.trim();
+  const filtered = useMemo(() => filterTools(baseTools, q), [baseTools, q]);
 
   const subgroups = useMemo(() => (category && !q ? getSubgroups(category.id) : null), [category, q]);
   const showGrouped = !!subgroups && subgroups.length > 1;
@@ -67,9 +59,7 @@ export function Flyout({ panel, pinned, onTogglePin, onClose, onNavigate, classN
             onClick={onNavigate}
             className="group flex items-center gap-2 min-w-0 flex-1"
           >
-            <span style={categoryStyle(category)} className="cat-chip w-6 h-6 rounded-sm flex items-center justify-center shrink-0">
-              <LucideIcon name={category.icon} className="w-3.5 h-3.5" />
-            </span>
+            <IconChip icon={category.icon} category={category.id} />
             <span className="text-sm font-semibold truncate group-hover:text-primary transition-colors">{title}</span>
             <span className="text-[11px] text-muted-foreground tabular-nums">{baseTools.length}</span>
             <ArrowRight className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -101,36 +91,14 @@ export function Flyout({ panel, pinned, onTogglePin, onClose, onNavigate, classN
       {/* Filter */}
       {baseTools.length > 6 && (
         <div className="px-2.5 pt-2.5 pb-1 shrink-0">
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-            <input
-              ref={inputRef}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Filter ${title.toLowerCase()}…`}
-              className="w-full h-8 pl-7 pr-7 rounded-md border border-input bg-card text-xs placeholder:text-muted-foreground/70 focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring/40"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery("");
-                  inputRef.current?.focus();
-                }}
-                aria-label="Clear filter"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded-sm text-muted-foreground hover:text-foreground hover:bg-muted"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+          <SearchField value={query} onChange={setQuery} placeholder={`Filter ${title.toLowerCase()}…`} />
         </div>
       )}
 
       {/* List */}
       <div className="flex-1 overflow-y-auto custom-scrollbar px-2 py-2">
         {filtered.length === 0 ? (
-          <EmptyState panel={panel} query={q} />
+          <EmptyPanel panel={panel} query={q} />
         ) : showGrouped ? (
           <div className="space-y-3">
             {subgroups!.map((sg) => (
@@ -178,56 +146,34 @@ export function Flyout({ panel, pinned, onTogglePin, onClose, onNavigate, classN
   );
 }
 
-function IconBtn({
-  label,
-  onClick,
-  active,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  active?: boolean;
-  children: React.ReactNode;
-}) {
+function IconBtn({ label, active, ...props }: { label: string; onClick: () => void; active?: boolean; children: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Button
+      variant="ghost"
+      size="icon-sm"
       aria-label={label}
       title={label}
-      className={cn(
-        "w-7 h-7 inline-flex items-center justify-center rounded-md shrink-0 transition-colors",
-        active ? "bg-sidebar-accent text-foreground" : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-      )}
-    >
-      {children}
-    </button>
+      className={active ? "bg-sidebar-accent text-foreground" : "text-muted-foreground hover:bg-sidebar-accent"}
+      {...props}
+    />
   );
 }
 
-function EmptyState({ panel, query }: { panel: PanelId; query: string }) {
-  if (query) {
-    return <p className="px-2 py-8 text-center text-xs text-muted-foreground">No tools match &ldquo;{query}&rdquo;.</p>;
-  }
+function EmptyPanel({ panel, query }: { panel: PanelId; query: string }) {
+  if (query) return <EmptyState title={<>No tools match &ldquo;{query}&rdquo;.</>} />;
   if (panel === "favorites") {
     return (
-      <div className="px-3 py-8 text-center space-y-1.5">
-        <Star className="w-5 h-5 mx-auto text-muted-foreground/50" />
-        <p className="text-xs font-medium">No favorites yet</p>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Hover a tool and press the star to pin it here.
-        </p>
-      </div>
+      <EmptyState icon={<Star />} title="No favorites yet">
+        Press the star on a tool to pin it here.
+      </EmptyState>
     );
   }
   if (panel === "recents") {
     return (
-      <div className="px-3 py-8 text-center space-y-1.5">
-        <Clock className="w-5 h-5 mx-auto text-muted-foreground/50" />
-        <p className="text-xs font-medium">Nothing recent</p>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">Tools you open will show up here.</p>
-      </div>
+      <EmptyState icon={<Clock />} title="Nothing recent">
+        Tools you open will show up here.
+      </EmptyState>
     );
   }
-  return <p className="px-2 py-8 text-center text-xs text-muted-foreground">No tools in this category.</p>;
+  return <EmptyState title="No tools in this category." />;
 }

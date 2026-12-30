@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Star, Trash2 } from "lucide-react";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
+import { Button } from "@/components/ui/button";
 import { ToolCard } from "@/components/tool-card";
-import { SectionHeader } from "@/components/home/section-header";
+import { SectionHeader } from "@/components/site/section-header";
 
 /** Recents + Favorites — client-only because they come from localStorage. */
 export function HomeUserSections() {
@@ -19,13 +20,9 @@ export function HomeUserSections() {
             icon={<Clock className="w-3.5 h-3.5" />}
             title="Pick up where you left off"
             action={
-              <button
-                type="button"
-                onClick={clearRecents}
-                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-              >
-                <Trash2 className="w-3 h-3" /> Clear
-              </button>
+              <Button variant="ghost" size="xs" onClick={clearRecents} className="text-muted-foreground">
+                <Trash2 /> Clear
+              </Button>
             }
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
@@ -43,9 +40,11 @@ export function HomeUserSections() {
             title="Favorites"
             count={favoriteTools.length}
             action={
-              <Link href="/favorites" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-                Manage <ArrowRight className="w-3 h-3" />
-              </Link>
+              <Button asChild variant="ghost" size="xs" className="text-muted-foreground">
+                <Link href="/favorites">
+                  Manage <ArrowRight />
+                </Link>
+              </Button>
             }
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
