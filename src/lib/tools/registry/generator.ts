@@ -82,6 +82,14 @@ export const generator = defineCategory({
       tags: ["invoice", "invoice generator", "pdf invoice", "billing", "freelance invoice", "online invoice maker", "invoice creator", "business invoice"],
     },
     {
+      id: "wedding-seating-chart",
+      name: "Wedding Seating Chart Maker",
+      description: "Import a guest list, seat families together, move guests between tables and download a printable PDF",
+      group: "Documents",
+      icon: "Users",
+      tags: ["wedding seating chart", "seating chart maker", "table planner", "seating plan", "wedding table plan", "guest list seating", "event seating chart", "seating chart pdf", "banquet seating"],
+    },
+    {
       id: "barcode-generator",
       name: "Barcode Generator",
       description: "Create custom barcodes in various industry-standard formats including CODE128, EAN-13, UPC and more",
