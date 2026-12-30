@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Download, Trash2 } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { Field, FileDropzone, FormatQuality, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, formatBytes, formatDuration, stem, useMediaFile, type ImageMime } from "@/components/tool";
+import { Field, FileDropzone, FormatQuality, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, formatBytes, formatDuration, stem, useMediaFile, type ImageMime, Chip } from "@/components/tool";
+import { downloadUrl } from "@/lib/download";
 
 interface Shot {
   id: number;
@@ -49,10 +50,7 @@ export default function VideoScreenshot() {
   };
 
   const download = (s: Shot) => {
-    const a = document.createElement("a");
-    a.href = s.url;
-    a.download = `${stem(media.file)}-${formatDuration(s.time, true).replace(/[:.]/g, "-")}.${extFor(format)}`;
-    a.click();
+    downloadUrl(s.url, `${stem(media.file)}-${formatDuration(s.time, true).replace(/[:.]/g, "-")}.${extFor(format)}`);
   };
 
   const removeShot = (id: number) =>
@@ -87,9 +85,9 @@ export default function VideoScreenshot() {
       <Field label="Frame step" hint="Used by the ‹ › buttons.">
         <div className="flex gap-1">
           {[24, 30, 60].map((f) => (
-            <button key={f} type="button" onClick={() => setFps(f)} className={"h-7 px-2.5 rounded-md border text-xs " + (fps === f ? "border-primary bg-accent" : "border-border text-muted-foreground")}>
+            <Chip key={f} onClick={() => setFps(f)} active={fps === f}>
               1/{f}s
-            </button>
+            </Chip>
           ))}
         </div>
       </Field>

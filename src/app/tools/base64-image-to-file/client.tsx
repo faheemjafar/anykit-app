@@ -6,6 +6,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClearButton, CodeArea, Field, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { downloadUrl } from "@/lib/download";
 
 /** Recognises common formats from their first bytes, so data without a MIME prefix still works. */
 function sniff(b: Uint8Array): { mime: string; ext: string } {
@@ -64,10 +65,7 @@ export default function Base64ImageToFile() {
 
   const download = () => {
     if (!url || !ok) return;
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${name || "decoded"}.${ok.ext}`;
-    a.click();
+    downloadUrl(url, `${name || "decoded"}.${ok.ext}`);
   };
 
   const isImage = ok?.mime.startsWith("image/");

@@ -1,10 +1,16 @@
+import type { CategoryId, ToolId } from "@/lib/tools";
+
 export interface CategoryContent {
+  /** Singular noun used in tool page titles ("Merge PDF - Free Online PDF Tool"). */
+  titleSuffix: string;
+  /** Extra meta keywords for the category page. */
+  keywords: string[];
   /** Short H1-adjacent tagline (one sentence). */
   tagline: string;
   /** 2–3 paragraphs of crawlable intro copy. */
   intro: string[];
   /** Tool ids to feature at the top of the hub, in order. */
-  featured: string[];
+  featured: ToolId[];
   faqs: { question: string; answer: string }[];
 }
 
@@ -13,8 +19,10 @@ const shared = {
     "Every tool in this category runs inside your browser. Files and text are processed on your own device with JavaScript and WebAssembly and are never uploaded to AnyKit App or any third-party server — which also means there are no queues, no file size caps set by a server, and nothing to delete afterwards.",
 };
 
-export const categoryContent: Record<string, CategoryContent> = {
+export const categoryContent: Record<CategoryId, CategoryContent> = {
   pdf: {
+    titleSuffix: "PDF Tool",
+    keywords: ["free pdf tools", "pdf editing tools online free", "best free pdf tools", "merge pdf online free", "compress pdf online free", "online pdf editor", "free pdf editor"],
     tagline: "Merge, split, compress, crop and edit PDFs without uploading them anywhere.",
     intro: [
       "AnyKit App's PDF tools cover the everyday jobs that usually push people towards a paid desktop suite: combining several files into one, pulling out or deleting pages, rotating scans, adding page numbers, headers, footers and watermarks, cropping margins, inverting colours for night reading, and checking whether a file is damaged.",
@@ -28,6 +36,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   developer: {
+    titleSuffix: "Developer Tool",
+    keywords: ["free developer tools online", "best free developer tools", "best free tools for developers", "web developer tools", "online dev tools", "coding tools"],
     tagline: "Formatters, converters, testers and generators for everyday programming work.",
     intro: [
       "A working developer's toolbox: format and validate JSON, decode JWTs, test regular expressions, validate and explain cron expressions, convert curl commands and docker run lines, prettify SQL, generate TypeScript or Go types from JSON, inspect HTTP status codes and headers, and much more.",
@@ -40,6 +50,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   text: {
+    titleSuffix: "Text Tool",
+    keywords: ["free text tools online", "text editor online free", "online text formatter", "text utility tools"],
     tagline: "Count, clean, convert, compare and transform text in your browser.",
     intro: [
       "Text tools for writers, students, editors and developers: count words and characters against platform limits, change case, remove duplicate or blank lines, sort and reverse lists, strip HTML, add line numbers, compare two versions of a document, generate placeholder copy and analyse readability.",
@@ -52,6 +64,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   converter: {
+    titleSuffix: "Converter",
+    keywords: ["free online converter", "best free online converter", "unit converter online free", "file converter online"],
     tagline: "Convert between formats, units, encodings and standards — instantly.",
     intro: [
       "Converters for data and everyday values: validate IBANs, convert Unix timestamps and time zones, translate between number bases and units, encode Base64 and URLs, switch between JSON, YAML, TOML, XML and CSV, convert colour formats and turn text into Unicode escapes or Morse code.",
@@ -64,6 +78,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   math: {
+    titleSuffix: "Math Tool",
+    keywords: ["free math tools online", "online calculator free", "math calculator online", "percentage calculator online"],
     tagline: "Calculators for everyday numbers — percentages, dates, health, money and more.",
     intro: [
       "Quick, accurate calculators that show their working: percentages and percentage change, dates and ages, BMI and calorie needs, GPA, salary and tip splitting, fractions, ETA and elapsed time, and a scientific expression evaluator.",
@@ -75,6 +91,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   image: {
+    titleSuffix: "Image Tool",
+    keywords: ["free image tools online", "online image editor free", "image resizer online free", "svg optimizer online"],
     tagline: "Resize, crop, compress and convert images — plus CSS layout generators.",
     intro: [
       "Image tools that keep your photos on your device: resize to exact dimensions, crop to a ratio, compress for the web, convert between JPG, PNG, WebP and more, calculate aspect ratios, optimise SVGs, extract palettes and check contrast. Alongside them sit visual generators for CSS grid, flexbox, box shadows, gradients and glassmorphism.",
@@ -87,6 +105,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   color: {
+    titleSuffix: "Color Tool",
+    keywords: ["free color tools online", "color converter online", "hex to rgb online", "online color picker"],
     tagline: "Convert, name, mix, compare and test colours for design and accessibility.",
     intro: [
       "Colour tools for designers and front-end developers: convert between HEX, RGB, HSL, LAB, LCH and OKLCH; find the closest named colour; build harmonies; mix two colours; measure perceptual distance (Delta E); extract palettes from images; check WCAG contrast; and preview how a palette looks to people with colour vision deficiency.",
@@ -97,6 +117,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   productivity: {
+    titleSuffix: "Productivity Tool",
+    keywords: ["free productivity tools online", "online stopwatch free", "mouse mover online", "keep screen awake online", "mouse jiggler browser"],
     tagline: "Stay on task: pomodoro and stopwatch timers, a typing speed test and a mouse mover that keeps your screen awake.",
     intro: [
       "Small tools for the working day that don't need an install: a pomodoro timer with daily stats, a millisecond stopwatch with laps and a countdown timer that keep running in background tabs, a typing speed test that tracks your WPM over time, and a browser-based mouse mover that uses the Screen Wake Lock API and silent audio to stop your computer sleeping or locking during downloads, presentations and long reads.",
@@ -109,6 +131,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   file: {
+    titleSuffix: "File Tool",
+    keywords: ["free file tools online", "zip compressor online", "archive extractor online", "batch file renamer online", "online file utilities"],
     tagline: "Zip, unzip and rename files without installing anything.",
     intro: [
       "File utilities that run in your browser: create ZIP archives from multiple files, extract existing ZIPs, batch-rename files with patterns, and compress text. Because nothing is uploaded, they are safe for confidential documents and fast for large archives.",
@@ -119,6 +143,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   seo: {
+    titleSuffix: "SEO Tool",
+    keywords: ["free seo tools online", "meta tag generator online", "sitemap generator online", "robots txt generator online", "open graph generator online"],
     tagline: "Generate meta tags, schema, sitemaps and robots files; analyse keywords and readability.",
     intro: [
       "SEO tools built by people who use them: generate title and meta description tags, Open Graph and Twitter card markup, FAQ schema, robots.txt and XML sitemaps; extract and check keyword density; analyse readability; slugify URLs; and debug how a page's Open Graph tags will render.",
@@ -129,6 +155,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   markdown: {
+    titleSuffix: "Markdown Tool",
+    keywords: ["free markdown tools online", "markdown editor online free", "markdown table generator", "markdown to html online", "markdown editor browser"],
     tagline: "Write, preview, convert and combine Markdown.",
     intro: [
       "Markdown tools for documentation and content: a live-preview editor with syntax highlighting and file upload, a Markdown-to-HTML converter, an HTML-to-Markdown converter, a table generator that saves you counting pipes, a tool for combining several .md files, and a full syntax cheatsheet.",
@@ -139,6 +167,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   generator: {
+    titleSuffix: "Generator",
+    keywords: ["free generator tools online", "online password generator free", "qr code generator online free", "uuid generator online"],
     tagline: "Passwords, UUIDs, QR codes, barcodes, invoices, placeholder text and more.",
     intro: [
       "Generators for the things you need to create quickly and correctly: strong passwords, UUIDs and ULIDs, QR codes and Wi-Fi QR codes, retail and logistics barcodes, random numbers, formal emails, invoices, hashes and Lorem Ipsum. Everything is generated locally using your browser's cryptographically secure random source where randomness matters.",
@@ -149,6 +179,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   security: {
+    titleSuffix: "Security Tool",
+    keywords: ["free security tools online", "online encryption tool free", "hash generator online", "password strength checker online"],
     tagline: "Hash, encrypt, sign and inspect — all client-side.",
     intro: [
       "Security utilities for developers and admins: generate and verify hashes and HMACs, encrypt and decrypt with AES, hash and check bcrypt passwords, generate RSA key pairs, create and decode JWTs, produce TOTP codes, generate BIP39 mnemonics, decode SSL certificates and test password strength.",
@@ -160,6 +192,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   audio: {
+    titleSuffix: "Audio Tool",
+    keywords: ["free audio tools online", "audio converter online free", "online audio editor free", "mp3 converter online"],
     tagline: "Convert, trim, normalise, equalise and transform audio — no upload, no watermark.",
     intro: [
       "A browser-based audio toolkit powered by FFmpeg compiled to WebAssembly: convert between MP3, WAV, FLAC, AAC and OGG; trim, split and merge; change volume or normalise to LUFS standards; equalise; change speed and pitch; reverse; fade; remove silence; resample; isolate vocals; edit metadata and make ringtones.",
@@ -172,6 +206,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
   video: {
+    titleSuffix: "Video Tool",
+    keywords: ["free video tools online", "video converter online free", "online video compressor free", "mp4 converter online"],
     tagline: "Trim, convert, compress, rotate, re-time and capture video in your browser.",
     intro: [
       "Video tools that never upload your footage: convert between formats, compress for sharing, trim without re-encoding, merge clips, change speed with pitch-corrected audio, rotate and flip, crop and change aspect ratio, mute, extract audio, grab full-resolution screenshots and convert to and from GIF.",
@@ -184,7 +220,3 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
   },
 };
-
-export function getCategoryContent(id: string): CategoryContent | undefined {
-  return categoryContent[id];
-}

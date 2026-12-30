@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/color-distance";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("color-distance");
+const page = defineToolPage({ id: "color-distance", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("color-distance");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="color-distance" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

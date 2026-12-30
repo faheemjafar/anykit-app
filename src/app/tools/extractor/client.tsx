@@ -6,8 +6,9 @@ import { Download, File as FileIcon, Folder, RefreshCw, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FileDropzone, formatBytes, PrivacyNote, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
+import { FileDropzone, formatBytes, PrivacyNote, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
 import { cn } from "@/lib/utils";
+import { downloadBlob } from "@/lib/download";
 
 interface Item { path: string; size: number; date: Date; entry: JSZip.JSZipObject }
 const TEXT = /\.(txt|md|json|csv|xml|html?|css|js|ts|tsx|jsx|yml|yaml|toml|ini|log|py|sh|sql|svg|env|gitignore)$/i;
@@ -15,13 +16,6 @@ const IMAGE = /\.(png|jpe?g|gif|webp|avif|bmp|ico|svg)$/i;
 // macOS resource forks and Finder metadata aren't user files.
 const JUNK = /(^|\/)(__MACOSX\/|\.DS_Store$|Thumbs\.db$)/;
 
-const save = (blob: Blob, name: string) => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
 
 export default function ZipExtractor() {
   const [archive, setArchive] = useState<{ name: string; items: Item[] } | null>(null);
@@ -66,7 +60,7 @@ export default function ZipExtractor() {
     else setPreview(null);
   };
 
-  const downloadOne = async (i: Item) => save(await i.entry.async("blob"), i.path.split("/").pop()!);
+  const downloadOne = async (i: Item) => downloadBlob(await i.entry.async("blob"), i.path.split("/").pop()!);
 
   if (!archive)
     return (
@@ -89,7 +83,7 @@ export default function ZipExtractor() {
         >
           <div className="flex items-center gap-3 px-3 py-2 border-b border-border">
             <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter files…" className="h-8 max-w-60" />
-            <label className="inline-flex items-center gap-2 text-[12px] text-muted-foreground"><input type="checkbox" checked={hideJunk} onChange={(e) => setHideJunk(e.target.checked)} className="size-3.5 accent-primary" />Hide __MACOSX / .DS_Store</label>
+            <Toggle label="Hide __MACOSX / .DS_Store" checked={hideJunk} onChange={setHideJunk} />
           </div>
           <ul className="divide-y divide-border max-h-[560px] overflow-y-auto custom-scrollbar">
             {shown.map((i) => {

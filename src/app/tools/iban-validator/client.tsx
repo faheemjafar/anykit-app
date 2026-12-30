@@ -5,7 +5,7 @@ import * as ibantools from "ibantools";
 import { Check, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CopyButton, DownloadButton, OptionsLayout, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
+import { CodeArea, CopyButton, DownloadButton, OptionsLayout, Segmented, StatusBadge, ToolPanel, ListRow, DataRow, MenuButton } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 const E = ibantools.ValidationErrorsIBAN;
@@ -93,9 +93,9 @@ export default function IBANValidator() {
       <div className="space-y-1">
         <p className="text-xs font-medium">Try an example</p>
         {SAMPLES.map((s) => (
-          <button key={s} type="button" onClick={() => (mode === "single" ? setInput(s) : setBatch((b) => (b ? `${b}\n${s}` : s)))} className="block w-full text-left font-mono text-[11px] px-2 py-1 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+          <MenuButton key={s} onClick={() => (mode === "single" ? setInput(s) : setBatch((b) => (b ? `${b}\n${s}` : s)))} className="w-full font-mono text-[11px]">
             {s}
-          </button>
+          </MenuButton>
         ))}
       </div>
       <p className="text-[11px] text-muted-foreground">Checks country format, length and the ISO 13616 check digits. It can&apos;t tell whether the account exists or is open.</p>
@@ -115,7 +115,7 @@ export default function IBANValidator() {
                   placeholder="DE89 3704 0044 0532 0130 00"
                   spellCheck={false}
                   autoFocus
-                  className={cn("h-12 text-lg font-mono tracking-wide pr-28 uppercase", r && (r.valid ? "border-emerald-500/60" : "border-destructive/60"))}
+                  className={cn("h-12 text-lg font-mono tracking-wide pr-28 uppercase", r && (r.valid ? "border-success/60" : "border-destructive/60"))}
                   aria-invalid={r ? !r.valid : undefined}
                 />
                 {r && (
@@ -133,9 +133,9 @@ export default function IBANValidator() {
               <ToolPanel title="Problems">
                 <ul className="divide-y divide-border">
                   {r.errors.map((e) => (
-                    <li key={e} className="flex items-start gap-2 px-3.5 py-2.5 text-sm">
+                    <ListRow key={e} size="auto" className="items-start gap-2 text-sm">
                       <X className="w-4 h-4 text-destructive shrink-0 mt-0.5" /> {e}
-                    </li>
+                    </ListRow>
                   ))}
                 </ul>
               </ToolPanel>
@@ -155,11 +155,7 @@ export default function IBANValidator() {
                   {rows
                     .filter(([, v]) => v)
                     .map(([k, v]) => (
-                      <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                        <dt className="w-36 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                        <dd className="flex-1 font-mono text-[13px] truncate">{v}</dd>
-                        <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                      </div>
+                      <DataRow key={k} label={k} value={v} />
                     ))}
                 </dl>
               </ToolPanel>
@@ -177,11 +173,11 @@ export default function IBANValidator() {
               >
                 <ul className="divide-y divide-border max-h-[480px] overflow-y-auto custom-scrollbar">
                   {batchResults.map((b, i) => (
-                    <li key={i} className="flex items-center gap-3 px-3.5 py-2 text-sm">
-                      {b.valid ? <Check className="w-4 h-4 text-emerald-600 shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
+                    <ListRow key={i} size="auto" className="text-sm">
+                      {b.valid ? <Check className="w-4 h-4 text-success shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
                       <code className="font-mono text-[13px] flex-1 truncate">{ibantools.friendlyFormatIBAN(b.clean) ?? b.raw}</code>
                       <span className="text-xs text-muted-foreground truncate max-w-[45%]">{b.valid ? regionName(b.country ?? "") : b.errors[0]}</span>
-                    </li>
+                    </ListRow>
                   ))}
                 </ul>
               </ToolPanel>

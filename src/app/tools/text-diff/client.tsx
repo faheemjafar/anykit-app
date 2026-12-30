@@ -20,14 +20,14 @@ function Words({ ops, side }: { ops: Op<string>[]; side: "left" | "right" }) {
         o.type === "equal" ? (
           <span key={i}>{o.value}</span>
         ) : (o.type === "remove" && side === "left") || (o.type === "add" && side === "right") ? (
-          <mark key={i} className={cn("rounded-[2px] text-inherit", side === "left" ? "bg-red-500/25" : "bg-emerald-500/25")}>{o.value}</mark>
+          <mark key={i} className={cn("rounded-[2px] text-inherit", side === "left" ? "bg-destructive/25" : "bg-success/25")}>{o.value}</mark>
         ) : null
       )}
     </>
   );
 }
 
-const rowBg = { left: "bg-red-500/[0.07]", right: "bg-emerald-500/[0.07]" };
+const rowBg = { left: "bg-destructive/[0.07]", right: "bg-success/[0.07]" };
 
 function Cell({ row, side }: { row: DiffRow; side: "left" | "right" }) {
   const text = side === "left" ? row.left : row.right;
@@ -106,7 +106,7 @@ export default function TextDiff() {
               {view === "unified" ? (
                 <pre className="px-3.5 py-3">
                   {patch.split("\n").map((l, i) => (
-                    <div key={i} className={cn(l.startsWith("+") && !l.startsWith("+++") && "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400", l.startsWith("-") && !l.startsWith("---") && "bg-red-500/10 text-red-700 dark:text-red-400", l.startsWith("@@") && "text-primary")}>
+                    <div key={i} className={cn(l.startsWith("+") && !l.startsWith("+++") && "bg-success/10 text-success", l.startsWith("-") && !l.startsWith("---") && "bg-destructive/10 text-destructive", l.startsWith("@@") && "text-primary")}>
                       {l || " "}
                     </div>
                   ))}

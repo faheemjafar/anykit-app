@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, Stat, StatGrid, ToolPanel } from "@/components/tool";
 import { createLocalStore, useLocalStore } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type Level = "regular" | "honors" | "ap";
 interface Course { id: number; name: string; grade: string; credits: string; level: Level }
@@ -59,9 +60,9 @@ export default function GPACalculator() {
             {s.courses.map((c, i) => (
               <div key={c.id} className="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5">
                 <Input value={c.name} onChange={(e) => upd(c.id, { name: e.target.value })} placeholder={`Course ${i + 1}`} className="flex-1 min-w-36" aria-label="Course name" />
-                <select value={c.grade} onChange={(e) => upd(c.id, { grade: e.target.value })} className="h-(--control-h) w-20 rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30" aria-label="Grade">
+                <NativeSelect value={c.grade} onChange={(e) => upd(c.id, { grade: e.target.value })} className="w-20" aria-label="Grade">
                   {Object.keys(map).map((g) => <option key={g} value={g}>{g}</option>)}
-                </select>
+                </NativeSelect>
                 <Input value={c.credits} onChange={(e) => upd(c.id, { credits: e.target.value })} inputMode="decimal" className="w-16 text-right" aria-label="Credits" />
                 <Segmented size="sm" value={c.level} onChange={(v) => upd(c.id, { level: v })} options={[{ value: "regular", label: "Reg" }, { value: "honors", label: "Hon" }, { value: "ap", label: "AP" }]} />
                 <Button variant="ghost" size="icon-sm" onClick={() => setS((x) => ({ ...x, courses: x.courses.length > 1 ? x.courses.filter((y) => y.id !== c.id) : [blank(1)] }))} aria-label="Remove course" className="text-muted-foreground hover:text-destructive"><Trash2 /></Button>

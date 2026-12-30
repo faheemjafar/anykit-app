@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/chapter-splitter";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("chapter-splitter");
+const page = defineToolPage({ id: "chapter-splitter", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("chapter-splitter");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="chapter-splitter" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

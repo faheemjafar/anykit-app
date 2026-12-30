@@ -6,13 +6,12 @@ import { PDFDocument } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { FileList, FileListItem, PdfTool, StatusBadge, ToolPanel, downloadFile, suffixName, usePdfFile } from "@/components/tool";
+import { makeId } from "@/lib/random";
 
 interface PageItem {
   id: string;
   pageIndex: number;
 }
-
-const makeId = () => Math.random().toString(36).slice(2, 9);
 const initial = (count: number): PageItem[] => Array.from({ length: count }, (_, i) => ({ id: makeId(), pageIndex: i }));
 
 export default function OrganizePDF() {

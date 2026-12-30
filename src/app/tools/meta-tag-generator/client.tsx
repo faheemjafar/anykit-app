@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 type Robots = "index,follow" | "noindex,follow" | "index,nofollow" | "noindex,nofollow";
 
 function Counter({ n, min, max }: { n: number; min: number; max: number }) {
-  return <span className={cn("tabular-nums", n === 0 ? "text-muted-foreground" : n < min || n > max ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400")}>{n}/{max}</span>;
+  return <span className={cn("tabular-nums", n === 0 ? "text-muted-foreground" : n < min || n > max ? "text-warning" : "text-success")}>{n}/{max}</span>;
 }
 
 export default function MetaTagGenerator() {

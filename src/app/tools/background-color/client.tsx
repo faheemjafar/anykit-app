@@ -5,8 +5,7 @@ import { Palette } from "lucide-react";
 import { PDFDocument, PDFName, rgb } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { Field, PdfTool, downloadFile, hexToRgb01, suffixName, usePdfFile } from "@/components/tool";
-import { cn } from "@/lib/utils";
+import { Field, PdfTool, downloadFile, hexToRgb01, suffixName, usePdfFile, ColorSwatch, SwatchButton } from "@/components/tool";
 
 const SWATCHES = ["#ffffff", "#fdf6e3", "#f5f5f4", "#fef9c3", "#e0f2fe", "#dcfce7", "#fce7f3", "#1c1917"];
 
@@ -41,18 +40,10 @@ export default function BackgroundColor() {
             <Field label="Colour">
               <div className="flex flex-wrap items-center gap-1.5">
                 {SWATCHES.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setColor(s)}
-                    aria-label={s}
-                    aria-pressed={color === s}
-                    style={{ background: s }}
-                    className={cn("w-8 h-8 rounded-md border border-border", color === s && "ring-2 ring-primary ring-offset-2 ring-offset-card")}
-                  />
+                  <SwatchButton key={s} color={s} active={color === s} onClick={() => setColor(s)} aria-label={s} />
                 ))}
                 <span className="w-px h-6 bg-border mx-1" />
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Custom colour" className="w-8 h-8 rounded-md border border-input bg-card p-0.5 cursor-pointer" />
+                <ColorSwatch value={color} onChange={setColor} label="Custom colour" />
                 <Input value={color} onChange={(e) => setColor(e.target.value)} className="w-24 font-mono uppercase" />
               </div>
             </Field>

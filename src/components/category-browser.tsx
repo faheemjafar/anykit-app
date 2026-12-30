@@ -6,6 +6,7 @@ import { ToolCard } from "@/components/tool-card";
 import { type Tool, getSubgroups } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 import { createLocalStore, useLocalStore } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface CategoryBrowserProps {
   categoryId: string;
@@ -97,10 +98,10 @@ export function CategoryBrowser({ categoryId, tools }: CategoryBrowserProps) {
         </div>
 
         {hasMultipleSubgroups && !q && (
-          <select
+          <NativeSelect
             value={activeSubgroup}
             onChange={(e) => setActiveSubgroup(e.target.value)}
-            className="md:hidden mt-2 h-8 w-full rounded-md border border-input bg-card text-xs px-2"
+            className="md:hidden mt-2 w-full text-xs"
             aria-label="Section"
           >
             <option value="all">All sections ({tools.length})</option>
@@ -109,7 +110,7 @@ export function CategoryBrowser({ categoryId, tools }: CategoryBrowserProps) {
                 {sg.name} ({sg.tools.length})
               </option>
             ))}
-          </select>
+          </NativeSelect>
         )}
       </div>
 

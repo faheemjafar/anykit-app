@@ -36,3 +36,6 @@ export function shuffle<T>(a: T[]): T[] {
   }
   return out;
 }
+
+/** Short non-cryptographic id for list keys. Call from event handlers, not during render. */
+export const makeId = () => Math.random().toString(36).slice(2, 9);

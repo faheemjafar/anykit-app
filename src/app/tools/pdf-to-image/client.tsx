@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Download, Images } from "lucide-react";
 import JSZip from "jszip";
 import { ToolLayout } from "@/components/tool-layout";
+import { Button } from "@/components/ui/button";
 import {
   ChoiceGrid,
   Field,
@@ -102,9 +103,9 @@ export default function PdfToImage() {
           <ToolPanel
             title={`${results.length} image${results.length === 1 ? "" : "s"} · ${formatBytes(total)}`}
             actions={
-              <button type="button" onClick={downloadAll} className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium bg-foreground text-background hover:opacity-90">
+              <Button size="sm" onClick={downloadAll}>
                 <Download className="w-3.5 h-3.5" /> {results.length === 1 ? "Download" : "Download ZIP"}
-              </button>
+              </Button>
             }
           >
             <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 p-3">
@@ -116,9 +117,9 @@ export default function PdfToImage() {
                     <span className="font-medium">Page {r.index}</span>
                     <span className="text-muted-foreground tabular-nums">{formatBytes(r.size)}</span>
                   </div>
-                  <button type="button" onClick={() => downloadOne(r)} aria-label={`Download page ${r.index}`} className="absolute top-1.5 right-1.5 h-7 w-7 inline-flex items-center justify-center rounded-md bg-background/90 border border-border opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
+                  <Button variant="outline" size="icon-sm" onClick={() => downloadOne(r)} aria-label={`Download page ${r.index}`} className="absolute top-1.5 right-1.5 reveal-on-hover">
                     <Download className="w-3.5 h-3.5" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

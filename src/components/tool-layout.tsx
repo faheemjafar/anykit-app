@@ -2,9 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Link2, Star } from "lucide-react";
-import { getToolById, getCategory, categoryStyle } from "@/lib/tools";
+import { Check, Link2, Star } from "lucide-react";
+import { getToolById, getCategory, categoryStyle, type ToolId } from "@/lib/tools";
 import { LucideIcon } from "@/components/lucide-icon";
 import { usePersistentTools } from "@/hooks/use-persistent-tools";
 import { useSettings } from "@/hooks/use-settings";
@@ -13,12 +12,11 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
 interface ToolLayoutProps {
-  toolId: string;
+  toolId: ToolId;
   children: React.ReactNode;
 }
 
 export function ToolLayout({ toolId, children }: ToolLayoutProps) {
-  const router = useRouter();
   const { isFavorite, toggleFavorite, addRecent, mounted } = usePersistentTools();
   const { settings } = useSettings();
   const { toast } = useToast();
@@ -27,21 +25,9 @@ export function ToolLayout({ toolId, children }: ToolLayoutProps) {
   const tool = getToolById(toolId);
 
   useEffect(() => {
-    if (tool) addRecent(tool.id);
+    addRecent(tool.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toolId]);
-
-  if (!tool) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-3">
-        <h1 className="text-lg font-semibold">Tool not found</h1>
-        <p className="text-sm text-muted-foreground">This tool does not exist or has moved.</p>
-        <Button onClick={() => router.push("/")} variant="outline">
-          <ArrowLeft /> Back home
-        </Button>
-      </div>
-    );
-  }
 
   const category = getCategory(tool.category);
   const fav = mounted && isFavorite(tool.id);
@@ -84,7 +70,7 @@ export function ToolLayout({ toolId, children }: ToolLayoutProps) {
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <Button variant="outline" size="icon" onClick={share} aria-label="Copy link" title="Copy link">
-            {copied ? <Check className="text-emerald-600" /> : <Link2 />}
+            {copied ? <Check className="text-success" /> : <Link2 />}
           </Button>
           <Button
             variant="outline"
@@ -93,7 +79,7 @@ export function ToolLayout({ toolId, children }: ToolLayoutProps) {
             aria-pressed={fav}
             aria-label={fav ? "Remove from favorites" : "Add to favorites"}
             title={fav ? "Remove from favorites" : "Add to favorites"}
-            className={cn(fav && "text-amber-500 border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10")}
+            className={cn(fav && "text-favorite border-favorite/40 bg-favorite/5 hover:bg-favorite/10")}
           >
             <Star className={cn(fav && "fill-current")} />
           </Button>

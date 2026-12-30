@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform, Toggle } from "@/components/tool";
+import { Button } from "@/components/ui/button";
 
 type By = "alpha" | "natural" | "length" | "numeric" | "random";
 
@@ -81,9 +82,9 @@ export default function TextSorter() {
               />
             </Field>
             {by === "random" ? (
-              <button type="button" onClick={() => setSeed((s) => s + 7919)} className="h-(--control-h) px-2.5 rounded-md border border-border text-xs hover:bg-muted">
+              <Button variant="outline" onClick={() => setSeed((s) => s + 7919)}>
                 Reshuffle
-              </button>
+              </Button>
             ) : (
               <Toggle label="Descending" checked={desc} onChange={setDesc} />
             )}

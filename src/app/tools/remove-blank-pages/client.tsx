@@ -6,7 +6,7 @@ import { PDFDocument } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { Field, PdfProgress, PdfTool, StatusBadge, ToolAlert, ToolPanel, downloadFile, rasterizePages, suffixName, usePdfFile } from "@/components/tool";
+import { Field, PdfProgress, PdfTool, StatusBadge, ToolAlert, ToolPanel, downloadFile, rasterizePages, suffixName, usePdfFile, Tile } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 interface BlankPage {
@@ -105,12 +105,12 @@ export default function RemoveBlankPages() {
           >
             <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2">
               {blankPages!.map((p) => (
-                <button
+                <Tile
                   key={p.index}
-                  type="button"
+                  tone="destructive"
+                  active={p.selected}
                   onClick={() => toggle(p.index)}
-                  aria-pressed={p.selected}
-                  className={cn("relative rounded-md border p-1.5 text-left transition-colors", p.selected ? "border-destructive bg-destructive/5" : "border-border bg-card opacity-60 hover:opacity-100")}
+                  className={cn("relative p-1.5 text-left", !p.selected && "opacity-60 hover:opacity-100")}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.thumbnail} alt={`Page ${p.index + 1}`} className="w-full aspect-[1/1.414] object-contain bg-white rounded-sm border border-border" />
@@ -123,7 +123,7 @@ export default function RemoveBlankPages() {
                       <Check className="w-3 h-3" />
                     </span>
                   )}
-                </button>
+                </Tile>
               ))}
             </div>
           </ToolPanel>

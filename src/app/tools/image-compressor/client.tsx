@@ -18,6 +18,7 @@ import {
   ToolPanel,
   formatBytes,
 } from "@/components/tool";
+import { downloadUrl } from "@/lib/download";
 
 type Format = "image/jpeg" | "image/webp" | "image/png";
 
@@ -91,10 +92,7 @@ export default function ImageCompressor() {
 
   const download = () => {
     if (!result) return;
-    const a = document.createElement("a");
-    a.href = result.url;
-    a.download = `${file?.name.replace(/\.[^.]+$/, "") ?? "compressed"}.${format.split("/")[1]}`;
-    a.click();
+    downloadUrl(result.url, `${file?.name.replace(/\.[^.]+$/, "") ?? "compressed"}.${format.split("/")[1]}`);
   };
 
   const saved = file && result ? Math.round(((file.size - result.size) / file.size) * 100) : 0;

@@ -1,3 +1,5 @@
+import type { ToolId } from "@/lib/tools";
+
 export interface ToolFaq {
   question: string;
   answer: string;
@@ -27,5 +29,5 @@ export interface ToolContent {
   howTo: ToolHowToStep[];
   faqs: ToolFaq[];
   /** Tool ids to cross-link. Falls back to same-category tools if omitted. */
-  related?: string[];
+  related?: ToolId[];
 }

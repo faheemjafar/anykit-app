@@ -18,7 +18,7 @@ export function FavoritesClient() {
     <div className="px-4 md:px-6 py-6 md:py-8 max-w-4xl mx-auto space-y-8">
       <div className="space-y-1">
         <h1 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-          <Star className="w-5 h-5 fill-amber-500 text-amber-500" /> Favorites
+          <Star className="w-5 h-5 fill-favorite text-favorite" /> Favorites
         </h1>
         <p className="text-sm text-muted-foreground">Pinned tools appear in the sidebar and the command palette. Stored on this device.</p>
       </div>

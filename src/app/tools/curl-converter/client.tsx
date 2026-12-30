@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { ClearButton, CodeArea, CodeOutput, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { parseCurl, toAxios, toFetch, toGo, toPhp, toPython, type CurlRequest } from "@/lib/curl";
+import { Button } from "@/components/ui/button";
 
 type Result = null | { error: string } | { r: CurlRequest; tabs: { id: string; label: string; code: string }[] };
 
@@ -40,9 +41,9 @@ export default function CurlConverter() {
           actions={
             <>
               {SAMPLES.map(([label, cmd]) => (
-                <button key={label} type="button" onClick={() => setInput(cmd)} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">
+                <Button key={label} variant="ghost" size="sm" onClick={() => setInput(cmd)} className="text-muted-foreground">
                   {label}
-                </button>
+                </Button>
               ))}
               <ClearButton onClick={() => setInput("")} iconOnly disabled={!input} />
             </>

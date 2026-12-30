@@ -7,14 +7,13 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PdfTool, StatusBadge, ToolPanel, downloadFile, loadPdfJs, suffixName, usePdfFile } from "@/components/tool";
+import { makeId } from "@/lib/random";
 
 interface BookmarkItem {
   id: string;
   title: string;
   page: number;
 }
-
-const makeId = () => Math.random().toString(36).slice(2, 9);
 
 /** Reads the existing outline (flattened, nested titles indented). */
 async function readOutline(file: File): Promise<BookmarkItem[]> {

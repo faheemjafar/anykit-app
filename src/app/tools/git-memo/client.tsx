@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, Field, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type Cmd = { cmd: string; desc: string; danger?: boolean };
@@ -124,16 +124,16 @@ export default function GitCheatSheet() {
                 {s.items.map((i) => {
                   const c = fill(i.cmd);
                   return (
-                    <li key={i.cmd} className="group flex items-start gap-2 px-3.5 py-2">
+                    <ListRow key={i.cmd} size="auto" className="items-start gap-2">
                       <div className="flex-1 min-w-0">
-                        <code className={cn("block font-mono text-[12.5px] break-all", i.danger && "text-red-700 dark:text-red-400")}>{c}</code>
+                        <code className={cn("block font-mono text-[12.5px] break-all", i.danger && "text-destructive")}>{c}</code>
                         <p className="text-xs text-muted-foreground">
                           {i.desc}
                           {i.danger && <StatusBadge tone="error" className="ml-1.5">destructive</StatusBadge>}
                         </p>
                       </div>
                       <CopyButton text={c} iconOnly className="opacity-60 group-hover:opacity-100" />
-                    </li>
+                    </ListRow>
                   );
                 })}
               </ul>

@@ -6,6 +6,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FileDropzone, FileList, FileListItem, formatBytes, OptionsLayout, PrivacyNote, Segmented, Stat, StatGrid, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { downloadBlob } from "@/lib/download";
 
 interface Entry { id: number; file: File; path: string }
 type Level = "store" | "fast" | "normal" | "max";
@@ -67,11 +68,7 @@ export default function FileCompressor() {
 
   const download = () => {
     if (!fresh) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(fresh);
-    a.download = `${name.trim() || "archive"}.zip`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadBlob(fresh, `${name.trim() || "archive"}.zip`);
   };
 
   const options = (
@@ -119,7 +116,7 @@ export default function FileCompressor() {
                 <FileListItem key={e.id} index={i} name={e.path} meta={`${formatBytes(e.file.size)}${smart && PRECOMPRESSED.test(e.path) ? " · stored" : ""}`} onRemove={() => setEntries((x) => x.filter((y) => y.id !== e.id))} />
               ))}
             </FileList>
-            <div className="flex justify-between text-xs text-muted-foreground"><span>{entries.length} files · {formatBytes(total)}</span><button type="button" onClick={() => { setEntries([]); setResult(null); }} className="hover:text-foreground">Clear all</button></div>
+            <div className="flex justify-between text-xs text-muted-foreground"><span>{entries.length} files · {formatBytes(total)}</span><Button variant="ghost" size="xs" onClick={() => { setEntries([]); setResult(null); }}>Clear all</Button></div>
           </>
         )}
       </OptionsLayout>

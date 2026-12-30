@@ -6,6 +6,8 @@ import { PDFDocument } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { FileDropzone, FileList, FileListItem, PrivacyNote, ToolAlert, ToolPanel, Toolbar, ToolbarSpacer, formatBytes } from "@/components/tool";
+import { makeId } from "@/lib/random";
+import { downloadBlob } from "@/lib/download";
 
 interface PDFFile {
   id: string;
@@ -19,8 +21,6 @@ export default function MergePDF() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const generateId = () => Math.random().toString(36).slice(2, 9);
-
   const addFiles = async (newFiles: File[]) => {
     const pdfFiles = newFiles.filter((f) => f.type === "application/pdf");
     if (pdfFiles.length === 0) return;
@@ -29,9 +29,9 @@ export default function MergePDF() {
     for (const file of pdfFiles) {
       try {
         const doc = await PDFDocument.load(await file.arrayBuffer());
-        entries.push({ id: generateId(), file, name: file.name, pageCount: doc.getPageCount() });
+        entries.push({ id: makeId(), file, name: file.name, pageCount: doc.getPageCount() });
       } catch {
-        entries.push({ id: generateId(), file, name: file.name });
+        entries.push({ id: makeId(), file, name: file.name });
       }
     }
     setFiles((prev) => [...prev, ...entries]);
@@ -61,12 +61,7 @@ export default function MergePDF() {
         pages.forEach((page) => merged.addPage(page));
       }
       const bytes = await merged.save();
-      const url = URL.createObjectURL(new Blob([bytes.slice()], { type: "application/pdf" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `merged-${files.length}-pdfs.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(new Blob([bytes.slice()], { type: "application/pdf" }), `merged-${files.length}-pdfs.pdf`);
     } catch (e) {
       setError((e as Error).message || "Failed to merge PDFs.");
     } finally {

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { UAParser } from "ua-parser-js";
 import { ToolLayout } from "@/components/tool-layout";
-import { CopyButton, ToolPanel } from "@/components/tool";
+import { CopyButton, ToolPanel, ListRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 type Nav = Navigator & { deviceMemory?: number; connection?: { effectiveType?: string; downlink?: number; rtt?: number; saveData?: boolean }; userAgentData?: { platform?: string; mobile?: boolean } };
@@ -62,10 +62,10 @@ export default function DeviceInformation() {
             <ToolPanel key={title} title={title}>
               <dl className="divide-y divide-border">
                 {rows.map(([k, v]) => (
-                  <div key={k} className="flex items-center gap-3 px-3.5 h-9 text-[13px]">
+                  <ListRow as="div" key={k} size="sm">
                     <dt className="w-32 shrink-0 text-xs text-muted-foreground">{k}</dt>
                     <dd className="flex-1 font-mono truncate" title={v}>{v}</dd>
-                  </div>
+                  </ListRow>
                 ))}
               </dl>
             </ToolPanel>

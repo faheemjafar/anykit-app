@@ -5,7 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, DownloadButton, Field, OptionsLayout, PrivacyNote, Segmented, SliderField, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, DownloadButton, Field, OptionsLayout, PrivacyNote, Segmented, SliderField, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
 import { randomBytes, randomString } from "@/lib/random";
 
 type Kind = "hex" | "base64url" | "base64" | "alnum" | "base32" | "numeric";
@@ -64,10 +64,10 @@ export default function TokenGenerator() {
         <ToolPanel title={`Tokens · ${tokens.length}`} actions={<><CopyButton text={tokens.join("\n")} label="Copy all" /><DownloadButton content={tokens.join("\n")} filename="tokens.txt" iconOnly /></>}>
           <ul className="divide-y divide-border max-h-[560px] overflow-y-auto custom-scrollbar">
             {tokens.map((t, i) => (
-              <li key={i} className="group flex items-center gap-3 px-3.5 py-2">
+              <ListRow key={i} size="auto">
                 <code className="flex-1 font-mono text-[13px] break-all">{t}</code>
                 <CopyButton text={t} iconOnly className="opacity-60 group-hover:opacity-100" />
-              </li>
+              </ListRow>
             ))}
           </ul>
         </ToolPanel>

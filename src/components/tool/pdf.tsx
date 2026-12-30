@@ -8,6 +8,9 @@ import { FileDropzone } from "./file-dropzone";
 import { FileList, FileListItem, formatBytes } from "./file-list";
 import { PrivacyNote, ToolAlert } from "./status";
 import { ToolPanel } from "./tool-panel";
+import { downloadBlob } from "@/lib/download";
+import { Tile } from "./tile";
+import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                            */
@@ -15,13 +18,7 @@ import { ToolPanel } from "./tool-panel";
 
 /** Triggers a browser download for bytes / a Blob. */
 export function downloadFile(data: Uint8Array | Blob, filename: string, mime = "application/pdf") {
-  const blob = data instanceof Blob ? data : new Blob([data.slice()], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(data instanceof Blob ? data : new Blob([data.slice()], { type: mime }), filename);
 }
 
 /** "report.pdf" + "rotated" → "report-rotated.pdf" */
@@ -384,7 +381,6 @@ export function PagePicker({
     else next.add(n);
     onChange(formatPageList(Array.from(next)));
   };
-  const activeCls = tone === "destructive" ? "bg-destructive text-white border-destructive line-through" : "bg-primary text-primary-foreground border-primary";
 
   return (
     <div className="space-y-2.5">
@@ -400,36 +396,34 @@ export function PagePicker({
           />
         </label>
         <div className="flex items-center gap-1 pb-px">
-          <button type="button" onClick={() => onChange(pageCount ? `1-${pageCount}` : "")} className="h-7 px-2 rounded-md text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+          <Button variant="ghost" size="sm" onClick={() => onChange(pageCount ? `1-${pageCount}` : "")} className="px-2 text-[11px] text-muted-foreground">
             All
-          </button>
-          <button type="button" onClick={() => onChange(formatPageList(Array.from({ length: pageCount }, (_, i) => i + 1).filter((n) => n % 2 === 1)))} className="h-7 px-2 rounded-md text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => onChange(formatPageList(Array.from({ length: pageCount }, (_, i) => i + 1).filter((n) => n % 2 === 1)))} className="px-2 text-[11px] text-muted-foreground">
             Odd
-          </button>
-          <button type="button" onClick={() => onChange(formatPageList(Array.from({ length: pageCount }, (_, i) => i + 1).filter((n) => n % 2 === 0)))} className="h-7 px-2 rounded-md text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => onChange(formatPageList(Array.from({ length: pageCount }, (_, i) => i + 1).filter((n) => n % 2 === 0)))} className="px-2 text-[11px] text-muted-foreground">
             Even
-          </button>
-          <button type="button" onClick={() => onChange("")} className="h-7 px-2 rounded-md text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => onChange("")} className="px-2 text-[11px] text-muted-foreground">
             None
-          </button>
+          </Button>
         </div>
       </div>
       {parsed === null && <p className="text-[11px] text-destructive">Use page numbers and ranges between 1 and {pageCount}, separated by commas.</p>}
       {pageCount > 0 && pageCount <= 400 && (
         <div className="flex flex-wrap gap-1 max-h-48 overflow-y-auto custom-scrollbar p-px">
           {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-            <button
+            <Tile
               key={n}
-              type="button"
+              variant="solid"
+              tone={tone}
+              active={selected.has(n)}
               onClick={() => toggle(n)}
-              aria-pressed={selected.has(n)}
-              className={
-                "w-9 h-8 rounded-sm border text-[11px] font-medium tabular-nums transition-colors " +
-                (selected.has(n) ? activeCls : "border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted")
-              }
+              className={cn("w-9 h-8 rounded-sm text-[11px] font-medium tabular-nums", selected.has(n) && tone === "destructive" && "line-through")}
             >
               {n}
-            </button>
+            </Tile>
           ))}
         </div>
       )}
@@ -455,21 +449,18 @@ export function ChoiceGrid<T extends string | number>({
       {options.map((o) => {
         const active = o.value === value;
         return (
-          <button
+          <Tile
             key={String(o.value)}
-            type="button"
             role="radio"
+            active={active}
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={
-              "flex flex-col items-center justify-center gap-1.5 rounded-md border px-2 py-2.5 text-xs font-medium transition-colors " +
-              (active ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60")
-            }
+            className={cn("flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-medium", !active && "text-muted-foreground hover:text-foreground")}
           >
             {o.icon}
             <span className="text-center leading-tight">{o.label}</span>
             {o.hint && <span className="text-[10.5px] font-normal text-muted-foreground leading-tight">{o.hint}</span>}
-          </button>
+          </Tile>
         );
       })}
     </div>

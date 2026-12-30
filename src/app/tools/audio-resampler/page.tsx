@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/audio-resampler";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("audio-resampler");
+const page = defineToolPage({ id: "audio-resampler", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("audio-resampler");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="audio-resampler" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

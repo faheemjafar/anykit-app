@@ -109,7 +109,7 @@ export default function OTPGenerator() {
                 <p className="font-mono text-5xl font-semibold tracking-wider tabular-nums">{code ? fmt(code) : "••• •••"}</p>
                 {kind === "totp" ? (
                   <>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className={left <= 5 ? "h-full bg-red-500 transition-[width] duration-1000 ease-linear" : "h-full bg-primary transition-[width] duration-1000 ease-linear"} style={{ width: `${(left / p) * 100}%` }} /></div>
+                    <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className={left <= 5 ? "h-full bg-destructive transition-[width] duration-1000 ease-linear" : "h-full bg-primary transition-[width] duration-1000 ease-linear"} style={{ width: `${(left / p) * 100}%` }} /></div>
                     <p className="text-xs text-muted-foreground tabular-nums">Refreshes in {mounted ? left : p}s · next {next ? fmt(next) : ""}</p>
                   </>
                 ) : (

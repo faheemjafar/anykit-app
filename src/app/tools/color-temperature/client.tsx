@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, SliderField, ToolPanel } from "@/components/tool";
+import { OptionsLayout, SliderField, ToolPanel, DataRow, RowButton } from "@/components/tool";
 
 /** Tanner Helland's blackbody approximation (1000–40000 K), accurate to within a few RGB units. */
 function kelvinToRgb(k: number): [number, number, number] {
@@ -45,7 +45,7 @@ export default function ColorTemperature() {
           </div>
           <dl className="divide-y divide-border">
             {[["HEX", hex], ["RGB", `rgb(${rgb.join(", ")})`], ["Mired", `${mired} MK⁻¹`]].map(([a, b]) => (
-              <div key={a} className="group flex items-center gap-3 px-3.5 h-10"><dt className="w-20 text-xs text-muted-foreground">{a}</dt><dd className="flex-1 font-mono text-[13px]">{b}</dd><CopyButton text={b} iconOnly /></div>
+              <DataRow key={a} label={a} value={b} labelClassName="w-20" />
             ))}
           </dl>
         </ToolPanel>
@@ -53,11 +53,11 @@ export default function ColorTemperature() {
           <ul className="grid sm:grid-cols-2 divide-y divide-border">
             {PRESETS.map(([t, label]) => (
               <li key={t}>
-                <button type="button" onClick={() => setK(t)} className="w-full flex items-center gap-3 px-3.5 h-10 text-left text-[13px] hover:bg-muted/60">
+                <RowButton onClick={() => setK(t)}>
                   <span className="w-5 h-5 rounded-sm border border-border" style={{ background: toHex(kelvinToRgb(t)) }} />
                   <span className="w-16 font-mono text-xs">{t} K</span>
                   <span className="text-muted-foreground truncate">{label}</span>
-                </button>
+                </RowButton>
               </li>
             ))}
           </ul>

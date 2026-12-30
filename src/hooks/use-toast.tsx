@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 import { X, CheckCircle, AlertTriangle, AlertCircle, Info } from "lucide-react";
+import { makeId } from "@/lib/random";
 
 export type ToastType = "success" | "error" | "warning" | "info";
 
@@ -30,7 +31,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const toast = useCallback(
     (description: string, options?: Omit<Toast, "id" | "description">) => {
-      const id = Math.random().toString(36).substring(2, 9);
+      const id = makeId();
       const duration = options?.duration ?? 4000;
 
       const newToast: Toast = {
@@ -78,16 +79,16 @@ function ToasterContainer({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: 
     <div className="fixed bottom-16 md:bottom-4 right-4 z-[100] flex flex-col gap-2 w-[calc(100%-2rem)] sm:w-80 pointer-events-none">
       {toasts.map((t) => {
         let Icon = Info;
-        let iconColor = "text-sky-600 dark:text-sky-400";
+        let iconColor = "text-info";
         if (t.type === "success") {
           Icon = CheckCircle;
-          iconColor = "text-emerald-600 dark:text-emerald-400";
+          iconColor = "text-success";
         } else if (t.type === "error") {
           Icon = AlertCircle;
           iconColor = "text-destructive";
         } else if (t.type === "warning") {
           Icon = AlertTriangle;
-          iconColor = "text-amber-600 dark:text-amber-400";
+          iconColor = "text-warning";
         }
 
         return (

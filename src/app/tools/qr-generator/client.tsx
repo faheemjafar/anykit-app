@@ -7,8 +7,8 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { ClearButton, Field, OptionsLayout, Segmented, ToolPanel } from "@/components/tool";
-import { cn } from "@/lib/utils";
+import { ClearButton, Field, OptionsLayout, Segmented, ToolPanel, ColorField, Chip } from "@/components/tool";
+import { downloadBlob, downloadUrl } from "@/lib/download";
 
 const PRESETS = [
   { fg: "#000000", bg: "#ffffff", name: "Classic" },
@@ -46,10 +46,7 @@ export default function QrGenerator() {
         ctx.fillRect(0, 0, size[0], size[0]);
         ctx.drawImage(img, 0, 0, size[0], size[0]);
       }
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `qr-${Date.now()}.png`;
-      a.click();
+      downloadUrl(canvas.toDataURL("image/png"), `qr-${Date.now()}.png`);
     };
     img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(data)));
   };
@@ -57,12 +54,7 @@ export default function QrGenerator() {
   const downloadSvg = () => {
     const data = svgString();
     if (!data) return;
-    const url = URL.createObjectURL(new Blob([data], { type: "image/svg+xml" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `qr-${Date.now()}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([data], { type: "image/svg+xml" }), `qr-${Date.now()}.svg`);
   };
 
   const options = (
@@ -112,21 +104,18 @@ export default function QrGenerator() {
         {PRESETS.map((p) => {
           const active = fgColor === p.fg && bgColor === p.bg;
           return (
-            <button
+            <Chip
               key={p.name}
-              type="button"
+              active={active}
               onClick={() => {
                 setFgColor(p.fg);
                 setBgColor(p.bg);
               }}
-              className={cn(
-                "inline-flex items-center gap-1.5 h-7 pl-1 pr-2.5 rounded-md border text-xs font-medium transition-colors",
-                active ? "border-foreground bg-muted" : "border-border hover:bg-muted/60"
-              )}
+              className="inline-flex items-center gap-1.5 pl-1 font-medium"
             >
               <span className="w-4.5 h-4.5 rounded-sm border border-border" style={{ background: `linear-gradient(135deg, ${p.fg} 50%, ${p.bg} 50%)` }} />
               {p.name}
-            </button>
+            </Chip>
           );
         })}
       </div>
@@ -165,22 +154,5 @@ export default function QrGenerator() {
         </ToolPanel>
       </OptionsLayout>
     </ToolLayout>
-  );
-}
-
-function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <Field label={label}>
-      <div className="flex items-center gap-1.5">
-        <input
-          type="color"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          aria-label={`${label} color`}
-          className="w-8 h-8 rounded-md border border-input bg-card p-0.5 cursor-pointer"
-        />
-        <Input value={value} onChange={(e) => onChange(e.target.value)} className="font-mono uppercase" />
-      </div>
-    </Field>
   );
 }

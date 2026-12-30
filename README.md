@@ -76,7 +76,7 @@ npx tsc --noEmit   # type-check
 ```
 src/
 ├── app/
-│   ├── tools/<tool-id>/         # One folder per tool: page.tsx (metadata) + client.tsx (UI)
+│   ├── tools/<tool-id>/         # One folder per tool: page.tsx (wiring) + client.tsx (UI)
 │   ├── category/[id]/           # Category hub pages
 │   ├── settings/  favorites/    # User preference + favorites pages (local-only)
 │   ├── og/route.tsx             # Dynamic Open Graph images for tools & categories
@@ -86,12 +86,13 @@ src/
 │   ├── shell/                   # Rail, Flyout, TopBar, MobileNav, AppShell, footer
 │   ├── tool/                    # Shared tool primitives (ToolPanel, CodeArea, FileDropzone, …)
 │   ├── ui/                      # shadcn/ui primitives
+│   ├── tool-page.tsx            # Metadata, JSON-LD and guide around every tool
 │   ├── tool-layout.tsx          # Header wrapper every tool renders inside
 │   └── command-palette.tsx      # ⌘K
 ├── content/                     # Server-rendered guide text per tool / category
 ├── hooks/                       # use-settings, use-persistent-tools, use-toast, use-ffmpeg
 └── lib/
-    ├── tools.ts                 # The registry: categories (ordered, with hue) and all tools
+    ├── tools/registry/          # The registry: one file per category (metadata, groups, tools)
     ├── settings.ts              # Settings schema, defaults, boot script
     ├── local-store.ts           # localStorage-backed useSyncExternalStore
     └── seo.ts                   # Metadata + JSON-LD generators
@@ -102,17 +103,19 @@ src/
 Issues and pull requests are welcome.
 
 1. Fork, then `git checkout -b feat/my-tool`.
-2. Make your change; run `npm run lint`, `npx tsc --noEmit` and `npm run build`.
+2. Make your change; run `npm run check` and `npm run build`.
 3. Commit with a conventional message (`feat: add JSON diff visualizer`) and open a PR.
 
 ### Adding a tool
 
-1. Create `src/app/tools/<tool-id>/` with:
-   - `page.tsx` — copy from any existing tool; it wires `generateToolMetadata`, JSON-LD and `ToolSeoContent`.
-   - `client.tsx` — the UI. Wrap it in `<ToolLayout toolId="<tool-id>">` and build the workspace from `@/components/tool` (`ToolPanel`, `SplitLayout`, `OptionsLayout`, `CodeArea`, `FileDropzone`, `FileList`, `Field`, `Segmented`, `Stat`, `CopyButton`, `DownloadButton`, `StatusBadge`, `ToolAlert`, `PrivacyNote`). See `json-formatter`, `merge-pdf`, `qr-generator` or `image-compressor` for reference.
-2. Register it in `src/lib/tools.ts`: `id`, `name`, `description`, `category` (existing id), `icon` (a Lucide name that exists in `components/lucide-icon.tsx`), `path`, `tags`.
-3. Optionally add guide content in `src/content/tools/<tool-id>.ts` — it renders under the tool and feeds the FAQ/HowTo schema.
-4. Keep processing client-side, use exactly one `<Button size="lg">` for the primary action, and check both themes.
+1. Scaffold it (creates the route and the registry entry):
+   ```bash
+   npm run new:tool -- <tool-id> <category> "<Name>" "<Group>"
+   ```
+2. Fill in the description, `icon` and `tags` in `src/lib/tools/registry/<category>.ts`. Icons are typed; add new Lucide names to `src/components/tool-icons.ts`.
+3. Build the UI in `client.tsx` inside `<ToolLayout>` from `@/components/tool` (`ToolPanel`, `SplitLayout`, `OptionsLayout`, `CodeArea`, `FileDropzone`, `Field`, `Segmented`, `Chip`, `CopyButton`, …). See `json-formatter`, `merge-pdf`, `qr-generator` or `image-compressor` for reference.
+4. Optionally add guide content in `src/content/tools/<tool-id>.ts` and pass it to `defineToolPage` in `page.tsx`. It renders under the tool and feeds the FAQ/HowTo schema.
+5. Keep processing client-side, use exactly one `<Button size="lg">` for the primary action, and check both themes.
 
 Conventions for the UI system are in [`AGENTS.md`](AGENTS.md).
 

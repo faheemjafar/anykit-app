@@ -59,7 +59,7 @@ export default function BcryptHash() {
           }
         >
           <Field label="Password" htmlFor="bpw"><Input id="bpw" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="off" className="font-mono" /></Field>
-          {byteLen > 72 && <p className="text-xs text-amber-600 dark:text-amber-400">bcrypt only uses the first 72 bytes — the rest ({byteLen - 72} bytes) is ignored.</p>}
+          {byteLen > 72 && <p className="text-xs text-warning">bcrypt only uses the first 72 bytes — the rest ({byteLen - 72} bytes) is ignored.</p>}
           <SliderField label="Cost factor" value={cost} onChange={setCost} min={4} max={16} format={(v) => `${v} (2^${v} = ${(2 ** v).toLocaleString()} rounds)`} />
           <p className="text-[11px] text-muted-foreground">Each +1 doubles the time. Aim for ~250 ms per hash on your server; 12 is a common default today.</p>
           {result && a && (
@@ -86,7 +86,7 @@ export default function BcryptHash() {
           <Field label="bcrypt hash" htmlFor="vh"><Input id="vh" value={vHash} onChange={(e) => setVHash(e.target.value)} placeholder="$2b$12$…" className="font-mono" /></Field>
           {vHash.trim() && !vA && <p className="text-xs text-destructive">Not a valid bcrypt hash (expected 60 characters starting with $2a$, $2b$ or $2y$).</p>}
           {v !== null && (
-            <p className={v ? "flex items-center gap-1.5 text-sm font-medium text-emerald-600 dark:text-emerald-400" : "flex items-center gap-1.5 text-sm font-medium text-destructive"}>
+            <p className={v ? "flex items-center gap-1.5 text-sm font-medium text-success" : "flex items-center gap-1.5 text-sm font-medium text-destructive"}>
               {v ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />} {v ? "Password matches" : "Password does not match"}
             </p>
           )}

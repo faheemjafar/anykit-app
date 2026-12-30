@@ -1,7 +1,7 @@
 "use client";
 
 import { ToolLayout } from "@/components/tool-layout";
-import { BodyFields, OptionsLayout, Stat, StatGrid, StatusBadge, ToolPanel, useBody } from "@/components/tool";
+import { BodyFields, OptionsLayout, Stat, StatGrid, StatusBadge, ToolPanel, useBody, ListRow } from "@/components/tool";
 
 const BANDS = [
   { max: 16, label: "Severely underweight", tone: "error" as const, color: "bg-sky-600" },
@@ -63,10 +63,10 @@ export default function BMICalculator() {
               <ToolPanel title={`Ideal weight estimates (${male ? "male" : "female"})`}>
                 <ul className="divide-y divide-border">
                   {formulas.map(([n, v, d]) => (
-                    <li key={n} className="flex items-center gap-3 px-3.5 h-11">
+                    <ListRow key={n} size="lg">
                       <div className="flex-1 min-w-0"><p className="text-[13px]">{n}</p><p className="text-[11px] text-muted-foreground">{d}</p></div>
                       <span className="font-mono text-sm tabular-nums">{w(v)}</span>
-                    </li>
+                    </ListRow>
                   ))}
                 </ul>
               </ToolPanel>

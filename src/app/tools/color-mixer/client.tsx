@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { interpolate } from "culori";
 import { ToolLayout } from "@/components/tool-layout";
-import { ColorField, CopyButton, Field, OptionsLayout, Segmented, SliderField, ToolPanel } from "@/components/tool";
+import { ColorField, CopyButton, Field, OptionsLayout, Segmented, SliderField, ToolPanel, ScaleSwatch } from "@/components/tool";
 import { hex, parseColor } from "@/lib/color";
 
 type Space = "oklab" | "oklch" | "rgb" | "lab" | "hsl";
@@ -61,9 +61,9 @@ export default function ColorMixer() {
             <ToolPanel title="Scale" actions={<CopyButton getText={() => scale.join("\n")} label="Copy all" />}>
               <div className="flex">
                 {scale.map((s, i) => (
-                  <button key={i} type="button" onClick={() => setRatio(Math.round((i / (steps - 1)) * 100))} className="group flex-1 h-20 flex items-end justify-center pb-1.5" style={{ background: s }} title={s}>
-                    <span className="text-[10px] font-mono rounded bg-black/40 px-1 text-white opacity-0 group-hover:opacity-100">{s}</span>
-                  </button>
+                  <ScaleSwatch key={i} color={s} onClick={() => setRatio(Math.round((i / (steps - 1)) * 100))} title={s}>
+                    <span className="text-[10px] font-mono rounded bg-black/40 px-1 text-white reveal-on-hover">{s}</span>
+                  </ScaleSwatch>
                 ))}
               </div>
             </ToolPanel>

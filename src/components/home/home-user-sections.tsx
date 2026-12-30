@@ -39,7 +39,7 @@ export function HomeUserSections() {
       {favoriteTools.length > 0 && (
         <section className="space-y-2">
           <SectionHeader
-            icon={<Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />}
+            icon={<Star className="w-3.5 h-3.5 fill-favorite text-favorite" />}
             title="Favorites"
             count={favoriteTools.length}
             action={

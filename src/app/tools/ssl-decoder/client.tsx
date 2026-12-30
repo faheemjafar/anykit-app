@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
-import { ClearButton, CodeArea, CopyButton, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, StatusBadge, ToolAlert, ToolPanel, ListRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 import { decodePem, type Decoded } from "@/lib/x509";
 
@@ -32,17 +32,17 @@ function Cert({ d, index, total, now }: { d: Decoded; index: number; total: numb
     >
       <dl className="divide-y divide-border">
         {rows.map(([k, v]) => (
-          <div key={k} className="group flex items-start gap-3 px-3.5 py-2">
+          <ListRow as="div" key={k} size="auto" className="items-start">
             <dt className="w-36 shrink-0 text-xs text-muted-foreground pt-0.5">{k}</dt>
             <dd className="flex-1 min-w-0 font-mono text-[12.5px] break-all">{v}</dd>
-            <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-          </div>
+            <CopyButton text={v} reveal />
+          </ListRow>
         ))}
         {d.san.length > 0 && (
-          <div className="flex items-start gap-3 px-3.5 py-2">
+          <ListRow as="div" size="auto" className="items-start">
             <dt className="w-36 shrink-0 text-xs text-muted-foreground pt-0.5">Subject alt names ({d.san.length})</dt>
             <dd className="flex-1 flex flex-wrap gap-1">{d.san.map((s) => <StatusBadge key={s}>{s}</StatusBadge>)}</dd>
-          </div>
+          </ListRow>
         )}
       </dl>
     </ToolPanel>

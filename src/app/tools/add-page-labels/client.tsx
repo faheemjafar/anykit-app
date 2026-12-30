@@ -7,6 +7,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, PdfTool, PositionPicker, ToolPanel, downloadFile, placeText, suffixName, usePdfFile, type HAlign, type VAlign } from "@/components/tool";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type LabelStyle = "decimal" | "roman" | "roman-upper" | "letters" | "letters-upper";
 
@@ -176,17 +177,17 @@ export default function AddPageLabels() {
                   <Input value={rule.pageRange} onChange={(e) => updateRule(rule.id, { pageRange: e.target.value })} placeholder="all" className="font-mono" />
                 </Field>
                 <Field label="Style">
-                  <select
+                  <NativeSelect
                     value={rule.style}
                     onChange={(e) => updateRule(rule.id, { style: e.target.value as LabelStyle })}
-                    className="h-(--control-h) w-full rounded-md border border-input bg-transparent px-2 text-xs dark:bg-input/30"
+                    className="w-full"
                   >
                     {STYLES.map((s) => (
                       <option key={s.value} value={s.value}>
                         {s.label}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </Field>
                 <Field label="Prefix">
                   <Input value={rule.prefix} onChange={(e) => updateRule(rule.id, { prefix: e.target.value })} placeholder="e.g. A-" />

@@ -5,9 +5,8 @@ import { CronExpressionParser } from "cron-parser";
 import cronstrue from "cronstrue";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { CopyButton, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel, Toggle, ListRow, MenuButton } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
-import { cn } from "@/lib/utils";
 
 const PRESETS: [string, string][] = [
   ["Every minute", "* * * * *"],
@@ -77,10 +76,10 @@ export default function CrontabGenerator() {
       <ul className="space-y-0.5">
         {PRESETS.map(([label, e]) => (
           <li key={e}>
-            <button type="button" onClick={() => setExpr(e)} className={cn("w-full flex items-center justify-between gap-2 h-8 px-2.5 rounded-md text-[13px] text-left", normalized === e ? "bg-accent text-accent-foreground" : "hover:bg-muted")}>
+            <MenuButton active={normalized === e} onClick={() => setExpr(e)} className="w-full justify-between">
               <span className="truncate">{label}</span>
               <code className="font-mono text-[11px] text-muted-foreground">{e}</code>
-            </button>
+            </MenuButton>
           </li>
         ))}
       </ul>
@@ -121,10 +120,10 @@ export default function CrontabGenerator() {
           <ToolPanel title={`Next ${result.next.length} runs`} actions={<StatusBadge>{zone}</StatusBadge>}>
             <ol className="divide-y divide-border">
               {result.next.map((d, i) => (
-                <li key={i} className="flex items-center gap-3 px-3.5 h-9 text-[13px]">
+                <ListRow key={i} size="sm">
                   <span className="w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
                   <span className="font-mono tabular-nums">{fmt(d)}</span>
-                </li>
+                </ListRow>
               ))}
             </ol>
           </ToolPanel>

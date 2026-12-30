@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Download } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ChoiceGrid, ImageTool, Segmented, ToolPanel, baseName, canvasToBlob, useImageFile } from "@/components/tool";
+import { ChoiceGrid, ImageTool, Segmented, ToolPanel, baseName, canvasToBlob, useImageFile, Tile } from "@/components/tool";
 import { cn } from "@/lib/utils";
+import { downloadBlob } from "@/lib/download";
 
 /**
  * Colour-vision deficiency simulation matrices (Machado, Oliveira & Fernandes 2009,
@@ -53,11 +54,7 @@ export default function ColorBlindnessSimulator() {
     ctx.filter = filterFor(active);
     ctx.drawImage(image.img, 0, 0);
     const blob = await canvasToBlob(c, "image/png");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${baseName(image.file)}-${active}.png`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    downloadBlob(blob, `${baseName(image.file)}-${active}.png`);
   };
 
   const shown = layout === "grid" ? TYPES : TYPES.filter((t) => t.id === active);
@@ -92,10 +89,10 @@ export default function ColorBlindnessSimulator() {
             <div className={cn("p-3 grid gap-3", layout === "grid" ? "sm:grid-cols-2 xl:grid-cols-3" : "")}>
               {shown.map((t) => (
                 <figure key={t.id} className={cn("rounded-md border overflow-hidden bg-muted/30", t.id === active && layout === "grid" ? "border-primary" : "border-border")}>
-                  <button type="button" onClick={() => setActive(t.id)} className="block w-full">
+                  <Tile variant="flat" active={t.id === active} onClick={() => setActive(t.id)} className="block w-full">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={image.url!} alt={t.name} className={cn("w-full object-contain", layout === "grid" ? "max-h-56" : "max-h-[60vh]")} style={{ filter: filterFor(t.id) }} />
-                  </button>
+                  </Tile>
                   <figcaption className="flex items-center justify-between px-2.5 h-8 border-t border-border text-xs bg-card">
                     <span className="font-medium">{t.name}</span>
                     <span className="text-muted-foreground">{t.desc.split(" · ")[1] ?? ""}</span>

@@ -134,7 +134,7 @@ export default function ColorPaletteExtractor() {
                   <span className="w-6 h-6 rounded-sm border border-border" style={{ background: h }} />
                   <code className="font-mono text-xs">{h}</code>
                   <CopyButton text={h} iconOnly className="size-6" />
-                  <button type="button" onClick={() => setPicked((p) => p.filter((x) => x !== h))} aria-label="Remove" className="text-muted-foreground hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <Button variant="ghost" size="icon-xs" onClick={() => setPicked((p) => p.filter((x) => x !== h))} aria-label="Remove" className="text-muted-foreground hover:text-destructive"><X /></Button>
                 </span>
               ))}
             </div>
@@ -149,7 +149,7 @@ export default function ColorPaletteExtractor() {
                 {all.map((c) => (
                   <div key={c} className="group relative flex-1 flex items-end justify-center pb-2" style={{ background: c, color: readableOn(c) }}>
                     <code className="font-mono text-[11px] opacity-80 group-hover:opacity-100">{c}</code>
-                    <CopyButton text={c} iconOnly className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 bg-transparent border-current/20" />
+                    <CopyButton text={c} iconOnly className="absolute top-1.5 right-1.5 reveal-on-hover bg-transparent border-current/20" />
                   </div>
                 ))}
               </div>

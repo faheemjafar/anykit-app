@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, ToolPanel } from "@/components/tool";
+import { CopyButton, ToolPanel, RowButton } from "@/components/tool";
 
 const SCALES = {
   c: { name: "Celsius", symbol: "°C", toC: (v: number) => v, fromC: (c: number) => c },
@@ -57,12 +57,12 @@ export default function TemperatureConverter() {
           <ul className="divide-y divide-border">
             {REFERENCES.map(([label, c]) => (
               <li key={label}>
-                <button type="button" onClick={() => setSource({ scale: "c", text: String(c) })} className="w-full flex items-center gap-3 px-3.5 h-10 text-sm hover:bg-muted/60 text-left">
+                <RowButton onClick={() => setSource({ scale: "c", text: String(c) })}>
                   <span className="flex-1">{label}</span>
                   <span className="font-mono text-xs tabular-nums text-muted-foreground">
                     {fmt(c)} °C · {fmt(SCALES.f.fromC(c))} °F · {fmt(SCALES.k.fromC(c))} K
                   </span>
-                </button>
+                </RowButton>
               </li>
             ))}
           </ul>

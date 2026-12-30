@@ -1,20 +1,7 @@
-import { generateToolMetadata } from "@/lib/seo";
-import { generateToolJsonLd } from "@/lib/seo";
-import ExtractAudioClient from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("extract-audio");
+const page = defineToolPage({ id: "extract-audio", Client });
 
-export default function ExtractAudio() {
-  const jsonLd = generateToolJsonLd("extract-audio");
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <ExtractAudioClient />
-      <ToolSeoContent toolId="extract-audio" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

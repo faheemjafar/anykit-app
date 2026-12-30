@@ -6,7 +6,7 @@ import { Eye, EyeOff, Lightbulb, TriangleAlert } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PrivacyNote, StatusBadge, ToolPanel } from "@/components/tool";
+import { PrivacyNote, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 const LABELS = ["Very weak", "Weak", "Fair", "Strong", "Very strong"];
@@ -64,10 +64,10 @@ export default function PasswordStrengthAnalyzer() {
             <ToolPanel title="Time to crack">
               <ul className="divide-y divide-border">
                 {scenarios.map(([k, rate, t]) => (
-                  <li key={k} className="flex items-center gap-3 px-3.5 h-11">
+                  <ListRow key={k} size="lg">
                     <div className="flex-1 min-w-0"><p className="text-[13px]">{k}</p><p className="text-[11px] text-muted-foreground">{rate}</p></div>
                     <span className="font-medium text-sm">{t}</span>
-                  </li>
+                  </ListRow>
                 ))}
               </ul>
             </ToolPanel>

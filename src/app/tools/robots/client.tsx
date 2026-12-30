@@ -65,7 +65,7 @@ export default function RobotsGenerator() {
       <Field label="Test a path (User-agent: *)" htmlFor="tp">
         <Input id="tp" value={testPath} onChange={(e) => setTestPath(e.target.value)} className="font-mono" />
       </Field>
-      <p className={verdict ? "text-xs font-medium text-emerald-600 dark:text-emerald-400" : "text-xs font-medium text-destructive"}>
+      <p className={verdict ? "text-xs font-medium text-success" : "text-xs font-medium text-destructive"}>
         {verdict ? "Allowed" : "Blocked"}{matching[0] ? ` by “${matching[0].allow ? "Allow" : "Disallow"}: ${matching[0].p}”` : " (no matching rule)"}
       </p>
       <p className="text-[11px] text-muted-foreground">robots.txt controls crawling, not indexing — use a noindex meta tag to keep a page out of results.</p>

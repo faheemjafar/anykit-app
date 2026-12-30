@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { UAParser } from "ua-parser-js";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ClearButton, CodeArea, CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, StatusBadge, ToolPanel, Chip, ListRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const SAMPLES: [string, string][] = [
@@ -51,9 +51,9 @@ export default function UserAgentParser() {
           footer={
             <div className="flex flex-wrap gap-1">
               {SAMPLES.map(([l, s]) => (
-                <button key={l} type="button" onClick={() => setInput(s)} className="h-6 px-2 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-foreground">
+                <Chip key={l} onClick={() => setInput(s)} size="sm">
                   {l}
-                </button>
+                </Chip>
               ))}
             </div>
           }
@@ -74,10 +74,10 @@ export default function UserAgentParser() {
                 <ToolPanel key={title} title={title}>
                   <dl className="divide-y divide-border">
                     {fields.map(([k, v]) => (
-                      <div key={k} className="flex items-center gap-3 px-3.5 h-9 text-[13px]">
+                      <ListRow as="div" key={k} size="sm">
                         <dt className="w-24 text-xs text-muted-foreground">{k}</dt>
                         <dd className="flex-1 font-mono truncate">{v || <span className="text-muted-foreground">—</span>}</dd>
-                      </div>
+                      </ListRow>
                     ))}
                   </dl>
                 </ToolPanel>

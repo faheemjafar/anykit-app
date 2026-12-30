@@ -6,7 +6,7 @@ import { PDFDocument } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { ChoiceGrid, Field, FieldGrid, PdfTool, Segmented, downloadFile, suffixName, usePdfFile } from "@/components/tool";
+import { ChoiceGrid, Field, FieldGrid, PdfTool, Segmented, downloadFile, suffixName, usePdfFile, SwatchButton } from "@/components/tool";
 
 type Position = "bottom-right" | "bottom-left" | "center" | "top-right" | "top-left";
 type Pages = "all" | "first" | "last";
@@ -161,15 +161,7 @@ export default function SignPDF() {
                   <Field label="Ink" inline>
                     <div className="flex gap-1.5">
                       {["#111827", "#1e3a8a", "#7f1d1d"].map((c) => (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => setInk(c)}
-                          aria-label={`Ink ${c}`}
-                          aria-pressed={ink === c}
-                          style={{ background: c }}
-                          className={"w-6 h-6 rounded-full " + (ink === c ? "ring-2 ring-primary ring-offset-2 ring-offset-card" : "")}
-                        />
+                        <SwatchButton key={c} color={c} active={ink === c} onClick={() => setInk(c)} aria-label={`Ink ${c}`} className="w-6 h-6 rounded-full border-0" />
                       ))}
                     </div>
                   </Field>

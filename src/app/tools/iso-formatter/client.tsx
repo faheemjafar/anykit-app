@@ -5,7 +5,7 @@ import { Clock } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, ToolPanel } from "@/components/tool";
+import { OptionsLayout, ToolPanel, DataRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
@@ -97,11 +97,7 @@ function Formatter() {
           <ToolPanel title="Formats">
             <dl className="divide-y divide-border">
               {rows.map(([k, v]) => (
-                <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                  <dt className="w-44 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                  <dd className="flex-1 font-mono text-[13px] truncate">{v}</dd>
-                  <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                </div>
+                <DataRow key={k} label={k} value={v} labelClassName="w-44" />
               ))}
             </dl>
           </ToolPanel>

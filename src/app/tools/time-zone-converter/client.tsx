@@ -6,7 +6,7 @@ import { Clock, Plus, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, OptionsLayout, Segmented, ToolPanel } from "@/components/tool";
+import { CopyButton, Field, OptionsLayout, Segmented, ToolPanel, ListRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 const ALL_ZONES: string[] = (() => {
@@ -149,7 +149,7 @@ function Converter() {
                 const hour = Number(formatInTimeZone(instant, tz, "H"));
                 const text = `${formatInTimeZone(instant, tz, `${fmt}, EEE d MMM yyyy`)} (${pretty(tz)})`;
                 return (
-                  <li key={tz} className="group flex items-center gap-3 px-3.5 h-14">
+                  <ListRow key={tz} className="h-14">
                     <span className={"w-2 h-2 rounded-full shrink-0 " + (hour >= 8 && hour < 18 ? "bg-emerald-500" : hour >= 6 && hour < 22 ? "bg-amber-500" : "bg-stone-400")} title={hour >= 8 && hour < 18 ? "Working hours" : hour >= 6 && hour < 22 ? "Evening / morning" : "Night"} />
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-medium truncate">{pretty(tz)}</p>
@@ -162,11 +162,11 @@ function Converter() {
                         {diff !== 0 && <span className="ml-1 font-medium text-foreground">{diff > 0 ? `+${diff}` : diff} day</span>}
                       </p>
                     </div>
-                    <CopyButton text={text} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                    <Button variant="ghost" size="icon-sm" onClick={() => setTargets((t) => t.filter((x) => x !== tz))} aria-label={`Remove ${tz}`} className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-muted-foreground">
+                    <CopyButton text={text} reveal />
+                    <Button variant="ghost" size="icon-sm" onClick={() => setTargets((t) => t.filter((x) => x !== tz))} aria-label={`Remove ${tz}`} className="reveal-on-hover text-muted-foreground">
                       <X />
                     </Button>
-                  </li>
+                  </ListRow>
                 );
               })}
             </ul>

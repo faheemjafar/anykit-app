@@ -5,7 +5,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChoiceGrid, CopyButton, Field, OptionsLayout, ToolPanel } from "@/components/tool";
+import { ChoiceGrid, CopyButton, Field, OptionsLayout, ToolPanel, ListRow, RowAction } from "@/components/tool";
 
 const PRESETS = [
   { label: "Widescreen", ratio: "16:9" },
@@ -91,9 +91,9 @@ export default function AspectRatioCalculator() {
         </div>
       </Field>
       {fromDims && !matchesRatio && (
-        <button type="button" onClick={() => { const [a, b] = fromDims.exact.split(":"); setRatioW(a); setRatioH(b); }} className="w-full text-left rounded-md border border-border px-2.5 py-2 text-xs hover:bg-muted">
+        <Button variant="outline" onClick={() => { const [a, b] = fromDims.exact.split(":"); setRatioW(a); setRatioH(b); }} className="block w-full h-auto py-2 text-left whitespace-normal">
           {width} × {height} is <strong className="font-mono">{fromDims.nice ? fromDims.exact : `${fromDims.decimal}:1`}</strong> — use this ratio
-        </button>
+        </Button>
       )}
       <p className="text-[11px] text-muted-foreground">Change width or height and the other updates to keep the ratio.</p>
     </ToolPanel>
@@ -133,12 +133,12 @@ export default function AspectRatioCalculator() {
                   const H = rw >= rh ? Math.round((w * rh) / rw) : w;
                   const label = `${W} × ${H}`;
                   return (
-                    <li key={w} className="group flex items-center gap-3 px-3.5 h-9 text-sm">
-                      <button type="button" onClick={() => { setWidth(String(W)); setHeight(String(H)); }} className="flex-1 text-left font-mono tabular-nums hover:text-primary">
+                    <ListRow key={w} size="sm">
+                      <RowAction onClick={() => { setWidth(String(W)); setHeight(String(H)); }} className="font-mono tabular-nums">
                         {label}
-                      </button>
-                      <CopyButton text={label} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                    </li>
+                      </RowAction>
+                      <CopyButton text={label} reveal />
+                    </ListRow>
                   );
                 })}
             </ul>

@@ -5,8 +5,9 @@ import { ArrowLeftRight } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, ToolPanel } from "@/components/tool";
+import { CopyButton, OptionsLayout, ToolPanel, MenuButton, RowAction, ListRow } from "@/components/tool";
 import { cn } from "@/lib/utils";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type Unit = { name: string; symbol: string; factor?: number; to?: (v: number) => number; from?: (v: number) => number };
 type Category = { label: string; units: Record<string, Unit> };
@@ -186,22 +187,22 @@ export default function UnitConverter() {
   };
 
   const select = (val: string, set: (v: string) => void, id: string) => (
-    <select id={id} value={val} onChange={(e) => set(e.target.value)} className="h-10 w-full rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+    <NativeSelect id={id} value={val} onChange={(e) => set(e.target.value)} className="h-10 w-full">
       {Object.entries(units).map(([k, u]) => (
         <option key={k} value={k}>
           {u.name} ({u.symbol})
         </option>
       ))}
-    </select>
+    </NativeSelect>
   );
 
   const options = (
     <ToolPanel title="Category" bodyClassName="p-1.5">
       <div className="grid grid-cols-3 lg:grid-cols-1 gap-0.5">
         {(Object.keys(CATEGORIES) as CatKey[]).map((c) => (
-          <button key={c} type="button" onClick={() => pickCat(c)} className={cn("h-8 px-2.5 rounded-md text-left text-[13px] transition-colors", c === cat ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+          <MenuButton key={c} active={c === cat} onClick={() => pickCat(c)}>
             {CATEGORIES[c].label}
-          </button>
+          </MenuButton>
         ))}
       </div>
     </ToolPanel>
@@ -240,13 +241,13 @@ export default function UnitConverter() {
           <ToolPanel title={`${fmt(num)} ${units[from].symbol} in every unit`}>
             <ul className="grid sm:grid-cols-2 divide-y divide-border sm:[&>li:nth-child(odd)]:border-r sm:[&>li]:border-border">
               {all.map(({ k, u, v }) => (
-                <li key={k} className={cn("group flex items-center gap-3 px-3.5 h-10", k === to && "bg-accent/40")}>
-                  <button type="button" onClick={() => setTo(k)} className="flex-1 min-w-0 text-left">
+                <ListRow key={k} className={cn(k === to && "bg-accent/40")}>
+                  <RowAction onClick={() => setTo(k)}>
                     <span className="block font-mono text-[13px] tabular-nums truncate">{fmt(v)}</span>
-                  </button>
+                  </RowAction>
                   <span className="text-xs text-muted-foreground truncate">{u.name}</span>
-                  <CopyButton text={String(Number(v.toPrecision(12)))} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                </li>
+                  <CopyButton text={String(Number(v.toPrecision(12)))} reveal />
+                </ListRow>
               ))}
             </ul>
           </ToolPanel>

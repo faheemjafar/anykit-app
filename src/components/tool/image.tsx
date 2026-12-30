@@ -8,6 +8,7 @@ import { formatBytes } from "./file-list";
 import { Segmented } from "./fields";
 import { PrivacyNote, StatusBadge, ToolAlert } from "./status";
 import { OptionsLayout, ToolPanel } from "./tool-panel";
+import { downloadUrl } from "@/lib/download";
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                            */
@@ -170,10 +171,7 @@ export function useImageFile(onLoaded?: (img: HTMLImageElement, file: File) => v
 }
 
 export function downloadResult(r: ImageResult) {
-  const a = document.createElement("a");
-  a.href = r.url;
-  a.download = r.filename;
-  a.click();
+  downloadUrl(r.url, r.filename);
 }
 
 /* ------------------------------------------------------------------ */

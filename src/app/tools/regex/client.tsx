@@ -4,8 +4,8 @@ import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { CodeArea, CopyButton, Field, OptionsLayout, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
-import { cn } from "@/lib/utils";
+import { CodeArea, CopyButton, Field, OptionsLayout, StatusBadge, ToolAlert, ToolPanel, RowButton } from "@/components/tool";
+import { Button } from "@/components/ui/button";
 
 interface RegexPattern { name: string; pattern: string; description: string; }
 
@@ -94,14 +94,10 @@ export default function RegexTester() {
         <ul className="divide-y divide-border">
           {commonPatterns.map((p) => (
             <li key={p.name}>
-              <button
-                type="button"
-                onClick={() => setPattern(p.pattern)}
-                className={cn("w-full text-left px-3 py-2 hover:bg-muted/60 transition-colors", pattern === p.pattern && "bg-accent/50")}
-              >
+              <RowButton active={pattern === p.pattern} onClick={() => setPattern(p.pattern)} size="auto" className="block px-3">
                 <p className="text-[13px] font-medium">{p.name}</p>
                 <p className="text-[11px] text-muted-foreground">{p.description}</p>
-              </button>
+              </RowButton>
             </li>
           ))}
         </ul>
@@ -160,7 +156,7 @@ export default function RegexTester() {
                   <span className="flex-1 truncate">{m[0] || <span className="text-muted-foreground">(empty)</span>}</span>
                   <span className="text-[11px] text-muted-foreground tabular-nums">@{m.index}</span>
                   {m.length > 1 && <span className="text-[11px] text-muted-foreground">{m.length - 1} group{m.length > 2 ? "s" : ""}</span>}
-                  <CopyButton text={m[0]} iconOnly className="opacity-0 group-hover:opacity-100" />
+                  <CopyButton text={m[0]} iconOnly className="reveal-on-hover" />
                 </li>
               ))}
             </ul>
@@ -175,9 +171,9 @@ export default function RegexTester() {
                 <ul className="space-y-0.5">
                   {g.items.map(([tok, desc]) => (
                     <li key={tok} className="flex items-baseline gap-2 text-[12.5px]">
-                      <button type="button" onClick={() => setPattern((p) => (g.title === "Common patterns" ? tok : p + tok.split(" ")[0]))} className="shrink-0 font-mono text-primary hover:underline text-left">
+                      <Button variant="link" size="inline" onClick={() => setPattern((p) => (g.title === "Common patterns" ? tok : p + tok.split(" ")[0]))} className="font-mono font-normal text-left whitespace-normal">
                         {tok}
-                      </button>
+                      </Button>
                       <span className="text-muted-foreground">{desc}</span>
                     </li>
                   ))}

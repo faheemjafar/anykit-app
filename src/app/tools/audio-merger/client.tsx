@@ -24,6 +24,8 @@ import {
   formatDuration,
   type AudioFormat,
 } from "@/components/tool";
+import { makeId } from "@/lib/random";
+import { downloadUrl } from "@/lib/download";
 
 interface Track {
   id: string;
@@ -31,8 +33,6 @@ interface Track {
   duration: number;
 }
 type Join = "direct" | "gap" | "crossfade";
-
-const makeId = () => Math.random().toString(36).slice(2, 9);
 
 function probe(file: File): Promise<number> {
   return new Promise((res) => {
@@ -222,7 +222,7 @@ export default function AudioMerger() {
             footer={
               <>
                 <span className="flex-1" />
-                <Button variant="outline" onClick={() => { const a = document.createElement("a"); a.href = result.url; a.download = `merged.${format}`; a.click(); }}>
+                <Button variant="outline" onClick={() => downloadUrl(result.url, `merged.${format}`)}>
                   <Download /> Download {AUDIO_FORMATS[format].label}
                 </Button>
               </>

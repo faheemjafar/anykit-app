@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, OptionsLayout, StatusBadge, ToolPanel, Chip, ListRow, DataRow } from "@/components/tool";
 
 const UNITS: { key: string; label: string; s: number; aliases: string[] }[] = [
   { key: "ms", label: "Milliseconds", s: 0.001, aliases: ["ms", "msec", "millisecond", "milliseconds"] },
@@ -86,9 +86,9 @@ export default function TimeDurationConverter() {
   const options = (
     <ToolPanel title="Examples" bodyClassName="p-2 flex flex-wrap gap-1">
       {EXAMPLES.map((e) => (
-        <button key={e} type="button" onClick={() => setInput(e)} className="h-7 px-2.5 rounded-md border border-border font-mono text-xs text-muted-foreground hover:text-foreground hover:bg-muted">
+        <Chip key={e} onClick={() => setInput(e)} className="font-mono">
           {e}
-        </button>
+        </Chip>
       ))}
     </ToolPanel>
   );
@@ -107,11 +107,7 @@ export default function TimeDurationConverter() {
             <ToolPanel title="Formats" actions={<StatusBadge>{breakdown(secs)}</StatusBadge>}>
               <dl className="divide-y divide-border">
                 {formats.map(([k, v]) => (
-                  <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                    <dt className="w-32 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                    <dd className="flex-1 font-mono text-[13px] truncate">{v}</dd>
-                    <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                  </div>
+                  <DataRow key={k} label={k} value={v} labelClassName="w-32" />
                 ))}
               </dl>
             </ToolPanel>
@@ -120,11 +116,11 @@ export default function TimeDurationConverter() {
                 {UNITS.map((u) => {
                   const v = fmt(secs / u.s);
                   return (
-                    <li key={u.key} className="group flex items-center gap-3 px-3.5 h-10">
+                    <ListRow key={u.key}>
                       <span className="flex-1 font-mono text-[13px] tabular-nums truncate">{v}</span>
                       <span className="text-xs text-muted-foreground">{u.label}</span>
-                      <CopyButton text={v.replace(/,/g, "")} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                    </li>
+                      <CopyButton text={v.replace(/,/g, "")} reveal />
+                    </ListRow>
                   );
                 })}
               </ul>

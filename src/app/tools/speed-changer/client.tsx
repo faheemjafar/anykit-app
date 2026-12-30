@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Gauge } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
-import { AudioFormatField, Field, MediaTool, Segmented, SliderField, audioFormatFor, audioOutput, formatDuration, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, Field, MediaTool, Segmented, SliderField, audioFormatFor, audioOutput, formatDuration, useMediaFile, type AudioFormat, Chip } from "@/components/tool";
 
 const PRESETS = [0.5, 0.75, 0.9, 1.1, 1.25, 1.5, 2];
 
@@ -49,9 +49,9 @@ export default function SpeedChanger() {
             <SliderField label="Speed" value={speed} onChange={setSpeed} min={0.25} max={4} step={0.05} format={(v) => `${v.toFixed(2)}×`} />
             <div className="flex flex-wrap gap-1">
               {PRESETS.map((p) => (
-                <button key={p} type="button" onClick={() => setSpeed(p)} className={"h-6 px-2 rounded-sm border text-[11px] " + (speed === p ? "border-primary bg-accent" : "border-border text-muted-foreground hover:text-foreground")}>
+                <Chip key={p} onClick={() => setSpeed(p)} active={speed === p} size="sm">
                   {p}×
-                </button>
+                </Chip>
               ))}
             </div>
             <Field label="Pitch" hint={pitch === "keep" ? "Time-stretch: voices sound natural." : `Tape-style: pitch moves ${semis >= 0 ? "up" : "down"} ${Math.abs(semis).toFixed(1)} semitones.`}>

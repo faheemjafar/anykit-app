@@ -1,17 +1,7 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("line-numbers");
+const page = defineToolPage({ id: "line-numbers", Client });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("line-numbers");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="line-numbers" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

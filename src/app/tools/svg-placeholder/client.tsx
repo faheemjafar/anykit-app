@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeOutput, ColorField, DownloadButton, Field, FieldGrid, OptionsLayout, SliderField, ToolPanel } from "@/components/tool";
+import { CodeOutput, ColorField, DownloadButton, Field, FieldGrid, OptionsLayout, SliderField, ToolPanel, Chip } from "@/components/tool";
 
 const SIZES = [
   ["1200×630", 1200, 630],
@@ -39,9 +39,9 @@ export default function SVGPlaceholderGenerator() {
     <ToolPanel title="Placeholder" bodyClassName="p-3 space-y-4">
       <div className="flex flex-wrap gap-1">
         {SIZES.map(([l, w, h]) => (
-          <button key={l} type="button" onClick={() => { setWidth(w); setHeight(h); }} className="h-6 px-2 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted">
+          <Chip key={l} onClick={() => { setWidth(w); setHeight(h); }} size="sm">
             {l}
-          </button>
+          </Chip>
         ))}
       </div>
       <FieldGrid>

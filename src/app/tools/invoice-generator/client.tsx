@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, PrivacyNote, ToolPanel } from "@/components/tool";
 import { createLocalStore, useLocalStore, useMounted } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 interface Item { id: number; desc: string; qty: string; rate: string }
 interface Draft {
@@ -114,9 +115,9 @@ export default function InvoiceGenerator() {
           <ToolPanel title="Details" actions={<Button variant="ghost" size="sm" onClick={() => { setD(BLANK); setLogo(null); }}><RotateCcw /> New</Button>} bodyClassName="p-3 grid gap-3 sm:grid-cols-2">
             <Field label="Invoice number" htmlFor="in"><Input id="in" value={d.number} onChange={(e) => set("number", e.target.value)} /></Field>
             <Field label="Currency" htmlFor="cur">
-              <select id="cur" value={d.currency} onChange={(e) => set("currency", e.target.value)} className="h-(--control-h) w-full rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+              <NativeSelect id="cur" value={d.currency} onChange={(e) => set("currency", e.target.value)} className="w-full">
                 {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
+              </NativeSelect>
             </Field>
             <Field label="Date" htmlFor="idate"><Input id="idate" type="date" value={date} onChange={(e) => set("date", e.target.value)} /></Field>
             <Field label="Due date" htmlFor="idue"><Input id="idue" type="date" value={d.due} onChange={(e) => set("due", e.target.value)} /></Field>

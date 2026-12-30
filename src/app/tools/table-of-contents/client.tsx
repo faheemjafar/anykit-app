@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Field, FieldGrid, PdfTool, StatusBadge, ToolPanel, downloadFile, loadPdfJs, suffixName, usePdfFile } from "@/components/tool";
+import { makeId } from "@/lib/random";
 
 function sanitizeForWinAnsi(text: string): string {
   // Replace common non-WinAnsi characters with ASCII equivalents
@@ -29,8 +30,6 @@ interface TOCItem {
   page: number;
   level: number;
 }
-
-const makeId = () => Math.random().toString(36).slice(2, 9);
 const PAGE_W = 612;
 const PAGE_H = 792;
 const MARGIN = 72;

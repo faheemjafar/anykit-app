@@ -5,8 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { CodeOutput, ColorField, Field, FieldGrid, OptionsLayout, PreviewStage, SliderField, ToolPanel, rgba } from "@/components/tool";
-import { cn } from "@/lib/utils";
+import { CodeOutput, ColorField, Field, FieldGrid, OptionsLayout, PreviewStage, SliderField, ToolPanel, rgba, Chip } from "@/components/tool";
 
 interface Layer {
   x: number;
@@ -66,14 +65,13 @@ export default function BoxShadowStudio() {
         {layers.length > 1 && (
           <div className="flex flex-wrap gap-1">
             {layers.map((_, i) => (
-              <button
+              <Chip
                 key={i}
-                type="button"
                 onClick={() => setActive(i)}
-                className={cn("h-7 px-2.5 rounded-md text-xs font-medium border", i === active ? "border-primary bg-accent text-accent-foreground" : "border-border text-muted-foreground hover:text-foreground")}
+                active={i === active} className="font-medium"
               >
                 Layer {i + 1}
-              </button>
+              </Chip>
             ))}
             <Button variant="ghost" size="icon-sm" onClick={() => { setLayers((ls) => ls.filter((_, i) => i !== active)); setActive(0); }} aria-label="Remove layer" className="text-muted-foreground hover:text-destructive ml-auto">
               <Trash2 />

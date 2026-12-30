@@ -4,10 +4,22 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+# Adding and structuring tools
+
+- Scaffold with `npm run new:tool -- <id> <category> "<Name>" "<Group>"`, then run `npm run check` (registry sync + tsc + eslint).
+- A tool is: one entry in `src/lib/tools/registry/<category>.ts` (single source of truth for id, name, description, group, icon, tags), `src/app/tools/<id>/page.tsx` (only `defineToolPage({ id, Client, content })`, never custom markup), `client.tsx` (UI), and optional `src/content/tools/<id>.ts` (guide, imported by page.tsx).
+- Keep one `page.tsx` per tool. Don't merge them into a dynamic `[id]` route: Next doesn't code-split Client Components imported dynamically from a Server Component, so every page would load every tool.
+- `ToolId`, `CategoryId`, `IconName` and groups are literal types derived from the registry. Use them instead of `string`; `getToolById(id: ToolId)` never returns undefined. New icons go in `src/components/tool-icons.ts`.
+- Category SEO copy (title suffix, keywords, tagline, FAQs) lives in `src/content/categories.ts`. What wraps every tool page is in `src/components/tool-page.tsx` / `tool-layout.tsx`.
+- Shared helpers, don't re-implement in a tool: `downloadBlob`/`downloadUrl` (`src/lib/download.ts`), `makeId` and secure randomness (`src/lib/random.ts`), `formatBytes` (`@/components/tool`).
+
 # UI conventions (Workbench redesign)
 
 - Tokens live in `src/app/globals.css`. Warm-stone neutrals, accent via `--accent-h/--accent-c` (swappable with `<html data-accent>`), `--radius` = 6px. No blur, no drop shadows except `.shadow-float` for floating layers.
-- Category colour: each category in `src/lib/tools.ts` has a `hue`; use `style={categoryStyle(cat)}` + class `cat-chip` on icon containers.
+- Status colours are tokens: `text-success`, `text-warning`, `text-info`, `text-destructive`, `text-favorite` (tints like `bg-success/10`). Don't use raw palette classes (`text-emerald-600 dark:…`) for status; they're only for illustrative colour (charts, syntax highlighting, brand previews).
+- Small controls: `Chip` for presets/examples (`active` when selectable), `Toggle` for checkboxes, `ColorSwatch`/`ColorField` for colour, `NativeSelect` (`@/components/ui/native-select`) for selects. Don't hand-style raw `<button>`/`<select>` for these.
+- Result lists: `ListRow` (`size` sm/default/lg/auto), `DataRow` for label/value/copy, `RowButton` for clickable lines, `MenuButton` for side menus; `RowAction` for the main text button inside a row; `<CopyButton reveal>` for a copy icon shown on row hover. Selectable grid cells: `Tile` (`card`/`flat`/`solid`). Hover-revealed controls use the `reveal-on-hover` utility inside a `group` (stays visible on touch), never `opacity-0 group-hover:opacity-100`. Colour presets: `SwatchButton`; colour scales: `ScaleSwatch`. Text links that act: `<Button variant="link" size="inline">`.
+- Category colour: each category in `src/lib/tools/registry` has a `hue`; use `style={categoryStyle(cat)}` + class `cat-chip` on icon containers.
 - Shell: `src/components/shell/*` (icon `Rail` → hover/pinned `Flyout`, `TopBar`, `MobileNav`, `AppShell`). User prefs: `useSettings()` (`src/hooks/use-settings.ts`), favorites/recents: `usePersistentTools()`. Both are localStorage-backed `useSyncExternalStore` stores (`src/lib/local-store.ts`).
 - Tool pages: wrap in `ToolLayout` and build the workspace from `src/components/tool/*` (`ToolPanel`, `SplitLayout`, `OptionsLayout`, `CodeArea`, `FileDropzone`, `FileList`, `Field`, `Segmented`, `Stat`, `CopyButton`, `DownloadButton`, `ClearButton`, `StatusBadge`, `ToolAlert`, `PrivacyNote`). Reference migrations: json-formatter, merge-pdf, qr-generator, regex, image-compressor, timestamp-converter.
 - Category scaffolds (use these before hand-rolling layouts):
@@ -24,5 +36,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Tools process user data locally — never upload user content or inputs. Remote calls are allowed only for public reference data the tool genuinely needs (e.g. live gold/silver prices and exchange rates in zakat-calculator): send no user data, cache results (localStorage), show the source and last-updated time, and degrade gracefully (retry + manual fallback) when offline. Don't load decorative remote assets (images, fonts).
 - Exactly one primary action per tool uses `<Button size="lg">`; everything else is default/`sm`. Avoid `rounded-[2rem]`, `backdrop-blur`, `shadow-*` and per-tool colour palettes.
 - Lint uses the React Compiler rules: no `setState` synchronously inside effects (derive from a key/pathname instead), no `Date.now()`/`Math.random()` during render.
-- Verify with `npx tsc --noEmit -p .`, `npx eslint <paths>`, `npx next build`.
+- Verify with `npm run check` and `npx next build`.
 - Deployment is a static export (`output: "export"`) served by NGINX (`Dockerfile` + `nginx.conf`, Dokploy build type "Dockerfile"). No server runtime: no Server Actions, `cookies()`/`headers()`, request-dependent route handlers, rewrites/redirects, or dynamic routes without `generateStaticParams`. Metadata/route handlers need `export const dynamic = "force-static"`. OG images are prerendered at `/og/{tool|category}/<id>.png`.

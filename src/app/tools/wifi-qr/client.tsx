@@ -7,6 +7,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, ToolPanel, Toggle } from "@/components/tool";
+import { downloadUrl } from "@/lib/download";
 
 type Sec = "WPA" | "SAE" | "WEP" | "nopass";
 // Wi-Fi QR format (ZXing / Wi-Fi Alliance): special characters \ ; , : " must be backslash-escaped.
@@ -36,10 +37,7 @@ export default function WiFiQRGenerator() {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, 1024, 1024);
     ctx.drawImage(img, 0, 0, 1024, 1024);
-    const a = document.createElement("a");
-    a.href = c.toDataURL("image/png");
-    a.download = `wifi-${ssid.replace(/[^\w-]+/g, "_") || "network"}.png`;
-    a.click();
+    downloadUrl(c.toDataURL("image/png"), `wifi-${ssid.replace(/[^\w-]+/g, "_") || "network"}.png`);
   };
 
   const options = (
@@ -56,8 +54,8 @@ export default function WiFiQRGenerator() {
           </div>
         </Field>
       )}
-      {weak && <p className="text-xs text-amber-600 dark:text-amber-400">WPA passwords must be at least 8 characters.</p>}
-      {sec === "WEP" && <p className="text-xs text-amber-600 dark:text-amber-400">WEP is broken and easily cracked — switch your router to WPA2 or WPA3 if possible.</p>}
+      {weak && <p className="text-xs text-warning">WPA passwords must be at least 8 characters.</p>}
+      {sec === "WEP" && <p className="text-xs text-warning">WEP is broken and easily cracked — switch your router to WPA2 or WPA3 if possible.</p>}
       <Toggle label="Hidden network" checked={hidden} onChange={setHidden} />
       <Toggle label="Show printable card" checked={card} onChange={setCard} />
     </ToolPanel>

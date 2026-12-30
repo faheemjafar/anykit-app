@@ -5,8 +5,9 @@ import { AsYouType, findPhoneNumbersInText, getCountries, getCountryCallingCode,
 import { Check, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CodeArea, CopyButton, DownloadButton, Field, OptionsLayout, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
+import { CodeArea, CopyButton, DownloadButton, Field, OptionsLayout, Segmented, StatusBadge, ToolPanel, ListRow, DataRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const regionName = (cc: string) => {
   try {
@@ -75,13 +76,13 @@ function Parser() {
     <ToolPanel title="Settings" bodyClassName="p-3 space-y-3">
       <Segmented value={mode} onChange={setMode} options={[{ value: "single", label: "One number" }, { value: "extract", label: "Find in text" }]} />
       <Field label="Default country" hint="Used for numbers written without a +country code." htmlFor="cc">
-        <select id="cc" value={country} onChange={(e) => setCountry(e.target.value as CountryCode)} className="h-(--control-h) w-full rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+        <NativeSelect id="cc" value={country} onChange={(e) => setCountry(e.target.value as CountryCode)} className="w-full">
           {COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
               {c.name} (+{c.dial})
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </Field>
       <p className="text-[11px] text-muted-foreground">Uses Google&apos;s libphonenumber metadata. Validity means the number is correctly formed for its country — not that it&apos;s in service.</p>
     </ToolPanel>
@@ -109,11 +110,7 @@ function Parser() {
               <ToolPanel title="Details">
                 <dl className="divide-y divide-border">
                   {rows.map(([k, v]) => (
-                    <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                      <dt className="w-40 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                      <dd className="flex-1 font-mono text-[13px] truncate">{v}</dd>
-                      <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                    </div>
+                    <DataRow key={k} label={k} value={v} labelClassName="w-40" />
                   ))}
                 </dl>
               </ToolPanel>
@@ -128,12 +125,12 @@ function Parser() {
               <ToolPanel title={`${found.length} number${found.length === 1 ? "" : "s"} found`} actions={<DownloadButton content={csv} filename="phone-numbers.csv" mime="text/csv" label="CSV" />}>
                 <ul className="divide-y divide-border">
                   {found.map((f, i) => (
-                    <li key={i} className="group flex items-center gap-3 px-3.5 h-10 text-sm">
-                      {f.number.isValid() ? <Check className="w-4 h-4 text-emerald-600 shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
+                    <ListRow key={i} className="text-sm">
+                      {f.number.isValid() ? <Check className="w-4 h-4 text-success shrink-0" /> : <X className="w-4 h-4 text-destructive shrink-0" />}
                       <code className="font-mono text-[13px] flex-1 truncate">{f.number.formatInternational()}</code>
                       <span className="text-xs text-muted-foreground">{f.number.country ?? ""} · {TYPE_LABEL[f.number.getType() ?? ""] ?? "—"}</span>
-                      <CopyButton text={f.number.number} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                    </li>
+                      <CopyButton text={f.number.number} reveal />
+                    </ListRow>
                   ))}
                 </ul>
               </ToolPanel>

@@ -6,6 +6,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Field, OptionsLayout, PrivacyNote, Segmented, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { downloadBlob, downloadUrl } from "@/lib/download";
 
 type Mode = "camera" | "screen";
 
@@ -104,21 +105,14 @@ export default function CameraRecorder() {
     ctx.drawImage(v, 0, 0);
     c.toBlob((b) => {
       if (!b) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(b);
-      a.download = `photo-${new Date().toISOString().replace(/[:.]/g, "-")}.png`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      downloadBlob(b, `photo-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
     }, "image/png");
   };
 
   const downloadClip = () => {
     if (!clip) return;
     const ext = clip.blob.type.includes("mp4") ? "mp4" : "webm";
-    const a = document.createElement("a");
-    a.href = clip.url;
-    a.download = `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${ext}`;
-    a.click();
+    downloadUrl(clip.url, `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${ext}`);
   };
 
   const options = (
@@ -147,7 +141,7 @@ export default function CameraRecorder() {
         <div className="space-y-2">
           {!recording ? (
             <Button size="lg" onClick={startRecording} className="w-full">
-              <Circle className="fill-current text-red-500" /> Start recording
+              <Circle className="fill-current text-destructive" /> Start recording
             </Button>
           ) : (
             <Button size="lg" variant="destructive" onClick={stopRecording} className="w-full">

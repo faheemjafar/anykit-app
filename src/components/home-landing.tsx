@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown, TrendingUp } from "lucide-react";
-import { tools, categories, categoryStyle, getToolsByCategory, getToolById, type Tool } from "@/lib/tools";
-import { getCategoryContent } from "@/content/categories";
+import { tools, categories, categoryStyle, getToolsByCategory, getToolById, type ToolId } from "@/lib/tools";
+import { categoryContent } from "@/content/categories";
 import { LucideIcon } from "@/components/lucide-icon";
 import { SearchHero } from "@/components/home/search-hero";
 import { HomeUserSections } from "@/components/home/home-user-sections";
@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/home/section-header";
 
 // Tools with the strongest search demand (from Search Console) — surfaced on
 // the homepage so they receive direct internal links from the highest-authority URL.
-const POPULAR_TOOL_IDS = [
+const POPULAR_TOOL_IDS: ToolId[] = [
   "iban-validator",
   "color-name-finder",
   "video-speed-changer",
@@ -48,7 +48,7 @@ const HOME_FAQS = [
 ];
 
 export function HomeLanding() {
-  const popular = POPULAR_TOOL_IDS.map((id) => getToolById(id)).filter((t): t is Tool => !!t);
+  const popular = POPULAR_TOOL_IDS.map((id) => getToolById(id));
 
   return (
     <div className="px-4 md:px-6 py-6 md:py-8 max-w-[1400px] mx-auto space-y-8">
@@ -62,7 +62,7 @@ export function HomeLanding() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-2">
           {categories.map((c) => {
             const count = getToolsByCategory(c.id).length;
-            const tagline = getCategoryContent(c.id)?.tagline;
+            const tagline = categoryContent[c.id].tagline;
             return (
               <Link
                 key={c.id}

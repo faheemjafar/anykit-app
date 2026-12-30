@@ -28,7 +28,7 @@ export function ToolCard({ tool, variant = "grid" }: ToolCardProps) {
       aria-label={fav ? "Remove from favorites" : "Add to favorites"}
       className={cn(
         "shrink-0 w-6 h-6 inline-flex items-center justify-center rounded-sm transition-opacity",
-        fav ? "text-amber-500 opacity-100" : "text-muted-foreground/60 hover:text-amber-500 opacity-0 group-hover:opacity-100 focus:opacity-100"
+        fav ? "text-favorite opacity-100" : "text-muted-foreground/60 hover:text-favorite reveal-on-hover"
       )}
     >
       <Star className={cn("w-3.5 h-3.5", fav && "fill-current")} />

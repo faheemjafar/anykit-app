@@ -72,7 +72,7 @@ export default function MarkdownCheatsheet() {
                   </div>
                   <div className="group relative">
                     <pre className="rounded-md bg-muted/60 px-3 py-2 font-mono text-[12.5px] whitespace-pre-wrap">{i.md}</pre>
-                    <CopyButton text={i.md} iconOnly className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus:opacity-100" />
+                    <CopyButton text={i.md} iconOnly className="absolute top-1 right-1 reveal-on-hover" />
                     {i.note && <p className="mt-1 text-[11px] text-muted-foreground">{i.note}</p>}
                   </div>
                   {i.preview === false ? (

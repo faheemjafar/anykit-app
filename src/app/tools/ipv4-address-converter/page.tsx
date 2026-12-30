@@ -1,17 +1,7 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("ipv4-address-converter");
+const page = defineToolPage({ id: "ipv4-address-converter", Client });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("ipv4-address-converter");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="ipv4-address-converter" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

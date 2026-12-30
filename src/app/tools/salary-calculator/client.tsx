@@ -5,6 +5,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, SliderField, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 type Period = "hourly" | "daily" | "weekly" | "biweekly" | "semimonthly" | "monthly" | "annual";
 const LABEL: Record<Period, string> = { hourly: "Hourly", daily: "Daily", weekly: "Weekly", biweekly: "Bi-weekly", semimonthly: "Semi-monthly", monthly: "Monthly", annual: "Annual" };
@@ -31,7 +32,7 @@ export default function SalaryCalculator() {
     <ToolPanel title="Pay" bodyClassName="p-3 space-y-4">
       <div className="flex gap-1.5">
         <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="Amount" className="h-11 text-lg font-mono" autoFocus aria-label="Amount" />
-        <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="h-11 rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30" aria-label="Currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+        <NativeSelect value={currency} onChange={(e) => setCurrency(e.target.value)} className="h-11" aria-label="Currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</NativeSelect>
       </div>
       <Field label="Per"><Segmented size="sm" value={period} onChange={setPeriod} options={(Object.keys(LABEL) as Period[]).map((p) => ({ value: p, label: LABEL[p] }))} className="flex-wrap" /></Field>
       <SliderField label="Hours per week" value={hours} onChange={setHours} min={1} max={80} />

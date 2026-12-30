@@ -5,7 +5,7 @@ import { Link2, Link2Off, Maximize2 } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, FormatQuality, ImageTool, Segmented, baseName, canvasToBlob, drawToCanvas, extFor, useImageFile, type ImageMime } from "@/components/tool";
+import { Field, FormatQuality, ImageTool, Segmented, baseName, canvasToBlob, drawToCanvas, extFor, useImageFile, type ImageMime, Chip } from "@/components/tool";
 
 type Mode = "pixels" | "percent";
 
@@ -81,9 +81,9 @@ export default function ImageResize() {
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {[3840, 1920, 1280, 800, 400].filter((w) => w < ow).map((w) => (
-                    <button key={w} type="button" onClick={() => onWidth(String(w))} className="h-6 px-2 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted">
+                    <Chip key={w} onClick={() => onWidth(String(w))} size="sm">
                       {w}w
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </>
@@ -93,9 +93,9 @@ export default function ImageResize() {
                   <Input type="number" min={1} max={400} value={percent} onChange={(e) => setPercent(e.target.value)} className="w-20" />
                   <span className="text-xs text-muted-foreground">%</span>
                   {[25, 50, 75, 200].map((p) => (
-                    <button key={p} type="button" onClick={() => setPercent(String(p))} className="h-6 px-2 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted">
+                    <Chip key={p} onClick={() => setPercent(String(p))} size="sm">
                       {p}%
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </Field>

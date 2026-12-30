@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/text-to-speech";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("text-to-speech");
+const page = defineToolPage({ id: "text-to-speech", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("text-to-speech");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="text-to-speech" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

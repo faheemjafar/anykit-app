@@ -5,7 +5,7 @@ import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { AudioFormatField, Field, MediaTool, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, Field, MediaTool, audioFormatFor, audioOutput, useMediaFile, type AudioFormat, Chip } from "@/components/tool";
 
 const BANDS = [
   { freq: 60, label: "60" },
@@ -51,9 +51,9 @@ export default function AudioEqualizer() {
             <Field label="Presets">
               <div className="flex flex-wrap gap-1">
                 {Object.entries(PRESETS).map(([name, g]) => (
-                  <button key={name} type="button" onClick={() => setGains(g)} className={"h-6 px-2 rounded-sm border text-[11px] " + (g.every((v, i) => v === gains[i]) ? "border-primary bg-accent" : "border-border text-muted-foreground hover:text-foreground")}>
+                  <Chip key={name} onClick={() => setGains(g)} active={g.every((v, i) => v === gains[i])} size="sm">
                     {name}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             </Field>

@@ -1,6 +1,10 @@
 export { ToolPanel, SplitLayout, OptionsLayout } from "./tool-panel";
 export { Toolbar, ToolbarGroup, ToolbarSpacer, ToolbarDivider } from "./toolbar";
 export { CopyButton, DownloadButton, ClearButton } from "./action-buttons";
+export { Chip } from "./chip";
+export { ListRow, DataRow, RowButton, RowAction, MenuButton } from "./rows";
+export { Tile } from "./tile";
+export { SwatchButton, ScaleSwatch } from "./swatch";
 export { CodeArea } from "./code-area";
 export { StatusBadge, ToolAlert, PrivacyNote } from "./status";
 export { FileDropzone } from "./file-dropzone";
@@ -42,7 +46,7 @@ export {
   type ImageResult,
   type ImageFileState,
 } from "./image";
-export { SliderField, ColorField, CodeOutput, PreviewStage, hexToRgbTuple, rgba } from "./generator";
+export { SliderField, ColorField, ColorSwatch, CodeOutput, PreviewStage, hexToRgbTuple, rgba } from "./generator";
 export {
   MediaTool,
   AudioPlayer,

@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Keyboard } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
-import { CodeOutput, CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
+import { CodeOutput, CopyButton, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 interface KeyInfo {
@@ -94,12 +94,12 @@ export default function KeycodeInfo() {
             <ToolPanel title="Event properties">
               <dl className="divide-y divide-border">
                 {rows.map(([k, v, hint]) => (
-                  <div key={k} className="group flex items-center gap-3 px-3.5 py-2">
+                  <ListRow as="div" key={k} size="auto">
                     <dt className="w-32 shrink-0 font-mono text-xs">{k}</dt>
                     <dd className="w-40 shrink-0 font-mono text-[13px]">{v}</dd>
                     <span className="flex-1 text-xs text-muted-foreground hidden sm:block">{hint}</span>
-                    <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                  </div>
+                    <CopyButton text={v} reveal />
+                  </ListRow>
                 ))}
               </dl>
             </ToolPanel>

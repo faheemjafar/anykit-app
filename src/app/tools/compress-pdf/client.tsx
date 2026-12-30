@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Minimize2 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
+import { Button } from "@/components/ui/button";
 import {
   ChoiceGrid,
   Field,
@@ -124,9 +125,9 @@ export default function CompressPDF() {
               </ToolAlert>
             )}
             {saved > 0 && (
-              <button type="button" className="text-xs text-primary hover:underline" onClick={() => downloadFile(result.bytes, suffixName(pdf.file, "compressed"))}>
+              <Button variant="link" size="inline" className="text-xs" onClick={() => downloadFile(result.bytes, suffixName(pdf.file, "compressed"))}>
                 Download again
-              </button>
+              </Button>
             )}
           </>
         )}

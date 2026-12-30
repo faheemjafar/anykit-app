@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import figlet from "figlet";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, DownloadButton, Field, OptionsLayout, Segmented, SliderField, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, DownloadButton, Field, OptionsLayout, Segmented, SliderField, StatusBadge, ToolPanel, Tile } from "@/components/tool";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 
 // Fonts load on demand (each is a separate chunk) instead of shipping them all up front.
 const FONTS: Record<string, () => Promise<{ default: string }>> = {
@@ -93,9 +95,9 @@ export default function ASCIITextDrawer() {
     <ToolPanel title="Options" bodyClassName="p-3 space-y-4">
       <Field label="Text" htmlFor="at"><Input id="at" value={text} onChange={(e) => setText(e.target.value)} maxLength={80} autoFocus /></Field>
       <Field label="Font" htmlFor="af">
-        <select id="af" value={font} onChange={(e) => setFont(e.target.value as FontName)} className="h-(--control-h) w-full rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+        <NativeSelect id="af" value={font} onChange={(e) => setFont(e.target.value as FontName)} className="w-full">
           {Object.keys(FONTS).map((f) => <option key={f} value={f}>{f}</option>)}
-        </select>
+        </NativeSelect>
       </Field>
       <SliderField label="Max width" value={width} onChange={setWidth} min={40} max={200} step={10} format={(v) => `${v} columns`} />
       <Field label="Wrap as comment">
@@ -114,14 +116,14 @@ export default function ASCIITextDrawer() {
         >
           <pre className="p-4 font-mono text-[12px] leading-[1.15] overflow-x-auto custom-scrollbar min-h-40 whitespace-pre">{out || " "}</pre>
         </ToolPanel>
-        <ToolPanel title="All fonts" actions={<button type="button" onClick={() => setShowGallery((s) => !s)} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">{showGallery ? "Hide" : "Preview every font"}</button>}>
+        <ToolPanel title="All fonts" actions={<Button variant="ghost" size="sm" onClick={() => setShowGallery((s) => !s)} className="text-muted-foreground">{showGallery ? "Hide" : "Preview every font"}</Button>}>
           {showGallery && (
             <div className="grid gap-px bg-border lg:grid-cols-2">
               {Object.keys(FONTS).map((f) => (
-                <button key={f} type="button" onClick={() => setFont(f as FontName)} className={cn("text-left bg-card p-3 hover:bg-muted/60 overflow-hidden", f === font && "bg-accent/40")}>
+                <Tile key={f} variant="flat" active={f === font} onClick={() => setFont(f as FontName)} className={cn("text-left p-3 overflow-hidden", f !== font && "bg-card")}>
                   <p className="text-[11px] text-muted-foreground mb-1">{f}</p>
                   <pre className="font-mono text-[9px] leading-[1.1] overflow-hidden whitespace-pre">{gallery[f] ?? "…"}</pre>
-                </button>
+                </Tile>
               ))}
             </div>
           )}

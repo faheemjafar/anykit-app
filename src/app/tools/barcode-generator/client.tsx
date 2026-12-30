@@ -7,6 +7,8 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CodeArea, ColorField, Field, OptionsLayout, Segmented, SliderField, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { NativeSelect } from "@/components/ui/native-select";
+import { downloadBlob } from "@/lib/download";
 
 type Fmt = "CODE128" | "CODE39" | "EAN13" | "EAN8" | "UPC" | "UPCE" | "ITF14" | "ITF" | "codabar" | "MSI" | "pharmacode";
 
@@ -62,13 +64,6 @@ async function svgToPng(svg: SVGSVGElement, scale = 3): Promise<Blob> {
   return new Promise((r) => c.toBlob((b) => r(b!), "image/png"));
 }
 
-const save = (blob: Blob, name: string) => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
 const safe = (s: string) => s.replace(/[^\w.-]+/g, "_").slice(0, 60) || "barcode";
 
 export default function BarcodeGenerator() {
@@ -89,8 +84,8 @@ export default function BarcodeGenerator() {
     }
   }, [mode, value, o, error]);
 
-  const downloadSvg = () => svgRef.current && save(new Blob([new XMLSerializer().serializeToString(svgRef.current)], { type: "image/svg+xml" }), `${safe(value)}.svg`);
-  const downloadPng = async () => svgRef.current && save(await svgToPng(svgRef.current), `${safe(value)}.png`);
+  const downloadSvg = () => svgRef.current && downloadBlob(new Blob([new XMLSerializer().serializeToString(svgRef.current)], { type: "image/svg+xml" }), `${safe(value)}.svg`);
+  const downloadPng = async () => svgRef.current && downloadBlob(await svgToPng(svgRef.current), `${safe(value)}.png`);
 
   const downloadZip = async () => {
     setZipping(true);
@@ -103,7 +98,7 @@ export default function BarcodeGenerator() {
         render(svg, l, o);
         zip.file(`${String(i + 1).padStart(3, "0")}-${safe(l)}.png`, await svgToPng(svg));
       }
-      save(await zip.generateAsync({ type: "blob" }), "barcodes.zip");
+      downloadBlob(await zip.generateAsync({ type: "blob" }), "barcodes.zip");
     } finally {
       setZipping(false);
     }
@@ -112,9 +107,9 @@ export default function BarcodeGenerator() {
   const options = (
     <ToolPanel title="Barcode" bodyClassName="p-3 space-y-4">
       <Field label="Format" hint={FORMATS[o.format].hint} htmlFor="bf">
-        <select id="bf" value={o.format} onChange={(e) => { const f = e.target.value as Fmt; set("format", f); if (mode === "single") setValue(FORMATS[f].example); }} className="h-(--control-h) w-full rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+        <NativeSelect id="bf" value={o.format} onChange={(e) => { const f = e.target.value as Fmt; set("format", f); if (mode === "single") setValue(FORMATS[f].example); }} className="w-full">
           {(Object.keys(FORMATS) as Fmt[]).map((f) => <option key={f} value={f}>{FORMATS[f].label}</option>)}
-        </select>
+        </NativeSelect>
       </Field>
       <SliderField label="Bar width" value={o.width} onChange={(v) => set("width", v)} min={1} max={4} step={0.5} format={(v) => `${v}px`} />
       <SliderField label="Height" value={o.height} onChange={(v) => set("height", v)} min={30} max={200} format={(v) => `${v}px`} />
@@ -161,7 +156,7 @@ export default function BarcodeGenerator() {
           </>
         ) : (
           <>
-            <ToolPanel title={`Values · ${lines.length}`} actions={!batch && <button type="button" onClick={() => setBatch("SKU-0001\nSKU-0002\nSKU-0003\nSKU-0004")} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">Sample</button>}>
+            <ToolPanel title={`Values · ${lines.length}`} actions={!batch && <Button variant="ghost" size="sm" onClick={() => setBatch("SKU-0001\nSKU-0002\nSKU-0003\nSKU-0004")} className="text-muted-foreground">Sample</Button>}>
               <CodeArea value={batch} onChange={(e) => setBatch(e.target.value)} minHeight={140} placeholder="One value per line (up to 200)…" />
             </ToolPanel>
             {lines.length > 0 && (

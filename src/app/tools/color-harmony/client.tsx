@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
-import { CodeOutput, ColorField, OptionsLayout, ToolPanel } from "@/components/tool";
+import { CodeOutput, ColorField, OptionsLayout, ToolPanel, ScaleSwatch } from "@/components/tool";
 import { hex, parseColor, readableText, toOklch } from "@/lib/color";
 
 // Hue rotations in OKLCH keep perceived lightness constant, unlike HSL wheels.
@@ -27,9 +27,9 @@ export default function ColorHarmony() {
     <ToolPanel key={name} title={name} actions={<span className="text-[11px] text-muted-foreground hidden sm:inline">{desc}</span>}>
       <div className="flex">
         {colors.map((x, i) => (
-          <button key={i} type="button" onClick={() => setBase(x)} className="flex-1 h-20 flex items-end justify-center pb-1.5" style={{ background: x, color: readableText(parseColor(x)!) }} title="Use as base">
+          <ScaleSwatch key={i} color={x} onClick={() => setBase(x)} style={{ color: readableText(parseColor(x)!) }} title="Use as base">
             <span className="font-mono text-[11px]">{x}</span>
-          </button>
+          </ScaleSwatch>
         ))}
       </div>
     </ToolPanel>

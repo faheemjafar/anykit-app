@@ -6,7 +6,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, ToolPanel } from "@/components/tool";
+import { CopyButton, Field, OptionsLayout, PrivacyNote, Segmented, ToolPanel, Chip } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 const SETS = {
@@ -76,17 +76,9 @@ export default function PasswordGenerator() {
         <Slider min={4} max={128} step={1} value={[length]} onValueChange={(v) => setLength(v[0])} />
         <div className="flex gap-1 mt-2">
           {[12, 16, 24, 32, 64].map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setLength(v)}
-              className={cn(
-                "flex-1 h-6 rounded-sm text-[11px] font-mono border transition-colors",
-                length === v ? "border-foreground bg-muted" : "border-border text-muted-foreground hover:text-foreground"
-              )}
-            >
+            <Chip key={v} onClick={() => setLength(v)} active={length === v} size="sm" className="flex-1 font-mono">
               {v}
-            </button>
+            </Chip>
           ))}
         </div>
       </Field>
@@ -133,7 +125,7 @@ export default function PasswordGenerator() {
           footer={
             <div className="flex items-center gap-3 w-full">
               <div className="flex items-center gap-1.5 text-xs font-medium">
-                {bits < 60 ? <ShieldAlert className="w-3.5 h-3.5 text-destructive" /> : <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}
+                {bits < 60 ? <ShieldAlert className="w-3.5 h-3.5 text-destructive" /> : <ShieldCheck className="w-3.5 h-3.5 text-success" />}
                 {s.label}
               </div>
               <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden max-w-48">
@@ -161,7 +153,7 @@ export default function PasswordGenerator() {
                     </span>
                   ))}
                 </code>
-                <CopyButton text={p} iconOnly className={cn(passwords.length > 1 && "opacity-0 group-hover:opacity-100")} />
+                <CopyButton text={p} iconOnly className={cn(passwords.length > 1 && "reveal-on-hover")} />
               </li>
             ))}
           </ul>

@@ -5,6 +5,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, StatusBadge, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
 import { xml } from "@/lib/html-escape";
+import { Button } from "@/components/ui/button";
 
 type Freq = "none" | "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
 
@@ -64,7 +65,7 @@ export default function SitemapGenerator() {
           actions={
             <>
               <StatusBadge>{urls.length} URLs</StatusBadge>
-              {!input && <button type="button" onClick={() => setInput(SAMPLE)} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">Sample</button>}
+              {!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}
             </>
           }
         >

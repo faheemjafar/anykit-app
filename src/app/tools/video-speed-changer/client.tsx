@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Gauge } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
-import { FASTSTART, Field, MediaTool, Segmented, SliderField, formatDuration, h264, stem, useMediaFile } from "@/components/tool";
+import { FASTSTART, Field, MediaTool, Segmented, SliderField, formatDuration, h264, stem, useMediaFile, Chip } from "@/components/tool";
 
 const PRESETS = [0.25, 0.5, 0.75, 1.25, 1.5, 2, 3, 4];
 
@@ -53,9 +53,9 @@ export default function VideoSpeedChanger() {
             <SliderField label="Speed" value={speed} onChange={setSpeed} min={0.25} max={4} step={0.05} format={(v) => `${v}×`} />
             <div className="flex flex-wrap gap-1">
               {PRESETS.map((p) => (
-                <button key={p} type="button" onClick={() => setSpeed(p)} className={"h-6 px-2 rounded-sm border text-[11px] " + (speed === p ? "border-primary bg-accent text-accent-foreground" : "border-border text-muted-foreground hover:text-foreground")}>
+                <Chip key={p} onClick={() => setSpeed(p)} active={speed === p} size="sm">
                   {p}×
-                </button>
+                </Chip>
               ))}
             </div>
             <Field label="Audio">

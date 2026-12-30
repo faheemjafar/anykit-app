@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { create, all, type Fraction } from "mathjs";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Stat, StatGrid, ToolAlert, ToolPanel } from "@/components/tool";
+import { CopyButton, Stat, StatGrid, ToolAlert, ToolPanel, Chip } from "@/components/tool";
 
 const m = create(all, { number: "Fraction" });
 
@@ -66,7 +66,7 @@ export default function FractionCalculator() {
         <ToolPanel bodyClassName="p-3.5 space-y-2">
           <Input value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="e.g. 2 1/3 + 5/6" className="h-12 text-xl font-mono" spellCheck={false} autoFocus />
           <div className="flex flex-wrap gap-1">
-            {EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setExpr(e)} className="h-6 px-2 rounded-sm border border-border font-mono text-[11px] text-muted-foreground hover:text-foreground">{e}</button>)}
+            {EXAMPLES.map((e) => <Chip key={e} onClick={() => setExpr(e)} size="sm" className="font-mono">{e}</Chip>)}
           </div>
           <p className="text-[11px] text-muted-foreground">Use / for fractions, a space for mixed numbers (2 1/3), and + − × ÷ or * /. Decimals are converted to exact fractions.</p>
         </ToolPanel>

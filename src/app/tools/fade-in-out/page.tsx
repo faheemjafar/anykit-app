@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/fade-in-out";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("fade-in-out");
+const page = defineToolPage({ id: "fade-in-out", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("fade-in-out");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="fade-in-out" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

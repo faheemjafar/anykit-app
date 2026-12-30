@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
-import { ClearButton, CodeArea, DownloadButton, Segmented, Stat, StatGrid, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { ClearButton, CodeArea, DownloadButton, Segmented, Stat, StatGrid, StatusBadge, ToolPanel, Toggle, ListRow } from "@/components/tool";
 
 const STOP = new Set(
   "a an and are as at be but by for from has have he her his i in is it its of on or our she that the their them they this to was we were will with you your not no so if then than there what which who when where how all any can do does did just about into over out up more most some such only also very been being would could should may might must shall".split(" ")
@@ -96,13 +96,13 @@ export default function TextStatistics() {
                 {s.top.length ? (
                   <ol className="divide-y divide-border">
                     {s.top.map(([k, v], i) => (
-                      <li key={k} className="relative flex items-center gap-3 px-3.5 h-8 text-[13px]">
+                      <ListRow key={k} className="relative h-8 text-[13px]">
                         <span className="absolute inset-y-1 left-0 bg-accent/60 rounded-r-sm" style={{ width: `${(v / s.maxCount) * 100}%` }} />
                         <span className="relative w-5 text-right text-[11px] text-muted-foreground tabular-nums">{i + 1}</span>
                         <span className="relative flex-1 truncate">{k}</span>
                         <span className="relative font-mono text-xs tabular-nums">{v}</span>
                         <span className="relative w-12 text-right text-[11px] text-muted-foreground tabular-nums">{((v / s.words) * 100).toFixed(1)}%</span>
-                      </li>
+                      </ListRow>
                     ))}
                   </ol>
                 ) : (

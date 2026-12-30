@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Volume2 } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Switch } from "@/components/ui/switch";
-import { AudioFormatField, Field, MediaTool, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat } from "@/components/tool";
+import { AudioFormatField, Field, MediaTool, SliderField, audioFormatFor, audioOutput, useMediaFile, type AudioFormat, Chip } from "@/components/tool";
 
 const PRESETS = [-12, -6, -3, 3, 6, 12];
 
@@ -31,10 +31,10 @@ export default function VolumeAdjuster() {
             <SliderField label="Change" value={db} onChange={setDb} min={-30} max={20} step={0.5} format={(v) => `${v > 0 ? "+" : ""}${v} dB (×${Math.pow(10, v / 20).toFixed(2)})`} />
             <div className="flex flex-wrap gap-1">
               {PRESETS.map((p) => (
-                <button key={p} type="button" onClick={() => setDb(p)} className={"h-6 px-2 rounded-sm border text-[11px] tabular-nums " + (db === p ? "border-primary bg-accent" : "border-border text-muted-foreground hover:text-foreground")}>
+                <Chip key={p} onClick={() => setDb(p)} active={db === p} size="sm" className="tabular-nums">
                   {p > 0 ? "+" : ""}
                   {p} dB
-                </button>
+                </Chip>
               ))}
             </div>
             <Field label="Prevent clipping" hint="Adds a limiter when boosting." inline>

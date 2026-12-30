@@ -59,7 +59,7 @@ export function Rail({ labels, onToggleLabels, openPanel, activeCategory, onEnte
           onEnter={onEnter}
           onClick={onClick}
         >
-          <Star className={cn("w-4 h-4", favCount > 0 && "fill-amber-500 text-amber-500")} />
+          <Star className={cn("w-4 h-4", favCount > 0 && "fill-favorite text-favorite")} />
         </RailButton>
         <RailButton label="Recents" labels={labels} panel="recents" open={openPanel === "recents"} count={recentCount} onEnter={onEnter} onClick={onClick}>
           <Clock className="w-4 h-4" />
@@ -213,7 +213,7 @@ function RailButton({
       ) : (
         <>
           {typeof count === "number" && count > 0 && panel === "favorites" && (
-            <span className="absolute top-0.5 right-0.5 min-w-3.5 h-3.5 px-0.5 rounded-full bg-amber-500 text-[9px] font-bold text-white flex items-center justify-center tabular-nums">
+            <span className="absolute top-0.5 right-0.5 min-w-3.5 h-3.5 px-0.5 rounded-full bg-favorite text-[9px] font-bold text-white flex items-center justify-center tabular-nums">
               {count > 9 ? "9+" : count}
             </span>
           )}

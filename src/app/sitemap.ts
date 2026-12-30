@@ -39,11 +39,11 @@ function getGitLastModified(files: string[]): Map<string, Date> {
 export default function sitemap(): MetadataRoute.Sitemap {
   const homeFile = "src/app/page.tsx";
   const categoryFile = path.posix.join("src", "app", "category", "[id]", "page.tsx");
-  const toolFiles = tools.map((t) => path.posix.join("src", "app", "tools", t.id, "page.tsx"));
+  // page.tsx is shared wiring, not content, so it doesn't count as an update.
   const toolClientFiles = tools.map((t) => path.posix.join("src", "app", "tools", t.id, "client.tsx"));
   const toolContentFiles = tools.map((t) => path.posix.join("src", "content", "tools", `${t.id}.ts`));
 
-  const dates = getGitLastModified([homeFile, categoryFile, ...toolFiles, ...toolClientFiles, ...toolContentFiles]);
+  const dates = getGitLastModified([homeFile, categoryFile, ...toolClientFiles, ...toolContentFiles]);
   const dateFor = (...files: string[]) => {
     const found = files.map((f) => dates.get(f)).filter((d): d is Date => !!d);
     return found.length ? new Date(Math.max(...found.map((d) => d.getTime()))) : FALLBACK_DATE;
@@ -72,7 +72,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     routes.push({
       url: `${BASE_URL}${tool.path}`,
       lastModified: dateFor(
-        path.posix.join("src", "app", "tools", tool.id, "page.tsx"),
         path.posix.join("src", "app", "tools", tool.id, "client.tsx"),
         path.posix.join("src", "content", "tools", `${tool.id}.ts`)
       ),

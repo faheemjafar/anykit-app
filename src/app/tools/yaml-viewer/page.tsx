@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/yaml-viewer";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("yaml-viewer");
+const page = defineToolPage({ id: "yaml-viewer", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("yaml-viewer");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="yaml-viewer" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

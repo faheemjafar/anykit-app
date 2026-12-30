@@ -5,7 +5,7 @@ import { all, create, type MathJsInstance } from "mathjs";
 import { Delete, History, Trash2 } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CopyButton, Segmented, ToolPanel } from "@/components/tool";
+import { CopyButton, Segmented, ToolPanel, ListRow, RowAction } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type Angle = "rad" | "deg";
@@ -148,13 +148,13 @@ export default function Calculator() {
           {history.length ? (
             <ul className="divide-y divide-border max-h-[560px] overflow-y-auto custom-scrollbar">
               {history.map((h, i) => (
-                <li key={i} className="group flex items-center gap-3 px-3.5 py-2">
-                  <button type="button" onClick={() => setExpr(h.expr)} className="flex-1 min-w-0 text-left" title="Edit this expression">
+                <ListRow key={i} size="auto">
+                  <RowAction onClick={() => setExpr(h.expr)} title="Edit this expression">
                     <p className="font-mono text-xs text-muted-foreground truncate">{h.expr}</p>
                     <p className="font-mono text-base truncate">= {h.result}</p>
-                  </button>
-                  <CopyButton text={h.result} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                </li>
+                  </RowAction>
+                  <CopyButton text={h.result} reveal />
+                </ListRow>
               ))}
             </ul>
           ) : (

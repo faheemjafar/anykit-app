@@ -5,7 +5,7 @@ import { Clock } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolPanel, DataRow } from "@/components/tool";
 
 type Unit = "s" | "ms";
 
@@ -144,11 +144,7 @@ export default function TimestampConverter() {
             {date ? (
               <dl className="divide-y divide-border">
                 {rows.map(([k, v]) => (
-                  <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                    <dt className="w-36 shrink-0 text-xs text-muted-foreground truncate">{k}</dt>
-                    <dd className="flex-1 font-mono text-[13px] truncate">{v}</dd>
-                    <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                  </div>
+                  <DataRow key={k} label={k} value={v} />
                 ))}
               </dl>
             ) : (

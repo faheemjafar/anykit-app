@@ -23,6 +23,8 @@ import {
   formatDuration,
   h264,
 } from "@/components/tool";
+import { makeId } from "@/lib/random";
+import { downloadUrl } from "@/lib/download";
 
 interface Clip {
   id: string;
@@ -34,8 +36,6 @@ interface Clip {
 
 type Mode = "reencode" | "copy";
 type Size = "first" | "1080" | "720";
-
-const makeId = () => Math.random().toString(36).slice(2, 9);
 const even = (n: number) => Math.round(n / 2) * 2;
 
 function probe(file: File): Promise<Omit<Clip, "id" | "file">> {
@@ -253,7 +253,7 @@ export default function VideoMerger() {
             footer={
               <>
                 <span className="flex-1" />
-                <Button variant="outline" onClick={() => { const a = document.createElement("a"); a.href = result.url; a.download = "merged.mp4"; a.click(); }}>
+                <Button variant="outline" onClick={() => downloadUrl(result.url, "merged.mp4")}>
                   <Download /> Download MP4
                 </Button>
               </>

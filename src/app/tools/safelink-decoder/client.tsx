@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { CodeArea, CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
+import { Button } from "@/components/ui/button";
 
 const RUN_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -74,7 +75,7 @@ export default function SafelinkDecoder() {
       <div className="space-y-3">
         <ToolPanel
           title="Wrapped links (one per line)"
-          actions={!input && <button type="button" onClick={() => setInput(SAMPLE)} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">Sample</button>}
+          actions={!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}
           footer={<span className="text-[11px] text-muted-foreground">Supports Microsoft Safe Links, Proofpoint (v1–v3), Google, Facebook, Barracuda, Slack, LinkedIn, YouTube and generic ?url= redirects. Decoding happens locally — the link is never visited.</span>}
         >
           <CodeArea value={input} onChange={(e) => setInput(e.target.value)} minHeight={140} placeholder="https://eur01.safelinks.protection.outlook.com/?url=…" />

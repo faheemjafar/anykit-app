@@ -11,6 +11,7 @@ import { formatBytes } from "./file-list";
 import { PrivacyNote, StatusBadge, ToolAlert } from "./status";
 import { OptionsLayout, ToolPanel } from "./tool-panel";
 import { Waveform } from "./waveform";
+import { downloadUrl } from "@/lib/download";
 
 export type MediaKind = "video" | "audio";
 
@@ -287,10 +288,7 @@ export function useMediaFile(kind: MediaKind, onLoaded?: (info: MediaInfo, file:
 export type MediaFileState = ReturnType<typeof useMediaFile>;
 
 export function downloadMedia(r: MediaResult) {
-  const a = document.createElement("a");
-  a.href = r.url;
-  a.download = r.filename;
-  a.click();
+  downloadUrl(r.url, r.filename);
 }
 
 /* ------------------------------------------------------------------ */

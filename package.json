@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "new:tool": "node scripts/new-tool.mjs",
+    "check:tools": "node scripts/check-tools.mjs",
+    "check": "npm run check:tools && tsc --noEmit && eslint src scripts"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "^0.12.15",

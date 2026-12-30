@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, StatusBadge, ToolPanel, Chip } from "@/components/tool";
 
 const MAP: [number, string][] = [
   [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
@@ -78,9 +78,9 @@ export default function RomanNumeralConverter() {
 
         <div className="flex flex-wrap gap-1.5">
           {EXAMPLES.map((e) => (
-            <button key={e} type="button" onClick={() => setSrc({ from: "num", text: String(e) })} className="h-7 px-2.5 rounded-md border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted font-mono">
+            <Chip key={e} onClick={() => setSrc({ from: "num", text: String(e) })} className="font-mono">
               {e} = {toRoman(e)}
-            </button>
+            </Chip>
           ))}
         </div>
       </div>

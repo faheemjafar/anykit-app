@@ -1,20 +1,8 @@
-import { generateToolMetadata } from "@/lib/seo";
-import { generateToolJsonLd } from "@/lib/seo";
-import VideoSpeedChangerClient from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/video-speed-changer";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("video-speed-changer");
+const page = defineToolPage({ id: "video-speed-changer", Client, content });
 
-export default function VideoSpeedChanger() {
-  const jsonLd = generateToolJsonLd("video-speed-changer");
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <VideoSpeedChangerClient />
-      <ToolSeoContent toolId="video-speed-changer" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

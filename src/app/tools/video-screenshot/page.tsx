@@ -1,20 +1,8 @@
-import { generateToolMetadata } from "@/lib/seo";
-import { generateToolJsonLd } from "@/lib/seo";
-import VideoScreenshotClient from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/video-screenshot";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("video-screenshot");
+const page = defineToolPage({ id: "video-screenshot", Client, content });
 
-export default function VideoScreenshot() {
-  const jsonLd = generateToolJsonLd("video-screenshot");
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <VideoScreenshotClient />
-      <ToolSeoContent toolId="video-screenshot" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

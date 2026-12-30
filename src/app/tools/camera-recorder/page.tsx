@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/camera-recorder";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("camera-recorder");
+const page = defineToolPage({ id: "camera-recorder", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("camera-recorder");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="camera-recorder" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

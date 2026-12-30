@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Crop as CropIcon } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   CropBox,
   Field,
@@ -83,9 +84,9 @@ export default function ImageCropper() {
             </FieldGrid>
             <FormatQuality format={format} onFormat={setFormat} quality={quality} onQuality={setQuality} />
             {image.result && (
-              <button type="button" onClick={image.clearResult} className="text-xs text-primary hover:underline">
+              <Button variant="link" size="inline" className="text-xs" onClick={image.clearResult}>
                 ← Adjust crop
-              </button>
+              </Button>
             )}
           </>
         }

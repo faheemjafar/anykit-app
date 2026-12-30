@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/emoji-picker";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("emoji-picker");
+const page = defineToolPage({ id: "emoji-picker", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("emoji-picker");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="emoji-picker" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { format, type SqlLanguage } from "sql-formatter";
 import { ToolLayout } from "@/components/tool-layout";
 import { Field, Segmented, TextTransform } from "@/components/tool";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const DIALECTS: { value: SqlLanguage; label: string }[] = [
   { value: "sql", label: "Standard SQL" },
@@ -63,9 +64,9 @@ export default function SQLPrettify() {
         options={
           <>
             <Field label="Dialect" htmlFor="dl">
-              <select id="dl" value={dialect} onChange={(e) => setDialect(e.target.value as SqlLanguage)} className="h-(--control-h) rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+              <NativeSelect id="dl" value={dialect} onChange={(e) => setDialect(e.target.value as SqlLanguage)}>
                 {DIALECTS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-              </select>
+              </NativeSelect>
             </Field>
             <Segmented value={mode} onChange={setMode} options={[{ value: "pretty", label: "Format" }, { value: "minify", label: "Minify" }]} />
             {mode === "pretty" && (

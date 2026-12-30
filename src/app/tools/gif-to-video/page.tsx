@@ -1,20 +1,8 @@
-import { generateToolMetadata } from "@/lib/seo";
-import { generateToolJsonLd } from "@/lib/seo";
-import GifToVideoClient from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/gif-to-video";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("gif-to-video");
+const page = defineToolPage({ id: "gif-to-video", Client, content });
 
-export default function GifToVideo() {
-  const jsonLd = generateToolJsonLd("gif-to-video");
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <GifToVideoClient />
-      <ToolSeoContent toolId="gif-to-video" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

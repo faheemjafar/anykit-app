@@ -163,7 +163,7 @@ export default function UuidGenerator() {
                 <li key={i} className="group flex items-center gap-3 px-3 h-9">
                   <span className="w-8 text-[11px] text-muted-foreground tabular-nums text-right">{i + 1}</span>
                   <code className="flex-1 font-mono text-[13px] truncate">{u}</code>
-                  <CopyButton text={u} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
+                  <CopyButton text={u} reveal />
                 </li>
               ))}
             </ul>

@@ -6,8 +6,7 @@ import { X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Segmented, ToolPanel } from "@/components/tool";
-import { cn } from "@/lib/utils";
+import { CopyButton, Segmented, ToolPanel, Tile } from "@/components/tool";
 
 type E = { emoji: string; name: string; slug: string; skin_tone_support: boolean; emoji_version: string };
 const GROUPS = (byGroup as unknown as { name: string; slug: string; emojis: E[] }[]).map((g) => ({ name: g.name, slug: g.slug, emojis: g.emojis }));
@@ -60,7 +59,7 @@ export default function EmojiPicker() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${ALL.length.toLocaleString()} emoji — e.g. heart, cat, party`} className="flex-1 min-w-56 h-10" autoFocus />
             <div className="flex rounded-md border border-border overflow-hidden" role="radiogroup" aria-label="Skin tone">
               {TONES.map((t) => (
-                <button key={t.name} type="button" role="radio" aria-checked={tone === t.id} title={t.name} onClick={() => setTone(t.id)} className={cn("w-9 h-10 text-lg hover:bg-muted", tone === t.id && "bg-accent")}>{t.label}</button>
+                <Tile key={t.name} variant="flat" role="radio" active={tone === t.id} aria-checked={tone === t.id} title={t.name} onClick={() => setTone(t.id)} className="w-9 h-10 text-lg">{t.label}</Tile>
               ))}
             </div>
           </div>
@@ -71,9 +70,9 @@ export default function EmojiPicker() {
           <ToolPanel title={dq ? `${list.length} results` : GROUPS.find((g) => g.slug === group)!.name}>
             <div className="p-2 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] max-h-[520px] overflow-y-auto custom-scrollbar">
               {list.map((e) => (
-                <button key={e.emoji} type="button" onClick={() => pick(e as E & { group: string })} title={e.name} aria-label={e.name} className={cn("h-11 text-[26px] rounded-md hover:bg-muted transition-transform active:scale-90", sel?.emoji === e.emoji && "bg-accent")}>
+                <Tile key={e.emoji} variant="flat" active={sel?.emoji === e.emoji} onClick={() => pick(e as E & { group: string })} title={e.name} aria-label={e.name} className="h-11 text-[26px] rounded-md transition-transform active:scale-90">
                   {withTone(e, tone)}
-                </button>
+                </Tile>
               ))}
               {!list.length && <p className="col-span-full py-10 text-center text-xs text-muted-foreground">No emoji match “{q}”.</p>}
             </div>

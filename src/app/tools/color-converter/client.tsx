@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { displayable } from "culori";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, OptionsLayout, StatusBadge, ToolPanel, Chip, ColorSwatch, ListRow, ScaleSwatch } from "@/components/tool";
 import { colorName, contrast, formats, hex, parseColor, readableText, toOklch } from "@/lib/color";
 
 const EXAMPLES = ["#0d9488", "rgb(99 102 241)", "hsl(340 82% 52%)", "oklch(70% 0.2 50)", "rebeccapurple", "lab(60% 40 -50)", "color(display-p3 1 0.2 0.1)"];
@@ -24,13 +24,13 @@ export default function ColorConverter() {
         {c && <span className="text-xs font-medium" style={{ color: readableText(c) }}>{colorName(c).exact ? "" : "≈ "}{colorName(c).name}</span>}
       </div>
       <div className="flex gap-1.5">
-        <input type="color" value={h} onChange={(e) => setInput(e.target.value)} aria-label="Pick colour" className="h-(--control-h) w-10 shrink-0 rounded-md border border-input bg-card p-0.5 cursor-pointer" />
+        <ColorSwatch value={h} onChange={setInput} label="Pick colour" className="h-(--control-h) w-10" />
         <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="font-mono" aria-invalid={input.trim() && !c ? true : undefined} />
       </div>
       {input.trim() && !c && <p className="text-xs text-destructive">Unrecognised colour. Try hex, rgb(), hsl(), oklch(), lab() or a CSS name.</p>}
       {c && !displayable(c) && <StatusBadge tone="warning">Outside sRGB — shown gamut-mapped to {h}</StatusBadge>}
       <div className="flex flex-wrap gap-1">
-        {EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setInput(e)} className="h-6 px-2 rounded-sm border border-border font-mono text-[10.5px] text-muted-foreground hover:text-foreground">{e}</button>)}
+        {EXAMPLES.map((e) => <Chip key={e} onClick={() => setInput(e)} size="sm" className="font-mono text-[10.5px]">{e}</Chip>)}
       </div>
     </ToolPanel>
   );
@@ -43,11 +43,11 @@ export default function ColorConverter() {
             <ToolPanel title="Formats">
               <dl className="grid md:grid-cols-2 md:[&>div:nth-child(odd)]:border-r divide-y divide-border">
                 {fm.map((f) => (
-                  <div key={f.id} className="group flex items-center gap-3 px-3.5 h-10 border-border">
+                  <ListRow as="div" key={f.id}>
                     <dt className="w-24 shrink-0 text-xs text-muted-foreground">{f.label}</dt>
                     <dd className="flex-1 font-mono text-[12.5px] truncate" title={f.value}>{f.value}</dd>
-                    <CopyButton text={f.value} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                  </div>
+                    <CopyButton text={f.value} reveal />
+                  </ListRow>
                 ))}
               </dl>
             </ToolPanel>
@@ -68,10 +68,10 @@ export default function ColorConverter() {
             <ToolPanel title="Tints & shades (perceptual, OKLCH)" actions={<CopyButton getText={() => scale.map((s, i) => `--color-${[50, 100, 200, 300, 400, 500, 600, 700, 800, 900][i]}: ${s.hex};`).join("\n")} label="Copy as CSS vars" />}>
               <div className="flex">
                 {scale.map((s, i) => (
-                  <button key={s.l} type="button" onClick={() => setInput(s.hex)} className="group flex-1 h-16 flex flex-col items-center justify-end pb-1.5" style={{ background: s.hex, color: s.l > 0.6 ? "#111" : "#fff" }}>
+                  <ScaleSwatch key={s.l} color={s.hex} onClick={() => setInput(s.hex)} className="h-16" style={{ color: s.l > 0.6 ? "#111" : "#fff" }}>
                     <span className="text-[10px] font-medium">{[50, 100, 200, 300, 400, 500, 600, 700, 800, 900][i]}</span>
-                    <span className="text-[9px] font-mono opacity-0 group-hover:opacity-100">{s.hex}</span>
-                  </button>
+                    <span className="text-[9px] font-mono reveal-on-hover">{s.hex}</span>
+                  </ScaleSwatch>
                 ))}
               </div>
             </ToolPanel>

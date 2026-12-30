@@ -5,9 +5,10 @@ import { SignJWT, decodeJwt, decodeProtectedHeader, importJWK, importPKCS8, impo
 import { Check, ShieldAlert, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { ClearButton, CodeArea, CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
+import { ClearButton, CodeArea, CopyButton, Field, Segmented, SplitLayout, StatusBadge, ToolAlert, ToolPanel, Toggle, ListRow } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 // Sample HS256 token, secret "your-256-bit-secret" (the jwt.io example).
 const SAMPLE = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
@@ -90,7 +91,7 @@ function Decoder({ initialToken = "" }: { initialToken?: string }) {
               title="Encoded token"
               actions={
                 <>
-                  {!token && <button type="button" onClick={() => { setToken(SAMPLE); setKey("your-256-bit-secret"); }} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">Sample</button>}
+                  {!token && <Button variant="ghost" size="sm" onClick={() => { setToken(SAMPLE); setKey("your-256-bit-secret"); }} className="text-muted-foreground">Sample</Button>}
                   <ClearButton onClick={() => setToken("")} iconOnly disabled={!token} />
                 </>
               }
@@ -117,7 +118,7 @@ function Decoder({ initialToken = "" }: { initialToken?: string }) {
                 )}
               </Field>
               {alg === "none" && <p className="text-xs text-destructive flex items-center gap-1.5"><ShieldAlert className="w-3.5 h-3.5" /> alg “none” — this token is unsigned and must never be trusted.</p>}
-              {v.state === "ok" && <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5"><Check className="w-3.5 h-3.5" /> Signature verified</p>}
+              {v.state === "ok" && <p className="text-xs font-medium text-success flex items-center gap-1.5"><Check className="w-3.5 h-3.5" /> Signature verified</p>}
               {v.state === "bad" && <p className="text-xs font-medium text-destructive flex items-center gap-1.5"><X className="w-3.5 h-3.5" /> {v.message}</p>}
               <p className="text-[11px] text-muted-foreground">Verification runs locally with WebCrypto. Never paste production secrets into sites you don&apos;t trust — this one doesn&apos;t send them anywhere.</p>
             </ToolPanel>
@@ -141,7 +142,7 @@ function Decoder({ initialToken = "" }: { initialToken?: string }) {
                 <ToolPanel title="Claims">
                   <dl className="divide-y divide-border">
                     {Object.entries(p).map(([k, val]) => (
-                      <div key={k} className="flex items-start gap-3 px-3.5 py-2 text-[13px]">
+                      <ListRow as="div" key={k} size="auto" className="items-start text-[13px]">
                         <dt className="w-32 shrink-0">
                           <code className="font-mono text-xs">{k}</code>
                           {CLAIMS[k] && <span className="block text-[11px] text-muted-foreground">{CLAIMS[k]}</span>}
@@ -155,7 +156,7 @@ function Decoder({ initialToken = "" }: { initialToken?: string }) {
                             typeof val === "object" ? JSON.stringify(val) : String(val)
                           )}
                         </dd>
-                      </div>
+                      </ListRow>
                     ))}
                   </dl>
                 </ToolPanel>
@@ -213,7 +214,7 @@ function Encoder({ onDecode }: { onDecode: (token: string) => void }) {
           <Field label="Algorithm"><Segmented size="sm" value={alg} onChange={setAlg} options={SIGN_ALGS.map((a) => ({ value: a, label: a }))} className="flex-wrap" /></Field>
           <div className="flex flex-wrap items-end gap-3">
             <Field label="Expires in" hint="e.g. 15m, 1h, 7d — blank for none" htmlFor="jexp"><Input id="jexp" value={exp} onChange={(e) => setExp(e.target.value)} className="w-28 font-mono" /></Field>
-            <label className="inline-flex items-center gap-2 h-(--control-h) text-[13px]"><input type="checkbox" checked={iat} onChange={(e) => setIat(e.target.checked)} className="size-3.5 accent-primary" />Add iat</label>
+            <Toggle label="Add iat" checked={iat} onChange={setIat} />
           </div>
         </ToolPanel>
         <ToolPanel title="Payload (JSON)"><CodeArea value={payload} onChange={(e) => setPayload(e.target.value)} minHeight={180} /></ToolPanel>
@@ -223,7 +224,7 @@ function Encoder({ onDecode }: { onDecode: (token: string) => void }) {
           ) : (
             <CodeArea value={key} onChange={(e) => setKey(e.target.value)} minHeight={110} placeholder={"-----BEGIN PRIVATE KEY-----\n… (PKCS#8) or a private JWK"} />
           )}
-          {weak && <p className="text-xs text-amber-600 dark:text-amber-400">Secret is shorter than {Number(alg.slice(2)) / 8} bytes — too short for {alg} (RFC 7518 §3.2).</p>}
+          {weak && <p className="text-xs text-warning">Secret is shorter than {Number(alg.slice(2)) / 8} bytes — too short for {alg} (RFC 7518 §3.2).</p>}
           {!alg.startsWith("HS") && <p className="text-[11px] text-muted-foreground">Need a key? Generate one with the RSA Key Generator (PKCS#8 output).</p>}
         </ToolPanel>
       </div>
@@ -240,7 +241,7 @@ function Encoder({ onDecode }: { onDecode: (token: string) => void }) {
           )}
         </ToolPanel>
         {res.error && <ToolAlert tone="error">{res.error}</ToolAlert>}
-        {res.token && <button type="button" onClick={() => onDecode(res.token)} className="text-xs text-primary hover:underline">Open in decoder →</button>}
+        {res.token && <Button variant="link" size="inline" className="text-xs" onClick={() => onDecode(res.token)}>Open in decoder →</Button>}
         <p className="text-[11px] text-muted-foreground">Signed locally with WebCrypto via jose. For testing and development — issue production tokens from your server.</p>
       </div>
     </SplitLayout>

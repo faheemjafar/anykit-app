@@ -40,19 +40,26 @@ export function SliderField({
   );
 }
 
+/** Native colour picker swatch. */
+export function ColorSwatch({ value, onChange, label = "Colour", className }: { value: string; onChange: (v: string) => void; label?: string; className?: string }) {
+  return (
+    <input
+      type="color"
+      value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+      className={cn("w-8 h-8 shrink-0 rounded-md border border-input bg-card p-0.5 cursor-pointer", className)}
+    />
+  );
+}
+
 /** Native colour picker + hex input. */
 export function ColorField({ label, value, onChange, className }: { label?: ReactNode; value: string; onChange: (v: string) => void; className?: string }) {
   return (
     <div className={cn("space-y-1.5", className)}>
       {label && <span className="block text-xs font-medium">{label}</span>}
       <div className="flex items-center gap-1.5">
-        <input
-          type="color"
-          value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"}
-          onChange={(e) => onChange(e.target.value)}
-          aria-label={typeof label === "string" ? label : "Colour"}
-          className="w-8 h-8 shrink-0 rounded-md border border-input bg-card p-0.5 cursor-pointer"
-        />
+        <ColorSwatch value={value} onChange={onChange} label={typeof label === "string" ? label : undefined} />
         <Input value={value} onChange={(e) => onChange(e.target.value)} className="font-mono uppercase min-w-0" spellCheck={false} />
       </div>
     </div>

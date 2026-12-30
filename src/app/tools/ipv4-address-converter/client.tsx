@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
+import { OptionsLayout, StatusBadge, ToolPanel, DataRow } from "@/components/tool";
 
 /** Accepts dotted-quad, a 32-bit integer, 0x hex, or dotted binary. */
 function parseIPv4(raw: string): number | null {
@@ -84,11 +84,7 @@ export default function IPv4AddressConverter() {
           <ToolPanel title="Representations">
             <dl className="divide-y divide-border">
               {rows.map(([k, v]) => (
-                <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                  <dt className="w-40 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                  <dd className="flex-1 font-mono text-[13px] truncate">{v}</dd>
-                  <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                </div>
+                <DataRow key={k} label={k} value={v} labelClassName="w-40" />
               ))}
             </dl>
           </ToolPanel>

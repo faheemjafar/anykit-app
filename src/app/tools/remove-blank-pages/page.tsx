@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/remove-blank-pages";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("remove-blank-pages");
+const page = defineToolPage({ id: "remove-blank-pages", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("remove-blank-pages");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="remove-blank-pages" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

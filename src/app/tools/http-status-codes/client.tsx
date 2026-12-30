@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, Segmented, StatusBadge, ToolPanel, Toggle, ListRow } from "@/components/tool";
 import { cn } from "@/lib/utils";
 
 type Code = { code: number; name: string; desc: string; rfc?: string; unofficial?: boolean };
@@ -103,17 +103,14 @@ export default function HTTPStatusCodes() {
         <ToolPanel bodyClassName="p-3 flex flex-wrap items-center gap-3">
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search code, name or meaning — e.g. 429, redirect, cache" className="flex-1 min-w-60" autoFocus />
           <Segmented size="sm" value={cls} onChange={setCls} options={CLASSES.map((c) => ({ value: c.id, label: c.label }))} />
-          <label className="inline-flex items-center gap-2 text-[13px]">
-            <input type="checkbox" checked={unofficial} onChange={(e) => setUnofficial(e.target.checked)} className="size-3.5 accent-primary" />
-            nginx / Cloudflare codes
-          </label>
+          <Toggle label="nginx / Cloudflare codes" checked={unofficial} onChange={setUnofficial} />
         </ToolPanel>
 
         <ToolPanel title={`${list.length} status codes`}>
           <ul className="divide-y divide-border">
             {list.map((c) => (
-              <li key={c.code} className="group flex items-start gap-3 px-3.5 py-2.5">
-                <span className={cn("font-mono text-lg font-semibold w-12 shrink-0 tabular-nums", { "text-emerald-600 dark:text-emerald-400": String(c.code)[0] === "2", "text-sky-600 dark:text-sky-400": String(c.code)[0] === "3", "text-amber-600 dark:text-amber-400": String(c.code)[0] === "4", "text-red-600 dark:text-red-400": String(c.code)[0] === "5" })}>{c.code}</span>
+              <ListRow key={c.code} size="auto" className="items-start">
+                <span className={cn("font-mono text-lg font-semibold w-12 shrink-0 tabular-nums", { "text-success": String(c.code)[0] === "2", "text-info": String(c.code)[0] === "3", "text-warning": String(c.code)[0] === "4", "text-destructive": String(c.code)[0] === "5" })}>{c.code}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium flex items-center gap-2">
                     {c.name}
@@ -122,8 +119,8 @@ export default function HTTPStatusCodes() {
                   <p className="text-[13px] text-muted-foreground">{c.desc}</p>
                 </div>
                 <StatusBadge tone={TONE[String(c.code)[0]]} className="hidden sm:inline-flex">{String(c.code)[0]}xx</StatusBadge>
-                <CopyButton text={`${c.code} ${c.name}`} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-              </li>
+                <CopyButton text={`${c.code} ${c.name}`} reveal />
+              </ListRow>
             ))}
             {!list.length && <li className="px-3.5 py-8 text-center text-xs text-muted-foreground">No status code matches “{q}”.</li>}
           </ul>

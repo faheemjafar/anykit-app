@@ -1,20 +1,8 @@
-import { generateToolMetadata } from "@/lib/seo";
-import { generateToolJsonLd } from "@/lib/seo";
-import MuteVideoClient from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/mute-video";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("mute-video");
+const page = defineToolPage({ id: "mute-video", Client, content });
 
-export default function MuteVideo() {
-  const jsonLd = generateToolJsonLd("mute-video");
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <MuteVideoClient />
-      <ToolSeoContent toolId="mute-video" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

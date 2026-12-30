@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/color-name-finder";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("color-name-finder");
+const page = defineToolPage({ id: "color-name-finder", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("color-name-finder");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="color-name-finder" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

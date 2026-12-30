@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/iban-validator";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("iban-validator");
+const page = defineToolPage({ id: "iban-validator", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("iban-validator");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="iban-validator" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

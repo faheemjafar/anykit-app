@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from "react";
 import { Check, Copy, Download, Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { downloadBlob } from "@/lib/download";
 
 type BtnProps = Omit<ComponentProps<typeof Button>, "onClick" | "children">;
 
@@ -12,10 +13,18 @@ export function CopyButton({
   text,
   getText,
   label = "Copy",
-  iconOnly,
+  reveal,
+  iconOnly = reveal,
   className,
   ...props
-}: BtnProps & { text?: string; getText?: () => string; label?: string; iconOnly?: boolean }) {
+}: BtnProps & {
+  text?: string;
+  getText?: () => string;
+  label?: string;
+  iconOnly?: boolean;
+  /** Icon-only, shown when the surrounding `group` row is hovered or the button is focused. */
+  reveal?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const value = getText ? undefined : text;
   const disabled = props.disabled ?? (!getText && !text);
@@ -37,7 +46,7 @@ export function CopyButton({
       onClick={onClick}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
-      className={cn(copied && "text-emerald-600 dark:text-emerald-400 border-emerald-500/40", className)}
+      className={cn(reveal && "reveal-on-hover", copied && "text-success border-success/40", className)}
     >
       {copied ? <Check /> : <Copy />}
       {!iconOnly && (copied ? "Copied" : label)}
@@ -57,13 +66,7 @@ export function DownloadButton({
   const disabled = props.disabled ?? !content;
   const onClick = () => {
     if (!content) return;
-    const blob = typeof content === "string" ? new Blob([content], { type: mime }) : content;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(typeof content === "string" ? new Blob([content], { type: mime }) : content, filename);
   };
   return (
     <Button

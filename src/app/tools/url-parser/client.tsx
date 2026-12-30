@@ -5,7 +5,7 @@ import { Plus, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
+import { CopyButton, StatusBadge, ToolAlert, ToolPanel, DataRow } from "@/components/tool";
 
 const SAMPLE = "https://user:pass@shop.example.co.uk:8443/products/shoes/running?color=red&size=42&utm_source=newsletter&utm_campaign=spring%20sale#reviews";
 const TRACKING = /^(utm_\w+|fbclid|gclid|dclid|msclkid|mc_eid|mc_cid|_ga|igshid|ref_src|yclid)$/i;
@@ -66,9 +66,9 @@ export default function URLParser() {
           {url && tracking.length > 0 && (
             <div className="flex items-center gap-2 text-xs">
               <StatusBadge tone="warning">{tracking.length} tracking parameter{tracking.length > 1 ? "s" : ""}</StatusBadge>
-              <button type="button" onClick={() => setParams(params.filter(([k]) => !TRACKING.test(k)))} className="text-primary hover:underline">
+              <Button variant="link" size="inline" onClick={() => setParams(params.filter(([k]) => !TRACKING.test(k)))}>
                 Remove them
-              </button>
+              </Button>
             </div>
           )}
         </ToolPanel>
@@ -78,11 +78,7 @@ export default function URLParser() {
             <ToolPanel title="Components">
               <dl className="divide-y divide-border">
                 {rows.map(([k, v]) => (
-                  <div key={k} className="group flex items-center gap-3 px-3.5 h-10">
-                    <dt className="w-28 shrink-0 text-xs text-muted-foreground">{k}</dt>
-                    <dd className="flex-1 font-mono text-[13px] truncate" title={v}>{v}</dd>
-                    <CopyButton text={v} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-                  </div>
+                  <DataRow key={k} label={k} value={v} labelClassName="w-28" />
                 ))}
               </dl>
             </ToolPanel>

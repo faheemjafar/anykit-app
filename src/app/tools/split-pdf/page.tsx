@@ -1,17 +1,7 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("split-pdf");
+const page = defineToolPage({ id: "split-pdf", Client });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("split-pdf");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="split-pdf" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

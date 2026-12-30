@@ -103,7 +103,7 @@ export default function HashGenerator() {
           <ToolPanel title="Verify" bodyClassName="p-3 space-y-1.5">
             <Input value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="Paste an expected checksum to compare…" className="font-mono" spellCheck={false} />
             {want && hashes && (
-              <p className={cn("flex items-center gap-1.5 text-xs font-medium", match ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")}>
+              <p className={cn("flex items-center gap-1.5 text-xs font-medium", match ? "text-success" : "text-destructive")}>
                 {match ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                 {match ? `Matches ${match.label}` : "No algorithm produced this checksum"}
               </p>
@@ -125,7 +125,7 @@ export default function HashGenerator() {
             {ALGOS.map((a) => {
               const h = hashes?.find((x) => x.id === a.id);
               return (
-                <li key={a.id} className={cn("group px-3.5 py-2.5 space-y-1", match?.id === a.id && "bg-emerald-500/10")}>
+                <li key={a.id} className={cn("group px-3.5 py-2.5 space-y-1", match?.id === a.id && "bg-success/10")}>
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{a.label}</span>
                     {a.legacy && <StatusBadge tone="warning">not collision-safe</StatusBadge>}

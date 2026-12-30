@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import readability from "text-readability";
 import { ToolLayout } from "@/components/tool-layout";
-import { ClearButton, CodeArea, Stat, StatGrid, StatusBadge, ToolPanel, Toggle } from "@/components/tool";
+import { ClearButton, CodeArea, Stat, StatGrid, StatusBadge, ToolPanel, Toggle, ListRow } from "@/components/tool";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const SAMPLE = `Readability matters. Short sentences help. They are easy to scan and easy to remember.
 
@@ -59,7 +60,7 @@ export default function ReadabilityAnalyzer() {
   return (
     <ToolLayout toolId="readability-analyzer">
       <div className="space-y-3">
-        <ToolPanel title="Text" actions={<><StatusBadge>{r?.words ?? 0} words</StatusBadge>{!input && <button type="button" onClick={() => setInput(SAMPLE)} className="h-7 px-2 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted">Sample</button>}<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} /></>}>
+        <ToolPanel title="Text" actions={<><StatusBadge>{r?.words ?? 0} words</StatusBadge>{!input && <Button variant="ghost" size="sm" onClick={() => setInput(SAMPLE)} className="text-muted-foreground">Sample</Button>}<ClearButton onClick={() => setInput("")} iconOnly disabled={!input} /></>}>
           <CodeArea value={input} onChange={(ev) => setInput(ev.target.value)} minHeight={200} placeholder="Paste an article, email or paragraph…" className="font-sans text-[14px]" />
         </ToolPanel>
 
@@ -75,13 +76,13 @@ export default function ReadabilityAnalyzer() {
               <ToolPanel title={`Grade level · consensus ${r.consensus}`}>
                 <ul className="divide-y divide-border">
                   {Object.entries(r.grades).map(([k, v]) => (
-                    <li key={k} className="flex items-center gap-3 px-3.5 h-9 text-sm">
+                    <ListRow key={k} size="sm">
                       <span className="w-32 text-xs text-muted-foreground">{k}</span>
                       <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
                         <div className={cn("h-full rounded-full", v <= 8 ? "bg-emerald-500" : v <= 12 ? "bg-amber-500" : "bg-red-500")} style={{ width: `${Math.min(100, (v / 18) * 100)}%` }} />
                       </div>
                       <span className="w-10 text-right font-mono text-xs tabular-nums">{v.toFixed(1)}</span>
-                    </li>
+                    </ListRow>
                   ))}
                 </ul>
               </ToolPanel>
@@ -95,15 +96,15 @@ export default function ReadabilityAnalyzer() {
             <ToolPanel title="Sentence length" actions={<Toggle label="Highlight" checked={highlight} onChange={setHighlight} />}>
               <p className="px-4 py-3 text-[14px] leading-7">
                 {sentences.map((x, i) => (
-                  <span key={i} className={cn(highlight && x.n > 30 && "bg-red-500/20", highlight && x.n > 20 && x.n <= 30 && "bg-amber-500/20", "rounded-[2px]")} title={`${x.n} words`}>
+                  <span key={i} className={cn(highlight && x.n > 30 && "bg-destructive/20", highlight && x.n > 20 && x.n <= 30 && "bg-warning/20", "rounded-[2px]")} title={`${x.n} words`}>
                     {x.s}{" "}
                   </span>
                 ))}
               </p>
               {highlight && (
                 <div className="flex gap-4 px-4 pb-3 text-[11px] text-muted-foreground">
-                  <span><span className="inline-block w-3 h-3 align-middle rounded-sm bg-amber-500/30 mr-1" />21–30 words</span>
-                  <span><span className="inline-block w-3 h-3 align-middle rounded-sm bg-red-500/30 mr-1" />over 30 — consider splitting</span>
+                  <span><span className="inline-block w-3 h-3 align-middle rounded-sm bg-warning/30 mr-1" />21–30 words</span>
+                  <span><span className="inline-block w-3 h-3 align-middle rounded-sm bg-destructive/30 mr-1" />over 30 — consider splitting</span>
                 </div>
               )}
             </ToolPanel>

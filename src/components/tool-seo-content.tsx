@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getToolById, getToolsByCategory, categories, categoryStyle, type Tool } from "@/lib/tools";
-import { getToolContent } from "@/content/tools";
+import { getCategory, getToolById, getToolsByCategory, categoryStyle, type Tool, type ToolId } from "@/lib/tools";
+import type { ToolContent } from "@/content/tools/types";
 import { LucideIcon } from "@/components/lucide-icon";
 import { SeoDisclosure } from "@/components/seo-disclosure";
 
 interface ToolSeoContentProps {
-  toolId: string;
+  toolId: ToolId;
+  content?: ToolContent;
 }
 
-function pickRelated(toolId: string, explicit?: string[]): Tool[] {
+function pickRelated(toolId: ToolId, explicit: ToolId[] = []): Tool[] {
   const tool = getToolById(toolId);
-  if (!tool) return [];
-  const fromExplicit = (explicit ?? []).map((id) => getToolById(id)).filter((t): t is Tool => !!t && t.id !== toolId);
+  const fromExplicit = explicit.filter((id) => id !== toolId).map((id) => getToolById(id));
   if (fromExplicit.length >= 4) return fromExplicit.slice(0, 6);
   const sameCategory = getToolsByCategory(tool.category).filter((t) => t.id !== toolId && !fromExplicit.some((e) => e.id === t.id));
   return [...fromExplicit, ...sameCategory].slice(0, 6);
@@ -21,11 +21,9 @@ function pickRelated(toolId: string, explicit?: string[]): Tool[] {
 // Server-rendered, crawlable content block shown under every tool workspace.
 // Rich sections come from src/content/tools/<id>.ts; related-tool links are
 // always rendered so each page has unique internal linking even without prose.
-export function ToolSeoContent({ toolId }: ToolSeoContentProps) {
+export function ToolSeoContent({ toolId, content }: ToolSeoContentProps) {
   const tool = getToolById(toolId);
-  if (!tool) return null;
-  const content = getToolContent(toolId);
-  const category = categories.find((c) => c.id === tool.category);
+  const category = getCategory(tool.category);
   const related = pickRelated(toolId, content?.related);
 
   return (

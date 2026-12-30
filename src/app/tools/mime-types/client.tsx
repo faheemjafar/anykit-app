@@ -4,7 +4,7 @@ import { useState } from "react";
 import mime from "mime-types";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Segmented, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, Segmented, StatusBadge, ToolPanel, Toggle, ListRow } from "@/components/tool";
 
 const ALL = Object.entries(mime.extensions as Record<string, string[]>)
   .map(([type, exts]) => ({ type, exts, group: type.split("/")[0] }))
@@ -33,10 +33,7 @@ export default function MIMETypes() {
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Extension, filename or MIME type — e.g. .webp, report.docx, application/json" className="h-11 font-mono" autoFocus />
           <div className="flex flex-wrap items-center gap-3">
             <Segmented size="sm" value={group} onChange={setGroup} options={GROUPS.map((g) => ({ value: g, label: g === "all" ? "All" : g }))} />
-            <label className="inline-flex items-center gap-2 text-[13px]">
-              <input type="checkbox" checked={commonOnly} onChange={(e) => setCommonOnly(e.target.checked)} className="size-3.5 accent-primary" />
-              Common only
-            </label>
+            <Toggle label="Common only" checked={commonOnly} onChange={setCommonOnly} />
           </div>
         </ToolPanel>
 
@@ -54,12 +51,12 @@ export default function MIMETypes() {
         <ToolPanel title={`${list.length === 400 ? "400+" : list.length} of ${ALL.length} types`}>
           <ul className="divide-y divide-border max-h-[560px] overflow-y-auto custom-scrollbar">
             {list.map((m) => (
-              <li key={m.type} className="group flex items-center gap-3 px-3.5 h-9 text-[13px]">
+              <ListRow key={m.type} size="sm">
                 <code className="font-mono flex-1 truncate">{m.type}</code>
                 {COMMON.has(m.type) && <StatusBadge tone="info">common</StatusBadge>}
                 <span className="font-mono text-xs text-muted-foreground truncate max-w-[35%]">{m.exts.map((e) => `.${e}`).join(" ")}</span>
-                <CopyButton text={m.type} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-              </li>
+                <CopyButton text={m.type} reveal />
+              </ListRow>
             ))}
           </ul>
         </ToolPanel>

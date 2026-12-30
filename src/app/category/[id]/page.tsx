@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { categories, categoryStyle, getToolsByCategory, getToolById, type Tool } from "@/lib/tools";
+import { categories, categoryStyle, getCategory, getToolsByCategory, getToolById } from "@/lib/tools";
 import { generateCategoryMetadata, generateCategoryJsonLd } from "@/lib/seo";
-import { getCategoryContent } from "@/content/categories";
+import { categoryContent } from "@/content/categories";
 import { JsonLd } from "@/components/json-ld";
 import { CategoryBrowser } from "@/components/category-browser";
 import { LucideIcon } from "@/components/lucide-icon";
@@ -18,23 +18,23 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const toolCount = getToolsByCategory(id).length;
-  return generateCategoryMetadata(id, toolCount);
+  const category = getCategory(id);
+  return category ? generateCategoryMetadata(category.id) : { title: "Category Not Found" };
 }
 
 export default async function CategoryPage({ params }: PageProps) {
   const { id } = await params;
-  const category = categories.find((c) => c.id === id);
+  const category = getCategory(id);
   if (!category) notFound();
 
   const categoryTools = getToolsByCategory(id);
-  const jsonLd = generateCategoryJsonLd(id);
-  const content = getCategoryContent(id);
-  const featured = (content?.featured ?? []).map((tid) => getToolById(tid)).filter((t): t is Tool => !!t);
+  const jsonLd = generateCategoryJsonLd(category.id);
+  const content = categoryContent[category.id];
+  const featured = content.featured.map((tid) => getToolById(tid));
 
   return (
     <div className="px-4 md:px-6 py-6 md:py-8 max-w-[1400px] mx-auto space-y-6">
-      {jsonLd && <JsonLd data={jsonLd} />}
+      <JsonLd data={jsonLd} />
 
       {/* Header */}
       <header className="flex items-start gap-3">
@@ -46,7 +46,7 @@ export default async function CategoryPage({ params }: PageProps) {
             {category.name}
             <span className="text-sm font-normal text-muted-foreground tabular-nums">{categoryTools.length} tools</span>
           </h1>
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">{content?.tagline ?? category.description}</p>
+          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">{content.tagline}</p>
         </div>
       </header>
 

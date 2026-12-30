@@ -6,7 +6,7 @@ import { PDFDocument, degrees } from "pdf-lib";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { ChoiceGrid, Field, FieldGrid, PdfTool, downloadFile, suffixName, usePdfFile } from "@/components/tool";
+import { ChoiceGrid, Field, FieldGrid, PdfTool, downloadFile, suffixName, usePdfFile, ColorSwatch } from "@/components/tool";
 
 type Position = "center" | "tile" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
@@ -107,7 +107,7 @@ export default function AddWatermark() {
               </FieldGrid>
               <Field label="Colour" inline>
                 <div className="flex items-center gap-1.5">
-                  <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Watermark colour" className="w-8 h-8 rounded-md border border-input bg-card p-0.5 cursor-pointer" />
+                  <ColorSwatch value={color} onChange={setColor} label="Watermark colour" />
                   <Input value={color} onChange={(e) => setColor(e.target.value)} className="w-24 font-mono uppercase" />
                 </div>
               </Field>

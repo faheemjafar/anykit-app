@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/rsa-generator";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("rsa-generator");
+const page = defineToolPage({ id: "rsa-generator", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("rsa-generator");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="rsa-generator" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

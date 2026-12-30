@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, OptionsLayout, Segmented, Stat, StatGrid, StatusBadge, ToolAlert, ToolPanel } from "@/components/tool";
 import { createLocalStore, useLocalStore, useMounted } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 const NISAB_GOLD_G = 87.48;
 const NISAB_SILVER_G = 612.36;
@@ -139,9 +140,9 @@ export default function ZakatCalculator() {
       footer={<p className="text-[11px] text-muted-foreground">Live spot prices from gold-api.com, exchange rates from open.er-api.com. Your amounts never leave this browser.</p>}
     >
       <Field label="Currency" hint={!s.currency && detected ? "Detected automatically" : undefined} htmlFor="z-cur">
-        <select id="z-cur" value={currency} onChange={set("currency")} className="h-(--control-h) w-full rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">
+        <NativeSelect id="z-cur" value={currency} onChange={set("currency")} className="w-full">
           {[...new Set([currency, ...CURRENCIES, ...Object.keys(rates?.fx ?? {})])].map((c) => <option key={c}>{c}</option>)}
-        </select>
+        </NativeSelect>
       </Field>
       {live ? (
         <div className="space-y-2">
@@ -198,7 +199,7 @@ export default function ZakatCalculator() {
           <Field label="Gold owned (grams)" hint={goldValue ? `≈ ${money(goldValue)}` : "Jewellery, coins, bars"} htmlFor="z-gg">
             <div className="flex gap-1.5">
               <AmountInput id="z-gg" value={s.goldG} onChange={(v) => setS((x) => ({ ...x, goldG: v }))} />
-              <select value={s.karat} onChange={set("karat")} aria-label="Karat" className="h-(--control-h) rounded-md border border-input bg-card px-2 text-sm dark:bg-input/30">{Object.keys(KARAT).map((k) => <option key={k} value={k}>{k}k</option>)}</select>
+              <NativeSelect value={s.karat} onChange={set("karat")} aria-label="Karat">{Object.keys(KARAT).map((k) => <option key={k} value={k}>{k}k</option>)}</NativeSelect>
             </div>
           </Field>
           <Field label="Silver owned (grams)" hint={silverValue ? `≈ ${money(silverValue)}` : undefined} htmlFor="z-sg"><AmountInput id="z-sg" value={s.silverG} onChange={(v) => setS((x) => ({ ...x, silverG: v }))} /></Field>

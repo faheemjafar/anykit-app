@@ -5,7 +5,7 @@ import { Dices } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, OptionsLayout, Segmented, Stat, StatGrid, ToolAlert, ToolPanel, Toggle } from "@/components/tool";
+import { CopyButton, Field, OptionsLayout, Segmented, Stat, StatGrid, ToolAlert, ToolPanel, Toggle, Chip } from "@/components/tool";
 import { randomInt, shuffle } from "@/lib/random";
 
 const PRESETS: [string, number, number, number, boolean][] = [["Coin (0–1)", 0, 1, 1, true], ["Die (1–6)", 1, 6, 1, true], ["2 dice", 1, 6, 2, true], ["1–10", 1, 10, 1, true], ["1–100", 1, 100, 1, true], ["Lottery 6/49", 1, 49, 6, false], ["PIN (0000–9999)", 0, 9999, 1, true]];
@@ -53,7 +53,7 @@ export default function RandomNumberGenerator() {
       <Field label="Order"><Segmented size="sm" value={sort} onChange={setSort} options={[{ value: "none", label: "As drawn" }, { value: "asc", label: "Ascending" }, { value: "desc", label: "Descending" }]} /></Field>
       <div className="flex flex-wrap gap-1">
         {PRESETS.map(([l, lo, hi, n, rep]) => (
-          <button key={l} type="button" onClick={() => { setMin(String(lo)); setMax(String(hi)); setCount(String(n)); setUnique(!rep); setDecimals("0"); generate(lo, hi, n, !rep); }} className="h-6 px-2 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-foreground">{l}</button>
+          <Chip key={l} onClick={() => { setMin(String(lo)); setMax(String(hi)); setCount(String(n)); setUnique(!rep); setDecimals("0"); generate(lo, hi, n, !rep); }} size="sm">{l}</Chip>
         ))}
       </div>
       <p className="text-[11px] text-muted-foreground">Uses the browser&apos;s cryptographic generator with rejection sampling, so every value is equally likely.</p>

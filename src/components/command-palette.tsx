@@ -97,7 +97,7 @@ export function CommandPalette() {
         {!searching && mounted && favoriteTools.length > 0 && (
           <CommandGroup heading="Favorites">
             {favoriteTools.slice(0, 6).map((t) => (
-              <ToolItem key={`f-${t.id}`} tool={t} onSelect={() => go(t)} prefix="favorite" icon={<Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />} />
+              <ToolItem key={`f-${t.id}`} tool={t} onSelect={() => go(t)} prefix="favorite" icon={<Star className="w-3.5 h-3.5 fill-favorite text-favorite" />} />
             ))}
           </CommandGroup>
         )}

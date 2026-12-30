@@ -64,11 +64,11 @@ export default function ColorContrastChecker() {
             ["AAA", aaaFix],
           ].map(([lvl, hex]) =>
             hex ? (
-              <button key={lvl} type="button" onClick={() => setForeground(hex)} className="flex items-center gap-2 w-full h-8 px-2 rounded-md border border-border hover:bg-muted text-xs">
+              <Button key={lvl} variant="outline" onClick={() => setForeground(hex)} className="w-full justify-start">
                 <span className="w-4 h-4 rounded-sm border border-border" style={{ background: hex }} />
                 <code className="font-mono">{hex}</code>
                 <span className="ml-auto text-muted-foreground">passes {lvl}</span>
-              </button>
+              </Button>
             ) : null
           )}
         </div>
@@ -93,7 +93,7 @@ export default function ColorContrastChecker() {
                 const pass = ratio >= c.min;
                 return (
                   <li key={c.id} className="flex items-center gap-3 px-4 h-11 text-sm">
-                    <span className={cn("w-5 h-5 rounded-full flex items-center justify-center", pass ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-destructive/10 text-destructive")}>
+                    <span className={cn("w-5 h-5 rounded-full flex items-center justify-center", pass ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive")}>
                       {pass ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
                     </span>
                     <span className="flex-1">{c.label}</span>

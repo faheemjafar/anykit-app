@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, Field, ToolPanel, Toggle } from "@/components/tool";
-import { cn } from "@/lib/utils";
+import { CopyButton, Field, ToolPanel, Toggle, RowButton, Tile } from "@/components/tool";
 
 const WHO = [
   { key: "u", label: "Owner" },
@@ -91,16 +90,17 @@ export default function ChmodCalculator() {
                     <td className="px-3.5 py-2 font-medium">{w.label}</td>
                     {BITS.map((b) => (
                       <td key={b.key} className="text-center py-2">
-                        <button
-                          type="button"
+                        <Tile
+                          variant="solid"
                           role="checkbox"
+                          active={!!(mode[i + 1] & b.v)}
                           aria-checked={!!(mode[i + 1] & b.v)}
                           aria-label={`${w.label} ${b.label}`}
                           onClick={() => toggle(i + 1, b.v)}
-                          className={cn("size-8 rounded-md border font-mono text-sm transition-colors", mode[i + 1] & b.v ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:bg-muted")}
+                          className="size-8 font-mono text-sm"
                         >
                           {mode[i + 1] & b.v ? b.key : "–"}
-                        </button>
+                        </Tile>
                       </td>
                     ))}
                     <td className="px-3.5 py-2 text-right font-mono text-lg">{mode[i + 1]}</td>
@@ -152,18 +152,18 @@ export default function ChmodCalculator() {
             <Toggle label="Recursive (-R)" checked={recursive} onChange={setRecursive} />
           </div>
           <pre className="font-mono text-[13px] bg-muted/50 rounded-md px-3 py-2">{cmd}</pre>
-          {mode[3] & 2 ? <p className="text-xs text-amber-600 dark:text-amber-400">Warning: “others” can write — anyone on the system can modify this.</p> : null}
+          {mode[3] & 2 ? <p className="text-xs text-warning">Warning: “others” can write — anyone on the system can modify this.</p> : null}
         </ToolPanel>
 
         <ToolPanel title="Common modes">
           <ul className="grid sm:grid-cols-2 divide-y divide-border">
             {PRESETS.map(([o, desc]) => (
               <li key={o}>
-                <button type="button" onClick={() => setMode(parseOctal(o)!)} className={cn("w-full flex items-center gap-3 px-3.5 h-10 text-left text-sm hover:bg-muted/60", octal === o && "bg-accent/50")}>
+                <RowButton active={octal === o} onClick={() => setMode(parseOctal(o)!)}>
                   <code className="font-mono w-12">{o}</code>
                   <code className="font-mono text-xs text-muted-foreground w-24">{symbolic(parseOctal(o)!, false)}</code>
                   <span className="text-xs text-muted-foreground truncate">{desc}</span>
-                </button>
+                </RowButton>
               </li>
             ))}
           </ul>

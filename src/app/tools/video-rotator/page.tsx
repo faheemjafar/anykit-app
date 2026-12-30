@@ -1,20 +1,8 @@
-import { generateToolMetadata } from "@/lib/seo";
-import { generateToolJsonLd } from "@/lib/seo";
-import VideoRotatorClient from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/video-rotator";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("video-rotator");
+const page = defineToolPage({ id: "video-rotator", Client, content });
 
-export default function VideoRotator() {
-  const jsonLd = generateToolJsonLd("video-rotator");
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <VideoRotatorClient />
-      <ToolSeoContent toolId="video-rotator" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

@@ -77,7 +77,7 @@ export function Flyout({ panel, pinned, onTogglePin, onClose, onNavigate, classN
         ) : (
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <span className="w-6 h-6 rounded-sm flex items-center justify-center shrink-0 bg-sidebar-accent text-muted-foreground">
-              {panel === "favorites" ? <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> : <Clock className="w-3.5 h-3.5" />}
+              {panel === "favorites" ? <Star className="w-3.5 h-3.5 fill-favorite text-favorite" /> : <Clock className="w-3.5 h-3.5" />}
             </span>
             <span className="text-sm font-semibold truncate">{title}</span>
             <span className="text-[11px] text-muted-foreground tabular-nums">{baseTools.length}</span>

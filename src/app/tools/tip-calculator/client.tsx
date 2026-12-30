@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { Field, OptionsLayout, Segmented, SliderField, Stat, StatGrid, ToolPanel, Toggle } from "@/components/tool";
+import { Field, OptionsLayout, Segmented, SliderField, Stat, StatGrid, ToolPanel, Toggle, Chip } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
 
 type Round = "none" | "tip" | "total" | "person";
@@ -33,7 +33,7 @@ export default function TipCalculator() {
       <Field label="Bill amount" htmlFor="bill"><Input id="bill" value={bill} onChange={(e) => setBill(e.target.value)} inputMode="decimal" placeholder="0.00" className="h-11 text-lg font-mono" autoFocus /></Field>
       <div className="space-y-2">
         <SliderField label="Tip" value={pct} onChange={setPct} min={0} max={35} format={(v) => `${v}%`} />
-        <div className="flex gap-1">{[10, 15, 18, 20, 25].map((p) => <button key={p} type="button" onClick={() => setPct(p)} className={`flex-1 h-7 rounded-md border text-xs ${pct === p ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted"}`}>{p}%</button>)}</div>
+        <div className="flex gap-1">{[10, 15, 18, 20, 25].map((p) => <Chip key={p} onClick={() => setPct(p)} active={pct === p} className="flex-1">{p}%</Chip>)}</div>
       </div>
       <SliderField label="Split between" value={people} onChange={setPeople} min={1} max={20} format={(v) => `${v} ${v === 1 ? "person" : "people"}`} />
       <Field label="Round up"><Segmented size="sm" value={round} onChange={setRound} options={[{ value: "none", label: "No" }, { value: "tip", label: "Tip" }, { value: "total", label: "Total" }, { value: "person", label: "Per person" }]} /></Field>

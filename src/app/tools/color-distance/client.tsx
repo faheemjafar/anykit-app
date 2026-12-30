@@ -5,7 +5,7 @@ import { differenceCie76, differenceCie94, differenceEuclidean } from "culori";
 import { ArrowLeftRight } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { ColorField, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
+import { ColorField, OptionsLayout, StatusBadge, ToolPanel, ListRow } from "@/components/tool";
 import { contrast, deltaE, hex, parseColor } from "@/lib/color";
 
 function verdict(d: number) {
@@ -63,11 +63,11 @@ export default function ColorDistance() {
             <ToolPanel title="All metrics">
               <dl className="divide-y divide-border">
                 {rows.map(([k, val, hint]) => (
-                  <div key={k} className="flex items-center gap-3 px-3.5 py-2">
+                  <ListRow as="div" key={k} size="auto">
                     <dt className="w-44 shrink-0 text-[13px]">{k}</dt>
                     <dd className="w-24 font-mono text-[13px] tabular-nums">{val}</dd>
                     <span className="flex-1 text-xs text-muted-foreground hidden sm:block">{hint}</span>
-                  </div>
+                  </ListRow>
                 ))}
               </dl>
             </ToolPanel>

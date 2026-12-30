@@ -5,7 +5,7 @@ import { Check, X } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, ToolPanel } from "@/components/tool";
+import { CodeArea, CodeOutput, Field, OptionsLayout, Segmented, ToolPanel, ListRow } from "@/components/tool";
 import { attr } from "@/lib/html-escape";
 import { cn } from "@/lib/utils";
 
@@ -190,9 +190,9 @@ export default function OpenGraphGenerator() {
               <ToolPanel title="Checks">
                 <ul className="divide-y divide-border">
                   {audit(extracted.og).map((c) => (
-                    <li key={c.label} className="flex items-center gap-2 px-3.5 h-9 text-[13px]">
-                      {c.ok ? <Check className="w-4 h-4 text-emerald-600" /> : <X className="w-4 h-4 text-destructive" />} {c.label}
-                    </li>
+                    <ListRow key={c.label} size="sm" className="gap-2">
+                      {c.ok ? <Check className="w-4 h-4 text-success" /> : <X className="w-4 h-4 text-destructive" />} {c.label}
+                    </ListRow>
                   ))}
                 </ul>
               </ToolPanel>

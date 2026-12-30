@@ -1,17 +1,8 @@
-import { generateToolMetadata, generateToolJsonLd } from "@/lib/seo";
-import { JsonLd } from "@/components/json-ld";
-import ClientPage from "./client";
-import { ToolSeoContent } from "@/components/tool-seo-content";
+import { defineToolPage } from "@/components/tool-page";
+import content from "@/content/tools/text-unicode";
+import Client from "./client";
 
-export const metadata = generateToolMetadata("text-unicode");
+const page = defineToolPage({ id: "text-unicode", Client, content });
 
-export default function Page() {
-  const jsonLd = generateToolJsonLd("text-unicode");
-  return (
-    <>
-      {jsonLd && <JsonLd data={jsonLd} />}
-      <ClientPage />
-      <ToolSeoContent toolId="text-unicode" />
-    </>
-  );
-}
+export const metadata = page.metadata;
+export default page.Page;

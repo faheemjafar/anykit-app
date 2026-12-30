@@ -5,7 +5,7 @@ import { Flag, Pause, Play, RotateCcw } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DownloadButton, Segmented, ToolPanel } from "@/components/tool";
+import { DownloadButton, Segmented, ToolPanel, Chip } from "@/components/tool";
 import { createLocalStore, useLocalStore } from "@/lib/local-store";
 import { cn } from "@/lib/utils";
 
@@ -128,7 +128,7 @@ export default function Stopwatch() {
                   <thead className="text-[11px] text-muted-foreground font-sans"><tr><th className="text-left font-medium px-3.5 py-1.5">Lap</th><th className="text-right font-medium px-3.5">Split</th><th className="text-right font-medium px-3.5">Total</th></tr></thead>
                   <tbody className="divide-y divide-border">
                     {w.laps.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
-                      <tr key={i} className={cn(splits[i] === best && "text-emerald-600 dark:text-emerald-400", splits[i] === worst && "text-red-600 dark:text-red-400")}>
+                      <tr key={i} className={cn(splits[i] === best && "text-success", splits[i] === worst && "text-destructive")}>
                         <td className="px-3.5 py-1.5">{i + 1}</td><td className="text-right px-3.5">{fmt(splits[i])}</td><td className="text-right px-3.5">{fmt(l)}</td>
                       </tr>
                     ))}
@@ -142,13 +142,13 @@ export default function Stopwatch() {
             <div className="relative">
               <svg viewBox="0 0 120 120" className="w-64 h-64 -rotate-90">
                 <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" className="stroke-muted" />
-                <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" strokeLinecap="round" className={cn("transition-[stroke-dashoffset]", left === 0 && t.duration ? "stroke-red-500" : "stroke-primary")} strokeDasharray={339.3} strokeDashoffset={339.3 * (1 - left / (t.duration || 1))} />
+                <circle cx="60" cy="60" r="54" fill="none" strokeWidth="6" strokeLinecap="round" className={cn("transition-[stroke-dashoffset]", left === 0 && t.duration ? "stroke-destructive" : "stroke-primary")} strokeDasharray={339.3} strokeDashoffset={339.3 * (1 - left / (t.duration || 1))} />
               </svg>
               <p className="absolute inset-0 flex items-center justify-center font-mono text-5xl font-semibold tabular-nums">{fmt(left, false)}</p>
             </div>
             {t.endsAt === null && (
               <div className="flex flex-wrap justify-center gap-1.5">
-                {[1, 3, 5, 10, 15, 25, 30, 60].map((m) => <button key={m} type="button" onClick={() => setDuration(m * 60000)} className={cn("h-7 px-2.5 rounded-md border text-xs", t.duration === m * 60000 ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted")}>{m} min</button>)}
+                {[1, 3, 5, 10, 15, 25, 30, 60].map((m) => <Chip key={m} onClick={() => setDuration(m * 60000)} active={t.duration === m * 60000}>{m} min</Chip>)}
                 <Input type="number" min={1} placeholder="min" aria-label="Custom minutes" className="w-20 h-7 text-xs" onChange={(e) => { const v = Number(e.target.value); if (v > 0) setDuration(v * 60000); }} />
               </div>
             )}

@@ -5,7 +5,7 @@ import { colorsNamed, parse } from "culori";
 import tailwind from "tailwindcss/colors";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { CopyButton, OptionsLayout, StatusBadge, ToolPanel } from "@/components/tool";
+import { CopyButton, OptionsLayout, StatusBadge, ToolPanel, ColorSwatch, ListRow } from "@/components/tool";
 import { deltaE, hex, parseColor, readableText, toOklch } from "@/lib/color";
 import type { Color } from "culori";
 
@@ -45,7 +45,7 @@ export default function ColorNameFinder() {
   const options = (
     <ToolPanel title="Colour" bodyClassName="p-3 space-y-3">
       <div className="flex gap-1.5">
-        <input type="color" value={h} onChange={(e) => setInput(e.target.value)} aria-label="Pick colour" className="h-(--control-h) w-10 shrink-0 rounded-md border border-input bg-card p-0.5 cursor-pointer" />
+        <ColorSwatch value={h} onChange={setInput} label="Pick colour" className="h-(--control-h) w-10" />
         <Input value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="font-mono" autoFocus aria-invalid={input.trim() && !c ? true : undefined} />
       </div>
       {input.trim() && !c && <p className="text-xs text-destructive">Unrecognised colour.</p>}
@@ -57,15 +57,15 @@ export default function ColorNameFinder() {
     <ToolPanel title={title}>
       <ul className="divide-y divide-border">
         {items.map((x, i) => (
-          <li key={x.name} className="group flex items-center gap-3 px-3.5 h-11">
+          <ListRow key={x.name} size="lg">
             <span className="w-8 h-8 rounded-md border border-border shrink-0" style={{ background: hex(x.value) }} />
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-medium truncate">{prefix}{x.label}</p>
               <p className="text-[11px] text-muted-foreground font-mono">{hex(x.value)} · ΔE {x.d.toFixed(1)}</p>
             </div>
             {i === 0 && <StatusBadge tone={x.d < 3 ? "success" : "neutral"}>{match(x.d)}</StatusBadge>}
-            <CopyButton text={`${prefix}${x.label}`} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100" />
-          </li>
+            <CopyButton text={`${prefix}${x.label}`} reveal />
+          </ListRow>
         ))}
       </ul>
     </ToolPanel>

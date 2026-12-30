@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Scissors } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Input } from "@/components/ui/input";
-import { AUDIO_FORMATS, Field, MediaTool, Segmented, extOf, formatDuration, parseDuration, stem, useMediaFile } from "@/components/tool";
+import { AUDIO_FORMATS, Field, MediaTool, Segmented, extOf, formatDuration, parseDuration, stem, useMediaFile, Chip } from "@/components/tool";
 
 type Mode = "every" | "parts" | "at";
 
@@ -61,9 +61,9 @@ export default function AudioSplitter() {
                 <div className="flex flex-wrap gap-1 items-center">
                   <Input type="number" min={1} value={every} onChange={(e) => setEvery(Math.max(1, Number(e.target.value) || 1))} className="w-24" />
                   {[30, 60, 300, 600, 1800].map((s) => (
-                    <button key={s} type="button" onClick={() => setEvery(s)} className="h-6 px-2 rounded-sm border border-border text-[11px] text-muted-foreground hover:text-foreground">
+                    <Chip key={s} onClick={() => setEvery(s)} size="sm">
                       {s < 60 ? `${s}s` : `${s / 60}m`}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
               </Field>

@@ -111,13 +111,13 @@ export default function JSONDiff() {
             {view === "changes" ? (
               <ul className="divide-y divide-border font-mono text-[12.5px] max-h-[560px] overflow-auto custom-scrollbar">
                 {result.changes.map((c, i) => (
-                  <li key={i} className={cn("flex items-start gap-3 px-3.5 py-2", c.kind === "added" && "bg-emerald-500/[0.07]", c.kind === "removed" && "bg-red-500/[0.07]", c.kind === "changed" && "bg-amber-500/[0.07]")}>
-                    <span className={cn("w-4 shrink-0 font-semibold", c.kind === "added" ? "text-emerald-600" : c.kind === "removed" ? "text-red-600" : "text-amber-600")}>{c.kind === "added" ? "+" : c.kind === "removed" ? "−" : "~"}</span>
+                  <li key={i} className={cn("flex items-start gap-3 px-3.5 py-2", c.kind === "added" && "bg-success/[0.07]", c.kind === "removed" && "bg-destructive/[0.07]", c.kind === "changed" && "bg-warning/[0.07]")}>
+                    <span className={cn("w-4 shrink-0 font-semibold", c.kind === "added" ? "text-success" : c.kind === "removed" ? "text-destructive" : "text-warning")}>{c.kind === "added" ? "+" : c.kind === "removed" ? "−" : "~"}</span>
                     <span className="shrink-0 text-foreground">{c.path}</span>
                     <span className="flex-1 min-w-0 break-all text-muted-foreground">
                       {c.kind === "changed" ? (
                         <>
-                          <span className="line-through decoration-red-500/60">{show(c.from)}</span> → <span className="text-foreground">{show(c.to)}</span>
+                          <span className="line-through decoration-destructive/60">{show(c.from)}</span> → <span className="text-foreground">{show(c.to)}</span>
                         </>
                       ) : (
                         show(c.kind === "added" ? c.to : c.from)
@@ -134,7 +134,7 @@ export default function JSONDiff() {
                       const text = side === "left" ? r.left : r.right;
                       const hit = (side === "left" && (r.type === "remove" || r.type === "change")) || (side === "right" && (r.type === "add" || r.type === "change"));
                       return (
-                        <div key={i} className={cn("px-3 min-h-6 leading-6 whitespace-pre-wrap break-all", hit && (side === "left" ? "bg-red-500/10" : "bg-emerald-500/10"), text === undefined && "bg-muted/40")}>
+                        <div key={i} className={cn("px-3 min-h-6 leading-6 whitespace-pre-wrap break-all", hit && (side === "left" ? "bg-destructive/10" : "bg-success/10"), text === undefined && "bg-muted/40")}>
                           {text ?? ""}
                         </div>
                       );

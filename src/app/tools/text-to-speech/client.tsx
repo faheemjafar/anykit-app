@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldGrid, PrivacyNote, ToolAlert, ToolPanel } from "@/components/tool";
 import { useMounted } from "@/lib/local-store";
+import { NativeSelect } from "@/components/ui/native-select";
 
 export default function TextToSpeech() {
   const mounted = useMounted();
@@ -75,10 +76,10 @@ export default function TextToSpeech() {
             <Textarea id="speech-text" value={text} onChange={(e) => setText(e.target.value)} disabled={state !== "idle"} placeholder="Paste or type something to read aloud…" className="min-h-56" maxLength={50000} />
           </Field>
           <Field label="Installed voice" htmlFor="speech-voice" hint="Only voices marked as local by your browser are offered.">
-            <select id="speech-voice" className="w-full h-9 rounded-md border bg-background px-2 text-sm" value={selected?.voiceURI ?? ""} onChange={(e) => setVoiceURI(e.target.value)} disabled={state !== "idle" || !voices.length}>
+            <NativeSelect id="speech-voice" className="w-full" value={selected?.voiceURI ?? ""} onChange={(e) => setVoiceURI(e.target.value)} disabled={state !== "idle" || !voices.length}>
               {!voices.length && <option value="">No local voices available</option>}
               {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
-            </select>
+            </NativeSelect>
           </Field>
           <FieldGrid cols={3}>
             <Field label={`Speed · ${rate}×`} htmlFor="speech-rate"><input id="speech-rate" type="range" min={0.5} max={2} step={0.1} value={rate} onChange={(e) => setRate(Number(e.target.value))} disabled={state !== "idle"} className="w-full accent-primary" /></Field>

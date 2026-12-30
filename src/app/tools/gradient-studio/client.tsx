@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, Shuffle, Trash2 } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
-import { CodeOutput, ColorField, Field, OptionsLayout, PreviewStage, Segmented, SliderField, ToolPanel } from "@/components/tool";
+import { CodeOutput, ColorField, Field, OptionsLayout, PreviewStage, Segmented, SliderField, ToolPanel, SwatchButton } from "@/components/tool";
 
 interface ColorStop {
   id: number;
@@ -49,16 +49,15 @@ export default function GradientStudio() {
     <>
       <ToolPanel title="Presets" bodyClassName="p-3 grid grid-cols-5 gap-1.5">
         {PRESETS.map((p) => (
-          <button
+          <SwatchButton
             key={p.name}
-            type="button"
             title={p.name}
             onClick={() => {
               setStops(p.stops.map(([color, position]) => ({ id: nextId++, color, position })));
               setAngle(p.angle);
             }}
-            className="h-9 rounded-md border border-border"
-            style={{ background: `linear-gradient(${p.angle}deg, ${p.stops.map(([c, pos]) => `${c} ${pos}%`).join(", ")})` }}
+            className="w-auto h-9"
+            color={`linear-gradient(${p.angle}deg, ${p.stops.map(([c, pos]) => `${c} ${pos}%`).join(", ")})`}
           />
         ))}
       </ToolPanel>

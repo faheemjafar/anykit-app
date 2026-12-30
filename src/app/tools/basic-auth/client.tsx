@@ -6,7 +6,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CodeOutput, CopyButton, Field, OptionsLayout, Segmented, ToolAlert, ToolPanel } from "@/components/tool";
+import { CodeOutput, CopyButton, Field, OptionsLayout, Segmented, ToolAlert, ToolPanel, ListRow } from "@/components/tool";
 
 // UTF-8 safe Base64 (btoa alone throws on characters outside Latin-1).
 const toB64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
@@ -91,7 +91,7 @@ export default function BasicAuthGenerator() {
           <ToolPanel title="Decoded">
             <dl className="divide-y divide-border">
               {[["Username", decoded.user], ["Password", decoded.pass]].map(([k, v]) => (
-                <div key={k} className="flex items-center gap-3 px-3.5 h-10"><dt className="w-24 text-xs text-muted-foreground">{k}</dt><dd className="flex-1 font-mono text-[13px] break-all">{v}</dd><CopyButton text={v} iconOnly /></div>
+                <ListRow as="div" key={k}><dt className="w-24 text-xs text-muted-foreground">{k}</dt><dd className="flex-1 font-mono text-[13px] break-all">{v}</dd><CopyButton text={v} iconOnly /></ListRow>
               ))}
             </dl>
           </ToolPanel>

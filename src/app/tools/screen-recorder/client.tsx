@@ -6,6 +6,7 @@ import { ToolLayout } from "@/components/tool-layout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Field, OptionsLayout, PrivacyNote, Segmented, Stat, StatusBadge, ToolAlert, ToolPanel, formatBytes } from "@/components/tool";
+import { downloadUrl } from "@/lib/download";
 
 type Quality = "720" | "1080" | "native";
 const QUALITY: Record<Quality, { label: string; height?: number; bps: number }> = {
@@ -106,10 +107,7 @@ export default function ScreenRecorder() {
 
   const download = () => {
     if (!clip) return;
-    const a = document.createElement("a");
-    a.href = clip.url;
-    a.download = `screen-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${clip.blob.type.includes("mp4") ? "mp4" : "webm"}`;
-    a.click();
+    downloadUrl(clip.url, `screen-recording-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${clip.blob.type.includes("mp4") ? "mp4" : "webm"}`);
   };
 
   const options = (
@@ -127,7 +125,7 @@ export default function ScreenRecorder() {
         <Button size="lg" onClick={share} className="w-full"><Monitor /> Choose what to share</Button>
       ) : state === "idle" ? (
         <div className="space-y-2">
-          <Button size="lg" onClick={start} className="w-full"><Circle className="fill-current text-red-500" /> Start recording</Button>
+          <Button size="lg" onClick={start} className="w-full"><Circle className="fill-current text-destructive" /> Start recording</Button>
           <Button variant="ghost" onClick={stopAll} className="w-full">Stop sharing</Button>
         </div>
       ) : (

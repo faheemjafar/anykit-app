@@ -88,7 +88,7 @@ export default function HTMLEntities() {
               <div key={e} className="group flex items-center justify-between gap-1 px-2.5 py-1.5">
                 <span className="text-sm">{c.length === 1 ? c : "␣"}</span>
                 <code className="font-mono text-[11px] text-muted-foreground">{e}</code>
-                <CopyButton text={e} iconOnly className="opacity-0 group-hover:opacity-100 focus:opacity-100 size-6" />
+                <CopyButton text={e} iconOnly className="reveal-on-hover size-6" />
               </div>
             ))}
           </div>

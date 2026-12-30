@@ -17,6 +17,7 @@ import {
   downloadFile,
   formatBytes,
 } from "@/components/tool";
+import { makeId } from "@/lib/random";
 
 interface ImageFile {
   id: string;
@@ -27,8 +28,6 @@ interface ImageFile {
 type PageSize = "a4" | "letter" | "fit";
 type Orientation = "auto" | "portrait" | "landscape";
 type Margin = "0" | "18" | "36";
-
-const makeId = () => Math.random().toString(36).slice(2, 9);
 
 /** pdf-lib embeds only PNG/JPEG; re-encode anything else (WebP, GIF, AVIF…) to PNG. */
 async function toEmbeddable(file: File): Promise<{ bytes: ArrayBuffer; kind: "png" | "jpg" }> {
