@@ -97,5 +97,21 @@ export const generator = defineCategory({
       icon: "Guitar",
       tags: ["band name generator", "band names", "random band name", "music group name", "rock band name", "metal band name", "punk band name", "indie band name", "name ideas"],
     },
+    {
+      id: "podcast-name-generator",
+      name: "Podcast Name Generator",
+      description: "Generate podcast names by topic, tone and keyword, then shortlist your favourites",
+      group: "Names",
+      icon: "Mic",
+      tags: ["podcast name generator", "podcast names", "podcast name ideas", "random podcast name", "name my podcast", "true crime podcast name", "comedy podcast name", "business podcast name", "show name generator"],
+    },
+    {
+      id: "clan-name-generator",
+      name: "Clan Name Generator",
+      description: "Generate clan and guild names with a short tag, by theme and tone, then shortlist your favourites",
+      group: "Names",
+      icon: "Users",
+      tags: ["clan name generator", "clan names", "clan tag generator", "guild name generator", "gaming clan names", "squad name generator", "team name ideas", "clan tags", "cool clan names"],
+    },
   ],
 });

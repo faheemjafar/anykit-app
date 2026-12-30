@@ -29,6 +29,22 @@ interface NameGeneratorProps {
   keywordPlaceholder?: string;
   /** Builds the word lists and patterns for the chosen control values. */
   source: (selection: Record<string, string>) => NameSource;
+  /** Short text shown beside each name (for example a tag), saved and copied with it. */
+  note?: (name: string, selection: Record<string, string>) => string;
+}
+
+interface Entry { name: string; note?: string }
+
+const entryText = ({ name, note }: Entry) => (note ? `${name} ${note}` : name);
+
+/** Reads a saved shortlist: plain names (older versions) or name and note objects. */
+function readEntries(raw: unknown): Entry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((x): Entry[] => {
+    if (typeof x === "string") return [{ name: x }];
+    if (x && typeof x === "object" && typeof x.name === "string") return [{ name: x.name, note: typeof x.note === "string" && x.note ? x.note : undefined }];
+    return [];
+  });
 }
 
 const COUNTS = ["12", "24", "50", "100"] as const;
@@ -40,33 +56,32 @@ const LENGTHS = [{ value: "any", label: "Any" }, { value: "10", label: "≤ 10" 
  * generated names and a shortlist (saved in this browser) on the right.
  * The word lists live in src/lib; see src/lib/name-generator.ts.
  */
-export function NameGenerator({ id, noun, controls, keywordPlaceholder, source }: NameGeneratorProps) {
-  const [shortlist, setShortlist] = useLocalStore(createLocalStore<string[]>(`name-shortlist:${id}`, [], (raw) => (Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [])));
+export function NameGenerator({ id, noun, controls, keywordPlaceholder, source, note }: NameGeneratorProps) {
+  const [shortlist, setShortlist] = useLocalStore(createLocalStore<Entry[]>(`name-shortlist:${id}`, [], readEntries));
   const [selection, setSelection] = useState<Record<string, string>>(() => Object.fromEntries(controls.map((c) => [c.id, c.options[0].value])));
   const [keyword, setKeyword] = useState("");
   const [words, setWords] = useState("any");
   const [length, setLength] = useState("any");
   const [letter, setLetter] = useState("");
   const [count, setCount] = useState<(typeof COUNTS)[number]>("12");
-  const [result, setResult] = useState<NameResult | null>(null);
+  const [result, setResult] = useState<(NameResult & { notes: Record<string, string> }) | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const generate = () => {
     const clean = cleanKeyword(keyword);
     if (clean === null) return setError("That keyword can't be used. Try a different word.");
     setError(null);
-    setResult(
-      generateNames(source(selection), {
-        count: Number(count),
-        keyword: clean,
-        words: words === "any" ? undefined : Number(words),
-        maxLength: length === "any" ? undefined : Number(length),
-        startsWith: letter,
-        exclude: shortlist,
-      })
-    );
+    const found = generateNames(source(selection), {
+      count: Number(count),
+      keyword: clean,
+      words: words === "any" ? undefined : Number(words),
+      maxLength: length === "any" ? undefined : Number(length),
+      startsWith: letter,
+      exclude: shortlist.map((e) => e.name),
+    });
+    setResult({ ...found, notes: Object.fromEntries(note ? found.names.map((n) => [n, note(n, selection)]) : []) });
   };
-  const toggle = (name: string) => setShortlist((list) => (list.includes(name) ? list.filter((n) => n !== name) : [...list, name]));
+  const toggle = (entry: Entry) => setShortlist((list) => (list.some((e) => e.name === entry.name) ? list.filter((e) => e.name !== entry.name) : [...list, entry]));
 
   const options = (
     <ToolPanel title="Options" bodyClassName="p-3 space-y-3">
@@ -96,7 +111,7 @@ export function NameGenerator({ id, noun, controls, keywordPlaceholder, source }
         actions={
           <>
             {result && <StatusBadge>{result.names.length} names</StatusBadge>}
-            <CopyButton getText={() => result?.names.join("\n") ?? ""} disabled={!result?.names.length} label="Copy all" />
+            <CopyButton getText={() => result?.names.map((n) => entryText({ name: n, note: result.notes[n] })).join("\n") ?? ""} disabled={!result?.names.length} label="Copy all" />
           </>
         }
       >
@@ -107,12 +122,14 @@ export function NameGenerator({ id, noun, controls, keywordPlaceholder, source }
         ) : (
           <ul className="grid sm:grid-cols-2 divide-y divide-border sm:[&>li:nth-child(odd)]:border-r sm:[&>li]:border-border">
             {result.names.map((name) => {
-              const saved = shortlist.includes(name);
+              const saved = shortlist.some((e) => e.name === name);
+              const entry: Entry = { name, note: result.notes[name] || undefined };
               return (
                 <ListRow key={name}>
-                  <span className="flex-1 min-w-0 truncate font-medium" title={name}>{name}</span>
-                  <CopyButton text={name} reveal />
-                  <Button variant="ghost" size="icon-sm" onClick={() => toggle(name)} aria-pressed={saved} aria-label={saved ? `Remove ${name} from shortlist` : `Add ${name} to shortlist`} className={cn(saved ? "text-favorite" : "text-muted-foreground")}>
+                  <span className="flex-1 min-w-0 truncate font-medium" title={entryText(entry)}>{name}</span>
+                  {entry.note && <span className="shrink-0 font-mono text-xs text-muted-foreground">{entry.note}</span>}
+                  <CopyButton text={entryText(entry)} reveal />
+                  <Button variant="ghost" size="icon-sm" onClick={() => toggle(entry)} aria-pressed={saved} aria-label={saved ? `Remove ${name} from shortlist` : `Add ${name} to shortlist`} className={cn(saved ? "text-favorite" : "text-muted-foreground")}>
                     <Star className={cn(saved && "fill-current")} />
                   </Button>
                 </ListRow>
@@ -128,8 +145,8 @@ export function NameGenerator({ id, noun, controls, keywordPlaceholder, source }
         actions={
           <>
             <StatusBadge>{shortlist.length}</StatusBadge>
-            <CopyButton getText={() => shortlist.join("\n")} disabled={shortlist.length === 0} label="Copy shortlist" iconOnly />
-            <DownloadButton content={shortlist.join("\n")} filename={`${id}-shortlist.txt`} disabled={shortlist.length === 0} label="Download shortlist" iconOnly />
+            <CopyButton getText={() => shortlist.map(entryText).join("\n")} disabled={shortlist.length === 0} label="Copy shortlist" iconOnly />
+            <DownloadButton content={shortlist.map(entryText).join("\n")} filename={`${id}-shortlist.txt`} disabled={shortlist.length === 0} label="Download shortlist" iconOnly />
             <ClearButton onClick={() => setShortlist([])} disabled={shortlist.length === 0} label="Clear shortlist" iconOnly />
           </>
         }
@@ -138,11 +155,12 @@ export function NameGenerator({ id, noun, controls, keywordPlaceholder, source }
           <p className="p-4 text-sm text-muted-foreground">Star the names you like. They stay here, saved in this browser, and won&apos;t be suggested again.</p>
         ) : (
           <ul className="divide-y divide-border">
-            {shortlist.map((name) => (
-              <ListRow key={name} size="sm">
-                <span className="flex-1 min-w-0 truncate">{name}</span>
-                <CopyButton text={name} reveal />
-                <Button variant="ghost" size="icon-sm" onClick={() => toggle(name)} aria-label={`Remove ${name} from shortlist`} className="text-muted-foreground hover:text-destructive"><X /></Button>
+            {shortlist.map((entry) => (
+              <ListRow key={entry.name} size="sm">
+                <span className="flex-1 min-w-0 truncate">{entry.name}</span>
+                {entry.note && <span className="shrink-0 font-mono text-xs text-muted-foreground">{entry.note}</span>}
+                <CopyButton text={entryText(entry)} reveal />
+                <Button variant="ghost" size="icon-sm" onClick={() => toggle(entry)} aria-label={`Remove ${entry.name} from shortlist`} className="text-muted-foreground hover:text-destructive"><X /></Button>
               </ListRow>
             ))}
           </ul>

@@ -136,6 +136,7 @@ export {
   Undo2,
   Unlock,
   User,
+  Users,
   Video,
   Volume2,
   VolumeX,
